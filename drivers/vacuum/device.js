@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const PROP = {
   STATE:          { siid: 2, piid: 1 },
   ERROR:          { siid: 2, piid: 2 },
+  FAULTS:         { siid: 4, piid: 18 },
   BATTERY:        { siid: 3, piid: 1 },
   CLEANING_TIME:  { siid: 4, piid: 2 },
   CLEANED_AREA:   { siid: 4, piid: 3 },
@@ -387,6 +388,7 @@ const ERROR_CODES = {
   42: 'Water pump error',
   43: 'RTC error',
   44: 'Auto key trigger',
+  45: 'Internal error',
   46: 'Camera idle',
   47: 'Robot blocked',
   48: 'LDS error',
@@ -419,6 +421,10 @@ const ERROR_CODES = {
   80: 'Robot stuck',
   81: 'Robot stuck (repeat)',
   82: 'Slippery floor',
+  84: 'Unknown error (84)',
+  86: 'Abnormal water level in robot dirty water tank',
+  88: 'Retractable legs stuck',
+  89: 'Internal error',
   90: 'Robot stuck',
   91: 'Robot stuck on table legs',
   92: 'Robot stuck in narrow passage',
@@ -433,8 +439,52 @@ const ERROR_CODES = {
   102: 'Dust bin open',
   103: 'Dust bin open',
   104: 'Dust bin full',
+  105: 'Clean water tank not installed',
+  106: 'Dirty water tank full or not installed',
+  107: 'Clean water tank low',
+  108: 'Dirty water tank error',
+  109: 'Dirty water tank blocked',
+  110: 'Dirty water tank pump error',
+  111: 'Washboard not installed correctly',
+  112: 'Abnormal water level in washboard',
+  114: 'Cleaning complete; clean the mop washboard',
+  116: 'Check and fill the clean water tank',
+  117: 'Base station not powered on',
+  118: 'Dirty water tank level too high',
+  119: 'Washboard water level too high',
+  120: 'Mop pad not in station',
   121: 'Dust bag full',
+  122: 'Unspecified warning (122); check Dreame Home',
+  123: 'Abnormal clean water discharge',
+  124: 'Washboard stopped working',
+  125: 'Dirty water drainage failed',
+  126: 'Mop not detected',
+  127: 'Mop holder placement error',
+  128: 'Dock error',
+  129: 'Failed to wash mop',
   200: 'Robot stuck on curtain',
+  201: 'Edge mop stopped rotating',
+  202: 'Edge mop detached',
+  203: 'Chassis lift malfunction',
+  207: 'Internal error',
+  209: 'Mop cover error',
+  210: 'Roller mop error',
+  212: 'Robotic arm stopped',
+  213: 'Robot clean water tank low',
+  214: 'Robot dirty water tank full',
+  215: 'Mop not installed',
+  217: 'LDS error',
+  218: 'Roller mop error',
+  222: 'Fluffing roller error',
+  223: 'Mop cover error',
+  224: 'Mop cover error',
+  225: 'Roller mop error',
+  226: 'Robot blocked by obstacle',
+  227: 'Robot wastewater outlet filter blocked',
+  228: 'Main wheels error',
+  229: 'Internal error',
+  230: 'Internal error',
+  1000: 'Failed to return to charge',
 };
 
 // Detailed operational state names (for triggers/conditions) — Dreame STATE (2-1) values
@@ -834,6 +884,7 @@ class DreameVacuumDevice extends Homey.Device {
     this._pollCycle = 0;
     this._forceNextPoll = false;
     this._lastTriggeredError = null;
+    this._errorUpdateSequence = 0;
     this._consumableLowNotified = {};
     this._rooms = this.getStoreValue('rooms') || [];
     this._cleaningRoomIds = [];
@@ -1604,8 +1655,42 @@ class DreameVacuumDevice extends Homey.Device {
       }
 
       case '2-2': { // ERROR
-        const isRealError = value !== 0 && !DOCK_INFO_CODES.has(value);
-        if (value === 0 || DOCK_INFO_CODES.has(value)) {
+        const sequence = this._errorUpdateSequence = (this._errorUpdateSequence || 0) + 1;
+        let detailedFault = false;
+        if (typeof value === 'string' && /^-?\d+$/.test(value.trim())) value = Number(value.trim());
+        if (!Number.isSafeInteger(value)) {
+          this.error('Invalid Dreame error code:', value);
+          break;
+        }
+        if (value === 122) {
+          // 122 is a generic warning; 4-18 can contain a more specific fault.
+          try {
+            const results = await this._getApi().getPropertiesFromCloud(this._did, [PROP.FAULTS]);
+            const faults = results.find(item => item.siid === PROP.FAULTS.siid
+              && item.piid === PROP.FAULTS.piid && item.code === 0);
+            if (!faults || faults.value === null || faults.value === undefined) {
+              throw new Error('Dreame fault details are unavailable');
+            }
+            const text = String(faults.value).trim();
+            if (text !== '') {
+              const parts = text.split(',').map(part => part.trim());
+              if (parts.some(part => !/^\d+$/.test(part) || !Number.isSafeInteger(Number(part)))) {
+                throw new Error('Invalid Dreame fault details');
+              }
+              const codes = parts.map(Number);
+              const detailed = codes.find(code => code !== 0 && code !== 84 && code !== 122);
+              if (detailed !== undefined) {
+                value = detailed;
+                detailedFault = true;
+              }
+            }
+          } catch (error) {
+            this.error('Could not resolve Dreame warning 122:', error);
+          }
+          if (sequence !== this._errorUpdateSequence) break;
+        }
+        const isRealError = value !== 0 && (detailedFault || !DOCK_INFO_CODES.has(value));
+        if (!isRealError) {
           await this.setCapabilityValue('dreame_error', 'None').catch(this.error);
         } else {
           const errorText = ERROR_CODES[value] || `Unknown error (${value})`;
