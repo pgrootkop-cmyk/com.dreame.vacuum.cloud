@@ -1,10 +1,11 @@
 {
+  "icon": "/assets/capabilities/progress.svg",
   "type": "number",
-  "title": { "en": "Cleaning Progress" },
+  "title": { "en": "Cleaning Progress", "de": "Reinigungsfortschritt", "fr": "Progression du nettoyage", "es": "Progreso de limpieza", "it": "Avanzamento della pulizia" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "units": { "en": "%" },
+  "units": { "en": "%", "de": "%", "fr": "%", "es": "%", "it": "%" },
   "min": 0,
   "max": 100
 }

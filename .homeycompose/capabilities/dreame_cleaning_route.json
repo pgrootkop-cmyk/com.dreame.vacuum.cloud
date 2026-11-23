@@ -1,13 +1,14 @@
 {
+  "icon": "/assets/capabilities/route.svg",
   "type": "enum",
-  "title": { "en": "Cleaning Route" },
+  "title": { "en": "Cleaning Route", "de": "Reinigungsroute", "fr": "Parcours de nettoyage", "es": "Ruta de limpieza", "it": "Percorso di pulizia" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "standard", "title": { "en": "Standard" } },
-    { "id": "intensive", "title": { "en": "Intensive" } },
-    { "id": "deep", "title": { "en": "Deep" } },
-    { "id": "quick", "title": { "en": "Quick" } }
+    { "id": "standard", "title": { "en": "Standard", "de": "Standard", "fr": "Standard", "es": "Estándar", "it": "Standard" } },
+    { "id": "intensive", "title": { "en": "Intensive", "de": "Intensiv", "fr": "Intensif", "es": "Intensivo", "it": "Intensivo" } },
+    { "id": "deep", "title": { "en": "Deep", "de": "Gründlich", "fr": "Intensif", "es": "Profundo", "it": "Approfondito" } },
+    { "id": "quick", "title": { "en": "Quick", "de": "Schnell", "fr": "Rapide", "es": "Rápido", "it": "Rapido" } }
   ]
 }

@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Set cleaning mode"
+    "en": "Set cleaning mode", "de": "Reinigungsmodus einstellen", "fr": "Définir le mode de nettoyage", "es": "Establecer el modo de limpieza", "it": "Imposta la modalità di pulizia"
   },
   "titleFormatted": {
-    "en": "Set cleaning mode to [[mode]]"
+    "en": "Set cleaning mode to [[mode]]", "de": "Reinigungsmodus auf [[mode]] einstellen", "fr": "Régler le mode de nettoyage sur [[mode]]", "es": "Establecer el modo de limpieza en [[mode]]", "it": "Imposta la modalità di pulizia su [[mode]]"
   },
   "hint": {
-    "en": "Change the cleaning mode of the vacuum. Automatically disables CleanGenius if active."
+    "en": "Change the cleaning mode of the vacuum. Automatically disables CleanGenius if active.", "de": "Ändert den Reinigungsmodus des Saugroboters. Deaktiviert CleanGenius automatisch, falls es aktiv ist.", "fr": "Modifier le mode de nettoyage de l’aspirateur. Désactive automatiquement CleanGenius s’il est actif.", "es": "Cambia el modo de limpieza de la aspiradora. Desactiva CleanGenius automáticamente si está activo.", "it": "Modifica la modalità di pulizia del robot. Disattiva automaticamente CleanGenius se attivo."
   },
   "args": [
     {
@@ -18,31 +18,31 @@
       "type": "dropdown",
       "name": "mode",
       "title": {
-        "en": "Mode"
+        "en": "Mode", "de": "Modus", "fr": "Mode", "es": "Modo", "it": "Modalità"
       },
       "values": [
         {
           "id": "sweeping",
           "title": {
-            "en": "Sweeping"
+            "en": "Sweeping", "de": "Saugen", "fr": "Aspiration", "es": "Barrido", "it": "Aspirazione"
           }
         },
         {
           "id": "mopping",
           "title": {
-            "en": "Mopping"
+            "en": "Mopping", "de": "Wischen", "fr": "Lavage", "es": "Fregando", "it": "Lavaggio"
           }
         },
         {
           "id": "sweeping_and_mopping",
           "title": {
-            "en": "Sweeping & Mopping"
+            "en": "Sweeping & Mopping", "de": "Saugen & Wischen", "fr": "Aspiration et lavage", "es": "Barrido y fregado", "it": "Aspirazione e lavaggio"
           }
         },
         {
           "id": "mopping_after_sweeping",
           "title": {
-            "en": "Vacuum then Mop"
+            "en": "Vacuum then Mop", "de": "Erst saugen, dann wischen", "fr": "Aspiration puis lavage", "es": "Aspirar y luego fregar", "it": "Prima aspira, poi lava"
           }
         }
       ]

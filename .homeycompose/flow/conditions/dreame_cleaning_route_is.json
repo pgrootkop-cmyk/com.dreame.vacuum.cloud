@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Cleaning route !{{is|is not}} ..."
+    "en": "Cleaning route !{{is|is not}} ...", "de": "Reinigungsroute !{{ist|ist nicht}} ...", "fr": "Parcours de nettoyage !{{est|n’est pas}}…", "es": "La ruta de limpieza !{{es|no es}} ...", "it": "Percorso di pulizia !{{è|non è}}..."
   },
   "titleFormatted": {
-    "en": "Cleaning route !{{is|is not}} [[route]]"
+    "en": "Cleaning route !{{is|is not}} [[route]]", "de": "Reinigungsroute !{{ist|ist nicht}} [[route]]", "fr": "Parcours de nettoyage !{{est|n’est pas}} [[route]]", "es": "La ruta de limpieza !{{es|no es}} [[route]]", "it": "Percorso di pulizia !{{è|non è}} [[route]]"
   },
   "hint": {
-    "en": "Check the current cleaning route"
+    "en": "Check the current cleaning route", "de": "Prüft die aktuelle Reinigungsroute", "fr": "Vérifier le parcours de nettoyage actuel", "es": "Comprueba la ruta de limpieza actual.", "it": "Verifica il percorso di pulizia corrente"
   },
   "args": [
     {
@@ -18,31 +18,31 @@
       "type": "dropdown",
       "name": "route",
       "title": {
-        "en": "Route"
+        "en": "Route", "de": "Route", "fr": "Parcours", "es": "Ruta", "it": "Percorso"
       },
       "values": [
         {
           "id": "standard",
           "title": {
-            "en": "Standard"
+            "en": "Standard", "de": "Standard", "fr": "Standard", "es": "Estándar", "it": "Standard"
           }
         },
         {
           "id": "intensive",
           "title": {
-            "en": "Intensive"
+            "en": "Intensive", "de": "Intensiv", "fr": "Intensif", "es": "Intensivo", "it": "Intensivo"
           }
         },
         {
           "id": "deep",
           "title": {
-            "en": "Deep"
+            "en": "Deep", "de": "Gründlich", "fr": "Intensif", "es": "Profundo", "it": "Approfondito"
           }
         },
         {
           "id": "quick",
           "title": {
-            "en": "Quick"
+            "en": "Quick", "de": "Schnell", "fr": "Rapide", "es": "Rápido", "it": "Rapido"
           }
         }
       ]

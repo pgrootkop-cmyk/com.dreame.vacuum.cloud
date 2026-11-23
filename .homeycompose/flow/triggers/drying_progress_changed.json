@@ -1,19 +1,19 @@
 {
   "title": {
-    "en": "Drying progress changed"
+    "en": "Drying progress changed", "de": "Trocknungsfortschritt geändert", "fr": "La progression du séchage a changé", "es": "Ha cambiado el progreso de secado.", "it": "Avanzamento dell'asciugatura modificato"
   },
   "hint": {
-    "en": "Triggers when the mop drying progress percentage changes."
+    "en": "Triggers when the mop drying progress percentage changes.", "de": "Wird ausgelöst, wenn sich der Trocknungsfortschritt des Mopps in Prozent ändert.", "fr": "Se déclenche lorsque le pourcentage de progression du séchage du patin change.", "es": "Se activa cuando cambia el porcentaje de progreso de secado de la mopa.", "it": "Si attiva quando cambia la percentuale di asciugatura del panno."
   },
   "tokens": [
     {
       "name": "progress",
       "type": "number",
       "title": {
-        "en": "Progress (%)"
+        "en": "Progress (%)", "de": "Fortschritt (%)", "fr": "Progression (%)", "es": "Progreso (%)", "it": "Avanzamento (%)"
       },
       "example": {
-        "en": "75"
+        "en": "75", "de": "75", "fr": "75", "es": "75", "it": "75"
       }
     }
   ],

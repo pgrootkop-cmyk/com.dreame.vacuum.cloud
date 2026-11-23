@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Water volume !{{is|is not}} ..."
+    "en": "Water volume !{{is|is not}} ...", "de": "Wassermenge !{{ist|ist nicht}} ...", "fr": "Débit d’eau !{{est|n’est pas}}…", "es": "El volumen de agua !{{es|no es}} ...", "it": "Quantità d'acqua !{{è|non è}}..."
   },
   "titleFormatted": {
-    "en": "Water volume !{{is|is not}} [[volume]]"
+    "en": "Water volume !{{is|is not}} [[volume]]", "de": "Wassermenge !{{ist|ist nicht}} [[volume]]", "fr": "Débit d’eau !{{est|n’est pas}} [[volume]]", "es": "El volumen de agua !{{es|no es}} [[volume]]", "it": "Quantità d'acqua !{{è|non è}} [[volume]]"
   },
   "hint": {
-    "en": "Check the current water volume level"
+    "en": "Check the current water volume level", "de": "Prüft die aktuelle Wassermenge", "fr": "Vérifier le niveau de débit d’eau actuel", "es": "Comprueba el nivel actual del volumen de agua.", "it": "Verifica la quantità d'acqua corrente"
   },
   "args": [
     {
@@ -18,25 +18,25 @@
       "type": "dropdown",
       "name": "volume",
       "title": {
-        "en": "Volume"
+        "en": "Volume", "de": "Lautstärke", "fr": "Volume", "es": "Volumen", "it": "Volume"
       },
       "values": [
         {
           "id": "low",
           "title": {
-            "en": "Low"
+            "en": "Low", "de": "Niedrig", "fr": "Faible", "es": "Bajo", "it": "Bassa"
           }
         },
         {
           "id": "medium",
           "title": {
-            "en": "Medium"
+            "en": "Medium", "de": "Mittel", "fr": "Moyenne", "es": "Mediano", "it": "Media"
           }
         },
         {
           "id": "high",
           "title": {
-            "en": "High"
+            "en": "High", "de": "Hoch", "fr": "Élevé", "es": "Alto", "it": "Alta"
           }
         }
       ]

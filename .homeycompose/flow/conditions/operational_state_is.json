@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Operational state !{{is|is not}} ..."
+    "en": "Operational state !{{is|is not}} ...", "de": "Betriebszustand !{{ist|ist nicht}} ...", "fr": "État de fonctionnement !{{est|n’est pas}}…", "es": "El estado operativo !{{es|no es}} ...", "it": "Stato operativo !{{è|non è}}..."
   },
   "titleFormatted": {
-    "en": "Operational state !{{is|is not}} [[state]]"
+    "en": "Operational state !{{is|is not}} [[state]]", "de": "Betriebszustand !{{ist|ist nicht}} [[state]]", "fr": "État de fonctionnement !{{est|n’est pas}} [[state]]", "es": "El estado operativo !{{es|no es}} [[state]]", "it": "Stato operativo !{{è|non è}} [[state]]"
   },
   "hint": {
-    "en": "Check the current operational state of the vacuum"
+    "en": "Check the current operational state of the vacuum", "de": "Prüft den aktuellen Betriebszustand des Saugroboters", "fr": "Vérifier l’état de fonctionnement actuel de l’aspirateur", "es": "Comprueba el estado operativo actual de la aspiradora.", "it": "Verifica lo stato operativo corrente del robot"
   },
   "args": [
     {
@@ -18,24 +18,24 @@
       "name": "state",
       "type": "dropdown",
       "values": [
-        { "id": "sweeping", "title": { "en": "Sweeping" } },
-        { "id": "idle", "title": { "en": "Idle" } },
-        { "id": "paused", "title": { "en": "Paused" } },
-        { "id": "error", "title": { "en": "Error" } },
-        { "id": "returning", "title": { "en": "Returning" } },
-        { "id": "charging", "title": { "en": "Charging" } },
-        { "id": "mopping", "title": { "en": "Mopping" } },
-        { "id": "drying", "title": { "en": "Drying" } },
-        { "id": "washing", "title": { "en": "Washing" } },
-        { "id": "sweeping_and_mopping", "title": { "en": "Sweeping & Mopping" } },
-        { "id": "auto_emptying", "title": { "en": "Emptying dust bin" } },
-        { "id": "fast_mapping", "title": { "en": "Fast mapping" } },
-        { "id": "spot_cleaning", "title": { "en": "Spot cleaning" } },
-        { "id": "shortcut", "title": { "en": "Shortcut" } },
-        { "id": "monitoring", "title": { "en": "Monitoring" } },
-        { "id": "sanitizing", "title": { "en": "Sanitizing" } },
-        { "id": "remote_control", "title": { "en": "Remote control" } },
-        { "id": "draining", "title": { "en": "Draining" } }
+        { "id": "sweeping", "title": { "en": "Sweeping", "de": "Saugen", "fr": "Aspiration", "es": "Barrido", "it": "Aspirazione" } },
+        { "id": "idle", "title": { "en": "Idle", "de": "Inaktiv", "fr": "Inactif", "es": "Inactivo", "it": "Inattivo" } },
+        { "id": "paused", "title": { "en": "Paused", "de": "Pausiert", "fr": "En pause", "es": "En pausa", "it": "In pausa" } },
+        { "id": "error", "title": { "en": "Error", "de": "Fehler", "fr": "Erreur", "es": "Error", "it": "Errore" } },
+        { "id": "returning", "title": { "en": "Returning", "de": "Kehrt zurück", "fr": "Retour en cours", "es": "Regresando", "it": "Rientro alla base" } },
+        { "id": "charging", "title": { "en": "Charging", "de": "Wird geladen", "fr": "En charge", "es": "Cargando", "it": "In carica" } },
+        { "id": "mopping", "title": { "en": "Mopping", "de": "Wischen", "fr": "Lavage", "es": "Fregando", "it": "Lavaggio" } },
+        { "id": "drying", "title": { "en": "Drying", "de": "Trocknen", "fr": "Séchage", "es": "Secando", "it": "Asciugatura" } },
+        { "id": "washing", "title": { "en": "Washing", "de": "Waschen", "fr": "Lavage en cours", "es": "Lavando", "it": "Lavaggio" } },
+        { "id": "sweeping_and_mopping", "title": { "en": "Sweeping & Mopping", "de": "Saugen & Wischen", "fr": "Aspiration et lavage", "es": "Barrido y fregado", "it": "Aspirazione e lavaggio" } },
+        { "id": "auto_emptying", "title": { "en": "Emptying dust bin", "de": "Staubbehälter wird entleert", "fr": "Vidage du bac à poussière", "es": "Vaciando el depósito de polvo", "it": "Svuotamento del contenitore" } },
+        { "id": "fast_mapping", "title": { "en": "Fast mapping", "de": "Schnellkartierung", "fr": "Cartographie rapide", "es": "Mapeo rápido", "it": "Mappatura rapida" } },
+        { "id": "spot_cleaning", "title": { "en": "Spot cleaning", "de": "Punktreinigung", "fr": "Nettoyage localisé", "es": "Limpieza puntual", "it": "Pulizia localizzata" } },
+        { "id": "shortcut", "title": { "en": "Shortcut", "de": "Kurzbefehl", "fr": "Raccourci", "es": "Atajo", "it": "Scorciatoia" } },
+        { "id": "monitoring", "title": { "en": "Monitoring", "de": "Überwachung", "fr": "Surveillance", "es": "Supervisión", "it": "Monitoraggio" } },
+        { "id": "sanitizing", "title": { "en": "Sanitizing", "de": "Desinfektion", "fr": "Désinfection", "es": "Desinfectando", "it": "Sanificazione" } },
+        { "id": "remote_control", "title": { "en": "Remote control", "de": "Fernsteuerung", "fr": "Télécommande", "es": "Control remoto", "it": "Controllo remoto" } },
+        { "id": "draining", "title": { "en": "Draining", "de": "Wird abgelassen", "fr": "Vidange en cours", "es": "Drenando", "it": "Scarico" } }
       ]
     }
   ]

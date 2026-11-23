@@ -1,8 +1,9 @@
 {
+  "icon": "/assets/capabilities/area.svg",
   "type": "number",
-  "title": { "en": "Total Cleaned Area" },
+  "title": { "en": "Total Cleaned Area", "de": "Insgesamt gereinigte Fläche", "fr": "Surface totale nettoyée", "es": "Superficie total limpiada", "it": "Superficie totale pulita" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "units": { "en": "m\u00B2" }
+  "units": { "en": "m\u00B2", "de": "m²", "fr": "m²", "es": "m²", "it": "m²" }
 }

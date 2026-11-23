@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Vacuum !{{is|is not}} charging"
+    "en": "Vacuum !{{is|is not}} charging", "de": "Saugroboter !{{wird|wird nicht}} geladen", "fr": "L’aspirateur !{{est|n’est pas}} en charge", "es": "La aspiradora !{{está|no está}} cargando", "it": "Il robot !{{è|non è}} in carica"
   },
   "titleFormatted": {
-    "en": "Vacuum !{{is|is not}} charging"
+    "en": "Vacuum !{{is|is not}} charging", "de": "Saugroboter !{{wird|wird nicht}} geladen", "fr": "L’aspirateur !{{est|n’est pas}} en charge", "es": "La aspiradora !{{está|no está}} cargando", "it": "Il robot !{{è|non è}} in carica"
   },
   "hint": {
-    "en": "Check if the vacuum is currently charging"
+    "en": "Check if the vacuum is currently charging", "de": "Prüft, ob der Saugroboter gerade geladen wird", "fr": "Vérifier si l’aspirateur est en charge", "es": "Comprueba si la aspiradora se está cargando.", "it": "Verifica se il robot è in carica"
   },
   "args": [
     {

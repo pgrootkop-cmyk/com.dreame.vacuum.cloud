@@ -1,19 +1,19 @@
 {
   "title": {
-    "en": "Room cleaning started"
+    "en": "Room cleaning started", "de": "Raumreinigung gestartet", "fr": "Nettoyage de la pièce démarré", "es": "Ha comenzado la limpieza de la habitación.", "it": "Pulizia della stanza avviata"
   },
   "titleFormatted": {
-    "en": "[[room]] cleaning started"
+    "en": "[[room]] cleaning started", "de": "Reinigung von [[room]] gestartet", "fr": "Nettoyage de [[room]] démarré", "es": "Ha comenzado la limpieza de [[room]].", "it": "Pulizia di [[room]] avviata"
   },
   "hint": {
-    "en": "Triggers when the vacuum starts cleaning a specific room"
+    "en": "Triggers when the vacuum starts cleaning a specific room", "de": "Wird ausgelöst, wenn der Saugroboter die Reinigung eines bestimmten Raums beginnt", "fr": "Se déclenche lorsque l’aspirateur commence à nettoyer une pièce précise", "es": "Se activa cuando la aspiradora empieza a limpiar una habitación concreta.", "it": "Si attiva quando il robot inizia a pulire una stanza specifica"
   },
   "tokens": [
     {
       "name": "room_name",
       "type": "string",
-      "title": { "en": "Room name" },
-      "example": { "en": "Living Room" }
+      "title": { "en": "Room name", "de": "Raumname", "fr": "Nom de la pièce", "es": "Nombre de la habitación", "it": "Nome della stanza" },
+      "example": { "en": "Living Room", "de": "Wohnzimmer", "fr": "Salon", "es": "Sala de estar", "it": "Soggiorno" }
     }
   ],
   "args": [
@@ -26,10 +26,10 @@
       "type": "autocomplete",
       "name": "room",
       "title": {
-        "en": "Room"
+        "en": "Room", "de": "Raum", "fr": "Pièce", "es": "Habitación", "it": "Stanza"
       },
       "placeholder": {
-        "en": "Any room"
+        "en": "Any room", "de": "Beliebiger Raum", "fr": "N’importe quelle pièce", "es": "Cualquier habitación", "it": "Qualsiasi stanza"
       }
     }
   ]

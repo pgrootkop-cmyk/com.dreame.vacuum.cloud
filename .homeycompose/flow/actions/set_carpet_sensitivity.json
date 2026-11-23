@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Set carpet sensitivity"
+    "en": "Set carpet sensitivity", "de": "Teppichempfindlichkeit einstellen", "fr": "Définir la sensibilité aux tapis", "es": "Establecer la sensibilidad a las alfombras", "it": "Imposta la sensibilità dei tappeti"
   },
   "titleFormatted": {
-    "en": "Set carpet sensitivity to [[sensitivity]]"
+    "en": "Set carpet sensitivity to [[sensitivity]]", "de": "Teppichempfindlichkeit auf [[sensitivity]] einstellen", "fr": "Régler la sensibilité aux tapis sur [[sensitivity]]", "es": "Establecer la sensibilidad a las alfombras en [[sensitivity]]", "it": "Imposta la sensibilità dei tappeti su [[sensitivity]]"
   },
   "hint": {
-    "en": "Change how sensitively the vacuum detects carpets"
+    "en": "Change how sensitively the vacuum detects carpets", "de": "Ändert die Empfindlichkeit der Teppicherkennung", "fr": "Modifier la sensibilité de détection des tapis de l’aspirateur", "es": "Cambia la sensibilidad con la que la aspiradora detecta las alfombras.", "it": "Modifica la sensibilità con cui il robot rileva i tappeti"
   },
   "args": [
     {
@@ -18,25 +18,25 @@
       "type": "dropdown",
       "name": "sensitivity",
       "title": {
-        "en": "Sensitivity"
+        "en": "Sensitivity", "de": "Empfindlichkeit", "fr": "Sensibilité", "es": "Sensibilidad", "it": "Sensibilità"
       },
       "values": [
         {
           "id": "low",
           "title": {
-            "en": "Low"
+            "en": "Low", "de": "Niedrig", "fr": "Faible", "es": "Bajo", "it": "Bassa"
           }
         },
         {
           "id": "medium",
           "title": {
-            "en": "Medium"
+            "en": "Medium", "de": "Mittel", "fr": "Moyenne", "es": "Mediano", "it": "Media"
           }
         },
         {
           "id": "high",
           "title": {
-            "en": "High"
+            "en": "High", "de": "Hoch", "fr": "Élevé", "es": "Alto", "it": "Alta"
           }
         }
       ]

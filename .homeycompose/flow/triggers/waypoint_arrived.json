@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Waypoint reached"
+    "en": "Waypoint reached", "de": "Wegpunkt erreicht", "fr": "Point de passage atteint", "es": "Se ha llegado al punto de referencia.", "it": "Punto di passaggio raggiunto"
   },
   "titleFormatted": {
-    "en": "Waypoint [[waypoint]] reached"
+    "en": "Waypoint [[waypoint]] reached", "de": "Wegpunkt [[waypoint]] erreicht", "fr": "Point de passage [[waypoint]] atteint", "es": "Se ha llegado al punto de referencia [[waypoint]].", "it": "Raggiunto il punto di passaggio [[waypoint]]"
   },
   "hint": {
-    "en": "Triggered when the vacuum arrives at a waypoint."
+    "en": "Triggered when the vacuum arrives at a waypoint.", "de": "Wird ausgelöst, wenn der Saugroboter einen Wegpunkt erreicht.", "fr": "Déclenché lorsque l’aspirateur arrive à un point de passage.", "es": "Se activa cuando la aspiradora llega a un punto de referencia.", "it": "Si attiva quando il robot raggiunge un punto di passaggio."
   },
   "args": [
     {
@@ -18,10 +18,10 @@
       "type": "autocomplete",
       "name": "waypoint",
       "title": {
-        "en": "Waypoint"
+        "en": "Waypoint", "de": "Wegpunkt", "fr": "Point de passage", "es": "Punto de referencia", "it": "Punto di passaggio"
       },
       "placeholder": {
-        "en": "Any waypoint"
+        "en": "Any waypoint", "de": "Beliebiger Wegpunkt", "fr": "N’importe quel point de passage", "es": "Cualquier punto de referencia", "it": "Qualsiasi punto di passaggio"
       }
     }
   ],
@@ -30,10 +30,10 @@
       "name": "waypoint_name",
       "type": "string",
       "title": {
-        "en": "Waypoint name"
+        "en": "Waypoint name", "de": "Wegpunktname", "fr": "Nom du point de passage", "es": "Nombre del punto de referencia", "it": "Nome del punto di passaggio"
       },
       "example": {
-        "en": "Kitchen corner"
+        "en": "Kitchen corner", "de": "Küchenecke", "fr": "Coin de la cuisine", "es": "Esquina de la cocina", "it": "Angolo della cucina"
       }
     }
   ]

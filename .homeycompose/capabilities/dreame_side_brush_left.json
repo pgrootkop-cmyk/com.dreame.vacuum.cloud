@@ -1,10 +1,11 @@
 {
+  "icon": "/assets/capabilities/side-brush.svg",
   "type": "number",
-  "title": { "en": "Side Brush" },
+  "title": { "en": "Side Brush", "de": "Seitenbürste", "fr": "Brosse latérale", "es": "Cepillo lateral", "it": "Spazzola laterale" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "units": { "en": "%" },
+  "units": { "en": "%", "de": "%", "fr": "%", "es": "%", "it": "%" },
   "min": 0,
   "max": 100,
   "insights": true

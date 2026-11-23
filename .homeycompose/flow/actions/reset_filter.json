@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Reset filter life"
+    "en": "Reset filter life", "de": "Filterlebensdauer zurücksetzen", "fr": "Réinitialiser la durée de vie du filtre", "es": "Restablecer la vida útil del filtro", "it": "Reimposta la durata del filtro"
   },
   "titleFormatted": {
-    "en": "Reset filter life counter"
+    "en": "Reset filter life counter", "de": "Zähler für Filterlebensdauer zurücksetzen", "fr": "Réinitialiser le compteur de durée de vie du filtre", "es": "Restablecer el contador de vida útil del filtro", "it": "Reimposta il contatore di durata del filtro"
   },
   "hint": {
-    "en": "Reset after replacing the filter"
+    "en": "Reset after replacing the filter", "de": "Nach dem Austausch des Filters zurücksetzen", "fr": "Réinitialiser après le remplacement du filtre", "es": "Restablecer después de sustituir el filtro", "it": "Reimposta dopo aver sostituito il filtro"
   },
   "args": [
     {

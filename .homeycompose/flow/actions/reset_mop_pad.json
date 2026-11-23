@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Reset mop pad life"
+    "en": "Reset mop pad life", "de": "Mopplebensdauer zurücksetzen", "fr": "Réinitialiser la durée de vie du patin de lavage", "es": "Restablecer la vida útil de la almohadilla de la mopa", "it": "Reimposta la durata del panno"
   },
   "titleFormatted": {
-    "en": "Reset mop pad life counter"
+    "en": "Reset mop pad life counter", "de": "Zähler für Mopplebensdauer zurücksetzen", "fr": "Réinitialiser le compteur de durée de vie du patin de lavage", "es": "Restablecer el contador de vida útil de la almohadilla de la mopa", "it": "Reimposta il contatore di durata del panno"
   },
   "hint": {
-    "en": "Reset after replacing the mop pad"
+    "en": "Reset after replacing the mop pad", "de": "Nach dem Austausch des Wischmopps zurücksetzen", "fr": "Réinitialiser après le remplacement du patin de lavage", "es": "Restablecer después de sustituir la almohadilla de la mopa", "it": "Reimposta dopo aver sostituito il panno"
   },
   "args": [
     {

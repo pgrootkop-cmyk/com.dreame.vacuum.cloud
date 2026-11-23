@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Navigate to waypoint"
+    "en": "Navigate to waypoint", "de": "Zu Wegpunkt navigieren", "fr": "Se rendre à un point de passage", "es": "Ir al punto de referencia", "it": "Raggiungi il punto di passaggio"
   },
   "titleFormatted": {
-    "en": "Navigate to [[waypoint]], then [[after_arrival]]"
+    "en": "Navigate to [[waypoint]], then [[after_arrival]]", "de": "Zu [[waypoint]] navigieren, dann [[after_arrival]]", "fr": "Se rendre au point [[waypoint]], puis [[after_arrival]]", "es": "Ir a [[waypoint]] y después [[after_arrival]]", "it": "Raggiungi [[waypoint]], poi [[after_arrival]]"
   },
   "hint": {
-    "en": "Send the vacuum to a specific point on the map using a tiny zone clean. Configure waypoints in app settings."
+    "en": "Send the vacuum to a specific point on the map using a tiny zone clean. Configure waypoints in app settings.", "de": "Sendet den Saugroboter mithilfe einer kleinen Bereichsreinigung zu einem Punkt auf der Karte. Wegpunkte werden in den App-Einstellungen konfiguriert.", "fr": "Envoyer l’aspirateur vers un point précis de la carte en lançant un nettoyage sur une petite zone. Configurez les points de passage dans les paramètres de l’application.", "es": "Envía la aspiradora a un punto concreto del mapa mediante una limpieza de zona pequeña. Configura los puntos de referencia en los ajustes de la aplicación.", "it": "Invia il robot in un punto specifico della mappa avviando una pulizia di zona ridotta. Configura i punti di passaggio nelle impostazioni dell'app."
   },
   "args": [
     {
@@ -18,26 +18,26 @@
       "type": "autocomplete",
       "name": "waypoint",
       "title": {
-        "en": "Waypoint"
+        "en": "Waypoint", "de": "Wegpunkt", "fr": "Point de passage", "es": "Punto de referencia", "it": "Punto di passaggio"
       },
       "placeholder": {
-        "en": "Select a waypoint..."
+        "en": "Select a waypoint...", "de": "Wegpunkt auswählen...", "fr": "Sélectionner un point de passage…", "es": "Selecciona un punto de referencia...", "it": "Seleziona un punto di passaggio..."
       }
     },
     {
       "type": "dropdown",
       "name": "after_arrival",
       "title": {
-        "en": "After arrival"
+        "en": "After arrival", "de": "nach der Ankunft", "fr": "Après l’arrivée", "es": "Después de llegar", "it": "Dopo l'arrivo"
       },
       "values": [
         {
           "id": "dock",
-          "title": { "en": "Return to dock" }
+          "title": { "en": "Return to dock", "de": "Zur Station zurückkehren", "fr": "Retourner à la station", "es": "Volver a la estación", "it": "Torna alla base" }
         },
         {
           "id": "stop",
-          "title": { "en": "Stop in place" }
+          "title": { "en": "Stop in place", "de": "An Ort und Stelle anhalten", "fr": "Arrêter sur place", "es": "Detenerse en el sitio", "it": "Fermati sul posto" }
         }
       ]
     }

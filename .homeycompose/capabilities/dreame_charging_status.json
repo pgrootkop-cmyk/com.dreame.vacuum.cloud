@@ -1,6 +1,7 @@
 {
+  "icon": "/assets/capabilities/charging.svg",
   "type": "string",
-  "title": { "en": "Charging Status" },
+  "title": { "en": "Charging Status", "de": "Ladestatus", "fr": "État de charge", "es": "Estado de carga", "it": "Stato di ricarica" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

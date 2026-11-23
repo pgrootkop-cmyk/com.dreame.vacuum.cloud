@@ -1,6 +1,7 @@
 {
+  "icon": "/assets/capabilities/carpet.svg",
   "type": "boolean",
-  "title": { "en": "Carpet Boost" },
+  "title": { "en": "Carpet Boost", "de": "Teppich-Boost", "fr": "Renforcement sur tapis", "es": "Refuerzo para alfombras", "it": "Incremento sui tappeti" },
   "getable": true,
   "setable": true,
   "uiComponent": "toggle",

@@ -1,12 +1,13 @@
 {
+  "icon": "/assets/capabilities/carpet.svg",
   "type": "enum",
-  "title": { "en": "Carpet Sensitivity" },
+  "title": { "en": "Carpet Sensitivity", "de": "Teppichempfindlichkeit", "fr": "Sensibilité aux tapis", "es": "Sensibilidad a las alfombras", "it": "Sensibilità dei tappeti" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "low", "title": { "en": "Low" } },
-    { "id": "medium", "title": { "en": "Medium" } },
-    { "id": "high", "title": { "en": "High" } }
+    { "id": "low", "title": { "en": "Low", "de": "Niedrig", "fr": "Faible", "es": "Bajo", "it": "Bassa" } },
+    { "id": "medium", "title": { "en": "Medium", "de": "Mittel", "fr": "Moyenne", "es": "Mediano", "it": "Media" } },
+    { "id": "high", "title": { "en": "High", "de": "Hoch", "fr": "Élevé", "es": "Alto", "it": "Alta" } }
   ]
 }

@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Set water volume"
+    "en": "Set water volume", "de": "Wassermenge einstellen", "fr": "Définir le débit d’eau", "es": "Establecer el volumen de agua", "it": "Imposta la quantità d'acqua"
   },
   "titleFormatted": {
-    "en": "Set water volume to [[volume]]"
+    "en": "Set water volume to [[volume]]", "de": "Wassermenge auf [[volume]] einstellen", "fr": "Régler le débit d’eau sur [[volume]]", "es": "Establecer el volumen de agua en [[volume]]", "it": "Imposta la quantità d'acqua su [[volume]]"
   },
   "hint": {
-    "en": "Change the water volume for mopping"
+    "en": "Change the water volume for mopping", "de": "Ändert die Wassermenge beim Wischen", "fr": "Modifier le débit d’eau pour le lavage", "es": "Cambia el volumen de agua para fregar.", "it": "Modifica la quantità d'acqua usata per il lavaggio"
   },
   "args": [
     {
@@ -18,25 +18,25 @@
       "type": "dropdown",
       "name": "volume",
       "title": {
-        "en": "Volume"
+        "en": "Volume", "de": "Lautstärke", "fr": "Volume", "es": "Volumen", "it": "Volume"
       },
       "values": [
         {
           "id": "low",
           "title": {
-            "en": "Low"
+            "en": "Low", "de": "Niedrig", "fr": "Faible", "es": "Bajo", "it": "Bassa"
           }
         },
         {
           "id": "medium",
           "title": {
-            "en": "Medium"
+            "en": "Medium", "de": "Mittel", "fr": "Moyenne", "es": "Mediano", "it": "Media"
           }
         },
         {
           "id": "high",
           "title": {
-            "en": "High"
+            "en": "High", "de": "Hoch", "fr": "Élevé", "es": "Alto", "it": "Alta"
           }
         }
       ]

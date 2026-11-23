@@ -1,6 +1,7 @@
 {
+  "icon": "/assets/capabilities/lock.svg",
   "type": "boolean",
-  "title": { "en": "Child Lock" },
+  "title": { "en": "Child Lock", "de": "Kindersicherung", "fr": "Verrouillage enfant", "es": "Bloqueo infantil", "it": "Blocco bambini" },
   "getable": true,
   "setable": true,
   "uiComponent": "toggle",

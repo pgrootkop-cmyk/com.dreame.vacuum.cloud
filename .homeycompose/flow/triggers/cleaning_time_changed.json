@@ -1,19 +1,19 @@
 {
   "title": {
-    "en": "Cleaning time changed"
+    "en": "Cleaning time changed", "de": "Reinigungszeit geändert", "fr": "La durée du nettoyage a changé", "es": "Ha cambiado el tiempo de limpieza.", "it": "Durata della pulizia modificata"
   },
   "hint": {
-    "en": "Triggers when the cleaning time (in seconds) changes."
+    "en": "Triggers when the cleaning time (in seconds) changes.", "de": "Wird ausgelöst, wenn sich die Reinigungszeit in Sekunden ändert.", "fr": "Se déclenche lorsque la durée de nettoyage (en secondes) change.", "es": "Se activa cuando cambia el tiempo de limpieza (en segundos).", "it": "Si attiva quando cambia la durata della pulizia (in secondi)."
   },
   "tokens": [
     {
       "name": "time",
       "type": "number",
       "title": {
-        "en": "Time (seconds)"
+        "en": "Time (seconds)", "de": "Zeit (Sekunden)", "fr": "Durée (secondes)", "es": "Tiempo (segundos)", "it": "Durata (secondi)"
       },
       "example": {
-        "en": "120"
+        "en": "120", "de": "120", "fr": "120", "es": "120", "it": "120"
       }
     }
   ],

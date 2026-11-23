@@ -1,10 +1,11 @@
 {
+  "icon": "/assets/capabilities/drying.svg",
   "type": "number",
-  "title": { "en": "Drying Time" },
+  "title": { "en": "Drying Time", "de": "Trocknungszeit", "fr": "Durée du séchage", "es": "Tiempo de secado", "it": "Durata dell'asciugatura" },
   "getable": true,
   "setable": true,
   "uiComponent": "slider",
-  "units": { "en": "hours" },
+  "units": { "en": "hours", "de": "Stunden", "fr": "heures", "es": "Horas", "it": "ore" },
   "min": 2,
   "max": 4,
   "step": 1

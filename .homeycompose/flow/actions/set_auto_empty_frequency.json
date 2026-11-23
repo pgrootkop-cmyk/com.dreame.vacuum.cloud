@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Set auto empty frequency"
+    "en": "Set auto empty frequency", "de": "Absaughäufigkeit einstellen", "fr": "Définir la fréquence de vidage automatique", "es": "Establecer la frecuencia de vaciado automático", "it": "Imposta la frequenza di svuotamento automatico"
   },
   "titleFormatted": {
-    "en": "Set auto empty frequency to [[frequency]]"
+    "en": "Set auto empty frequency to [[frequency]]", "de": "Absaughäufigkeit auf [[frequency]] einstellen", "fr": "Définir la fréquence de vidage automatique sur [[frequency]]", "es": "Establecer la frecuencia de vaciado automático en [[frequency]]", "it": "Imposta la frequenza di svuotamento automatico su [[frequency]]"
   },
   "hint": {
-    "en": "Change how often the dust bin is automatically emptied"
+    "en": "Change how often the dust bin is automatically emptied", "de": "Ändert, wie oft der Staubbehälter automatisch geleert wird", "fr": "Modifier la fréquence de vidage automatique du bac à poussière", "es": "Cambia la frecuencia de vaciado automático del depósito de polvo.", "it": "Modifica la frequenza di svuotamento automatico del contenitore della polvere"
   },
   "args": [
     {
@@ -18,31 +18,31 @@
       "type": "dropdown",
       "name": "frequency",
       "title": {
-        "en": "Frequency"
+        "en": "Frequency", "de": "Intervall", "fr": "Fréquence", "es": "Frecuencia", "it": "Frequenza"
       },
       "values": [
         {
           "id": "standard",
           "title": {
-            "en": "Standard"
+            "en": "Standard", "de": "Standard", "fr": "Standard", "es": "Estándar", "it": "Standard"
           }
         },
         {
           "id": "high",
           "title": {
-            "en": "High Frequency"
+            "en": "High Frequency", "de": "Häufig", "fr": "Fréquence élevée", "es": "Frecuencia alta", "it": "Frequenza alta"
           }
         },
         {
           "id": "low",
           "title": {
-            "en": "Low Frequency"
+            "en": "Low Frequency", "de": "Selten", "fr": "Fréquence faible", "es": "Frecuencia baja", "it": "Frequenza bassa"
           }
         },
         {
           "id": "intelligent",
           "title": {
-            "en": "Intelligent"
+            "en": "Intelligent", "de": "Intelligent", "fr": "Intelligent", "es": "Inteligente", "it": "Intelligente"
           }
         }
       ]

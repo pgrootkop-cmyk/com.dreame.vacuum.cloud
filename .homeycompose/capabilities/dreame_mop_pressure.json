@@ -1,11 +1,12 @@
 {
+  "icon": "/assets/capabilities/pressure.svg",
   "type": "enum",
-  "title": { "en": "Mop Pressure" },
+  "title": { "en": "Mop Pressure", "de": "Moppdruck", "fr": "Pression de lavage", "es": "Presión de la mopa", "it": "Pressione del panno" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "light", "title": { "en": "Light" } },
-    { "id": "normal", "title": { "en": "Normal" } }
+    { "id": "light", "title": { "en": "Light", "de": "Leicht", "fr": "Léger", "es": "Ligero", "it": "Leggera" } },
+    { "id": "normal", "title": { "en": "Normal", "de": "Normal", "fr": "Normal", "es": "Normal", "it": "Normale" } }
   ]
 }

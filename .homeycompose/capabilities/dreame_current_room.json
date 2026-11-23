@@ -1,6 +1,7 @@
 {
+  "icon": "/assets/capabilities/room.svg",
   "type": "string",
-  "title": { "en": "Current room" },
+  "title": { "en": "Current room", "de": "Aktueller Raum", "fr": "Pièce actuelle", "es": "Habitación actual", "it": "Stanza corrente" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

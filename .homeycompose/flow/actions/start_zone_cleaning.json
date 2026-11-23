@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Clean a zone"
+    "en": "Clean a zone", "de": "Bereich reinigen", "fr": "Nettoyer une zone", "es": "Limpiar una zona", "it": "Pulisci una zona"
   },
   "titleFormatted": {
-    "en": "Clean zone [[zone]] [[repeats]]x, then [[after_clean]]"
+    "en": "Clean zone [[zone]] [[repeats]]x, then [[after_clean]]", "de": "Bereich [[zone]] [[repeats]]x reinigen, danach [[after_clean]]", "fr": "Nettoyer la zone [[zone]] [[repeats]] fois, puis [[after_clean]]", "es": "Limpiar la zona [[zone]] [[repeats]] veces y después [[after_clean]]", "it": "Pulisci la zona [[zone]] per [[repeats]] passaggi, poi [[after_clean]]"
   },
   "hint": {
-    "en": "Start cleaning a saved zone. Configure zones in the app settings by drawing rectangles on the map."
+    "en": "Start cleaning a saved zone. Configure zones in the app settings by drawing rectangles on the map.", "de": "Startet die Reinigung eines gespeicherten Bereichs. Bereiche werden in den App-Einstellungen auf der Karte eingezeichnet.", "fr": "Démarrer le nettoyage d’une zone enregistrée. Configurez les zones dans les paramètres de l’application en dessinant des rectangles sur la carte.", "es": "Inicia la limpieza de una zona guardada. Configura las zonas dibujando rectángulos en el mapa desde los ajustes de la aplicación.", "it": "Avvia la pulizia di una zona salvata. Configura le zone nelle impostazioni dell'app disegnando dei rettangoli sulla mappa."
   },
   "args": [
     {
@@ -18,17 +18,17 @@
       "type": "autocomplete",
       "name": "zone",
       "title": {
-        "en": "Zone"
+        "en": "Zone", "de": "Bereich", "fr": "Zone", "es": "Zona", "it": "Zona"
       },
       "placeholder": {
-        "en": "Search zones..."
+        "en": "Search zones...", "de": "Bereiche suchen...", "fr": "Rechercher des zones…", "es": "Buscar zonas...", "it": "Cerca zone..."
       }
     },
     {
       "type": "number",
       "name": "repeats",
       "title": {
-        "en": "Repeats"
+        "en": "Repeats", "de": "Wiederholungen", "fr": "Répétitions", "es": "Repeticiones", "it": "Passaggi"
       },
       "min": 1,
       "max": 3,
@@ -38,16 +38,16 @@
       "type": "dropdown",
       "name": "after_clean",
       "title": {
-        "en": "After cleaning"
+        "en": "After cleaning", "de": "nach der Reinigung", "fr": "Après le nettoyage", "es": "Después de limpiar", "it": "Dopo la pulizia"
       },
       "values": [
         {
           "id": "dock",
-          "title": { "en": "Return to dock" }
+          "title": { "en": "Return to dock", "de": "Zur Station zurückkehren", "fr": "Retourner à la station", "es": "Volver a la estación", "it": "Torna alla base" }
         },
         {
           "id": "stop",
-          "title": { "en": "Stop in place" }
+          "title": { "en": "Stop in place", "de": "An Ort und Stelle anhalten", "fr": "Arrêter sur place", "es": "Detenerse en el sitio", "it": "Fermati sul posto" }
         }
       ]
     }

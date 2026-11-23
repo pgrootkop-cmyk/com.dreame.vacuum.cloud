@@ -1,14 +1,15 @@
 {
+  "icon": "/assets/capabilities/carpet.svg",
   "type": "enum",
-  "title": { "en": "Carpet Cleaning" },
+  "title": { "en": "Carpet Cleaning", "de": "Teppichreinigung", "fr": "Nettoyage des tapis", "es": "Limpieza de alfombras", "it": "Pulizia dei tappeti" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "avoidance", "title": { "en": "Avoidance" } },
-    { "id": "adaptation", "title": { "en": "Adaptation" } },
-    { "id": "remove_mop", "title": { "en": "Remove Mop" } },
-    { "id": "vacuum_and_mop", "title": { "en": "Vacuum and Mop" } },
-    { "id": "ignore", "title": { "en": "Ignore" } }
+    { "id": "avoidance", "title": { "en": "Avoidance", "de": "Vermeiden", "fr": "Évitement", "es": "Evasión", "it": "Evitamento" } },
+    { "id": "adaptation", "title": { "en": "Adaptation", "de": "Anpassung", "fr": "Adaptation", "es": "Adaptación", "it": "Adattamento" } },
+    { "id": "remove_mop", "title": { "en": "Remove Mop", "de": "Mopp entfernen", "fr": "Retirer le patin", "es": "Retirar la mopa", "it": "Ritiro del panno" } },
+    { "id": "vacuum_and_mop", "title": { "en": "Vacuum and Mop", "de": "Saugen und Wischen", "fr": "Aspiration et lavage", "es": "Aspirar y fregar", "it": "Aspirazione e lavaggio" } },
+    { "id": "ignore", "title": { "en": "Ignore", "de": "Ignorieren", "fr": "Ignorer", "es": "Ignorar", "it": "Ignora" } }
   ]
 }

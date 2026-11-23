@@ -1,19 +1,19 @@
 {
   "title": {
-    "en": "Cleaning progress changed"
+    "en": "Cleaning progress changed", "de": "Reinigungsfortschritt geändert", "fr": "La progression du nettoyage a changé", "es": "Ha cambiado el progreso de limpieza.", "it": "Avanzamento della pulizia modificato"
   },
   "hint": {
-    "en": "Triggers when the cleaning progress percentage changes."
+    "en": "Triggers when the cleaning progress percentage changes.", "de": "Wird ausgelöst, wenn sich der Reinigungsfortschritt in Prozent ändert.", "fr": "Se déclenche lorsque le pourcentage de progression du nettoyage change.", "es": "Se activa cuando cambia el porcentaje de progreso de limpieza.", "it": "Si attiva quando cambia la percentuale di avanzamento della pulizia."
   },
   "tokens": [
     {
       "name": "progress",
       "type": "number",
       "title": {
-        "en": "Progress (%)"
+        "en": "Progress (%)", "de": "Fortschritt (%)", "fr": "Progression (%)", "es": "Progreso (%)", "it": "Avanzamento (%)"
       },
       "example": {
-        "en": "42"
+        "en": "42", "de": "42", "fr": "42", "es": "42", "it": "42"
       }
     }
   ],

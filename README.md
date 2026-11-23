@@ -45,7 +45,7 @@ If you signed up using Google, Apple, or another third-party login, you need to 
 | **Consumables** | Main Brush, Side Brush, Filter, Mop Pad, Sensor (with reset) |
 | **Sensors** | Battery, Cleaned Area, Cleaning Time, Total Cleaned Area, Error Status, Current Room |
 | **Multi-floor** | Automatic detection of multi-floor capability. Per-floor rooms, zones, and waypoints. Floor selector in app settings. Floor-aware flow cards with auto-switch. Single-floor devices are unaffected |
-| **Room Cleaning** | Room discovery via MQTT + cloud map download. Single/multi-room cleaning with autocomplete selection or manual room ID entry, per-room suction/water/repeats/mode. Simple room cleaning cards that use the vacuum's current settings. Per-room trigger cards (start/finish) |
+| **Room Cleaning** | Room discovery via MQTT + cloud map download. Single/multi-room cleaning with autocomplete selection or manual room ID entry, per-room suction/water/repeats/mode. Multi-room cleaning also supports comma-separated room names, matched case-insensitively on the current map; unknown or ambiguous names cause an error. Simple room cleaning cards that use the vacuum's current settings. Per-room trigger cards (start/finish) |
 | **Zone Cleaning** | Draw custom zones on the map in app settings. Clean zones via flow cards with configurable repeats. Zone cleaning finished trigger with optional zone name filter |
 | **Waypoint Navigation** | Place waypoints on the map in app settings. Navigate the robot to any point via flow cards |
 | **Dreame Shortcuts** | Run shortcuts configured in the Dreame Home app directly from Homey flow cards |
@@ -63,6 +63,10 @@ If you signed up using Google, Apple, or another third-party login, you need to 
 | **Adaptive Polling** | Automatic poll interval adjustment: 60s idle / 15s cleaning with MQTT, 5s fallback without. MQTT health monitoring with automatic fast-poll recovery |
 | **Mopping Type** | Standard, Deep, Quick — controls mop pad scrubbing intensity |
 | **Flow Cards** | 38 action cards, 19 condition cards, 19 trigger cards |
+
+Custom Dreame capabilities have icons for the standard Homey device widget; availability depends on the device and widget configuration.
+
+The app's flow cards, capabilities, settings and widgets support English, Italian, French, German and Spanish. Default room names use Homey's language; custom room names are preserved.
 
 ## Not Supported
 

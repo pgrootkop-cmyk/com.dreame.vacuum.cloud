@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Clean a room"
+    "en": "Clean a room", "de": "Raum reinigen", "fr": "Nettoyer une pièce", "es": "Limpiar una habitación", "it": "Pulisci una stanza"
   },
   "titleFormatted": {
-    "en": "Clean [[room]]"
+    "en": "Clean [[room]]", "de": "[[room]] reinigen", "fr": "Nettoyer [[room]]", "es": "Limpiar [[room]]", "it": "Pulisci [[room]]"
   },
   "hint": {
-    "en": "Start cleaning a room using the current device settings (suction, water, repeats are taken from the vacuum's active configuration)."
+    "en": "Start cleaning a room using the current device settings (suction, water, repeats are taken from the vacuum's active configuration).", "de": "Startet die Raumreinigung mit den aktuellen Geräteeinstellungen für Saugkraft, Wasser und Durchgänge.", "fr": "Démarrer le nettoyage d’une pièce avec les paramètres actuels de l’appareil (aspiration, eau et répétitions sont définies par la configuration active de l’aspirateur).", "es": "Inicia la limpieza de una habitación con los ajustes actuales del dispositivo.", "it": "Avvia la pulizia di una stanza usando le impostazioni correnti del dispositivo (aspirazione, acqua e passaggi configurati sul robot)."
   },
   "args": [
     {
@@ -18,10 +18,10 @@
       "type": "autocomplete",
       "name": "room",
       "title": {
-        "en": "Room"
+        "en": "Room", "de": "Raum", "fr": "Pièce", "es": "Habitación", "it": "Stanza"
       },
       "placeholder": {
-        "en": "Search rooms..."
+        "en": "Search rooms...", "de": "Räume suchen...", "fr": "Rechercher des pièces…", "es": "Buscar habitaciones...", "it": "Cerca stanze..."
       }
     }
   ]

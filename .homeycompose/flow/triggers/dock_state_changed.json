@@ -1,22 +1,22 @@
 {
   "title": {
-    "en": "The dock state changed to ..."
+    "en": "The dock state changed to ...", "de": "Der Stationsstatus hat sich geändert zu ...", "fr": "L’état de la station est passé à…", "es": "El estado de la estación ha cambiado a ...", "it": "Lo stato della base è cambiato in..."
   },
   "titleFormatted": {
-    "en": "The dock state changed to [[state]]"
+    "en": "The dock state changed to [[state]]", "de": "Der Stationsstatus hat sich geändert zu [[state]]", "fr": "L’état de la station est passé à [[state]]", "es": "El estado de la estación ha cambiado a [[state]]", "it": "Lo stato della base è cambiato in [[state]]"
   },
   "hint": {
-    "en": "Triggers when the dock cleaning/drying state changes."
+    "en": "Triggers when the dock cleaning/drying state changes.", "de": "Wird ausgelöst, wenn sich der Reinigungs- oder Trocknungsstatus der Station ändert.", "fr": "Se déclenche lorsque l’état de nettoyage/séchage de la station change.", "es": "Se activa cuando cambia el estado de limpieza o secado de la estación.", "it": "Si attiva quando cambia lo stato di pulizia/asciugatura della base."
   },
   "tokens": [
     {
       "name": "state",
       "type": "string",
       "title": {
-        "en": "State"
+        "en": "State", "de": "Status", "fr": "État", "es": "Estado", "it": "Stato"
       },
       "example": {
-        "en": "Drying"
+        "en": "Drying", "de": "Trocknen", "fr": "Séchage", "es": "Secando", "it": "Asciugatura"
       }
     }
   ],
@@ -30,10 +30,10 @@
       "name": "state",
       "type": "dropdown",
       "values": [
-        { "id": "any", "title": { "en": "Any state" } },
-        { "id": "idle", "title": { "en": "Idle" } },
-        { "id": "cleaning", "title": { "en": "Cleaning" } },
-        { "id": "drying", "title": { "en": "Drying" } }
+        { "id": "any", "title": { "en": "Any state", "de": "Beliebiger Status", "fr": "N’importe quel état", "es": "Cualquier estado", "it": "Qualsiasi stato" } },
+        { "id": "idle", "title": { "en": "Idle", "de": "Inaktiv", "fr": "Inactif", "es": "Inactivo", "it": "Inattivo" } },
+        { "id": "cleaning", "title": { "en": "Cleaning", "de": "Reinigung", "fr": "Nettoyage", "es": "Limpiando", "it": "In pulizia" } },
+        { "id": "drying", "title": { "en": "Drying", "de": "Trocknen", "fr": "Séchage", "es": "Secando", "it": "Asciugatura" } }
       ]
     }
   ]

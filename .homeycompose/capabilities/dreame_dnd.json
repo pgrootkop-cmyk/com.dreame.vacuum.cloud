@@ -1,6 +1,7 @@
 {
+  "icon": "/assets/capabilities/quiet.svg",
   "type": "boolean",
-  "title": { "en": "Do Not Disturb" },
+  "title": { "en": "Do Not Disturb", "de": "Nicht stören", "fr": "Ne pas déranger", "es": "No molestar", "it": "Non disturbare" },
   "getable": true,
   "setable": true,
   "uiComponent": "toggle"

@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Clean the base station"
+    "en": "Clean the base station", "de": "Basisstation reinigen", "fr": "Nettoyer la station de base", "es": "Limpiar la estación base", "it": "Pulisci la stazione base"
   },
   "titleFormatted": {
-    "en": "Clean the base station (washboard)"
+    "en": "Clean the base station (washboard)", "de": "Basisstation reinigen (Waschbrett)", "fr": "Nettoyer la station de base (planche de lavage)", "es": "Limpiar la estación base (tabla de lavado)", "it": "Pulisci la base (vaschetta di lavaggio)"
   },
   "hint": {
-    "en": "Starts cleaning the wash board of the base station. Only works on docks with a self-wash base."
+    "en": "Starts cleaning the wash board of the base station. Only works on docks with a self-wash base.", "de": "Startet die Reinigung des Waschbretts der Basisstation. Funktioniert nur bei Stationen mit selbstreinigender Basis.", "fr": "Démarre le nettoyage de la planche de lavage de la station de base. Fonctionne uniquement avec les stations dotées d’une base autonettoyante.", "es": "Inicia la limpieza de la tabla de lavado de la estación base. Solo funciona con estaciones que tienen una base autolavable.", "it": "Avvia la pulizia della vaschetta della stazione base. Funziona solo con le basi dotate di autopulizia."
   },
   "args": [
     {

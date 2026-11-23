@@ -20,7 +20,16 @@
   <div class="no-data" id="loading">Loading...</div>
 
 <script>
+function translate(Homey, key, fallback) {
+  if (typeof Homey.__ === 'function') {
+    var translated = Homey.__(key);
+    if (translated && translated !== key) return translated;
+  }
+  return fallback;
+}
+
 function onHomeyReady(Homey) {
+  document.getElementById('loading').textContent = translate(Homey, 'widgets.consumables.loading', 'Loading...');
   var deviceId = '';
   try {
     var deviceIds = Homey.getDeviceIds();
@@ -31,30 +40,31 @@ function onHomeyReady(Homey) {
     document.getElementById('loading').style.display = 'none';
     if (!dev) {
       document.getElementById('loading').style.display = 'block';
-      document.getElementById('loading').textContent = 'No device found';
+      document.getElementById('loading').textContent = translate(Homey, 'widgets.consumables.no_device', 'No device found');
       Homey.ready();
       return;
     }
-    render(dev.capabilities || {});
+    render(Homey, dev.capabilities || {});
     Homey.ready();
   }).catch(function() {
-    document.getElementById('loading').textContent = 'Could not load data';
+    document.getElementById('loading').textContent = translate(Homey, 'widgets.consumables.load_failed', 'Could not load data');
     Homey.ready();
   });
 }
 
-function render(c) {
+function render(Homey, c) {
   var items = [
-    ['Main Brush', c.dreame_main_brush_left],
-    ['Side Brush', c.dreame_side_brush_left],
-    ['Filter', c.dreame_filter_left],
-    ['Mop Pad', c.dreame_mop_pad_left],
-    ['Sensor', c.dreame_sensor_dirty_left],
+    [translate(Homey, 'widgets.consumables.main_brush', 'Main Brush'), c.dreame_main_brush_left],
+    [translate(Homey, 'widgets.consumables.side_brush', 'Side Brush'), c.dreame_side_brush_left],
+    [translate(Homey, 'widgets.consumables.filter', 'Filter'), c.dreame_filter_left],
+    [translate(Homey, 'widgets.consumables.mop_pad', 'Mop Pad'), c.dreame_mop_pad_left],
+    [translate(Homey, 'widgets.consumables.sensor', 'Sensor'), c.dreame_sensor_dirty_left],
   ].filter(function(i) { return i[1] != null; });
 
   var el = document.getElementById('content');
   if (!items.length) {
-    el.innerHTML = '<div class="no-data">No consumable data</div>';
+    el.textContent = translate(Homey, 'widgets.consumables.no_data', 'No consumable data');
+    el.className = 'no-data';
     return;
   }
 

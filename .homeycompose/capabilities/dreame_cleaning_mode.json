@@ -1,13 +1,14 @@
 {
+  "icon": "/assets/capabilities/cleaning-mode.svg",
   "type": "enum",
-  "title": { "en": "Cleaning Mode" },
+  "title": { "en": "Cleaning Mode", "de": "Reinigungsmodus", "fr": "Mode de nettoyage", "es": "Modo de limpieza", "it": "Modalità di pulizia" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "sweeping", "title": { "en": "Sweeping" } },
-    { "id": "mopping", "title": { "en": "Mopping" } },
-    { "id": "sweeping_and_mopping", "title": { "en": "Sweeping & Mopping" } },
-    { "id": "mopping_after_sweeping", "title": { "en": "Vacuum then Mop" } }
+    { "id": "sweeping", "title": { "en": "Sweeping", "de": "Saugen", "fr": "Aspiration", "es": "Barrido", "it": "Aspirazione" } },
+    { "id": "mopping", "title": { "en": "Mopping", "de": "Wischen", "fr": "Lavage", "es": "Fregando", "it": "Lavaggio" } },
+    { "id": "sweeping_and_mopping", "title": { "en": "Sweeping & Mopping", "de": "Saugen & Wischen", "fr": "Aspiration et lavage", "es": "Barrido y fregado", "it": "Aspirazione e lavaggio" } },
+    { "id": "mopping_after_sweeping", "title": { "en": "Vacuum then Mop", "de": "Erst saugen, dann wischen", "fr": "Aspiration puis lavage", "es": "Aspirar y luego fregar", "it": "Prima aspira, poi lava" } }
   ]
 }

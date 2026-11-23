@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Clean multiple rooms"
+    "en": "Clean multiple rooms", "de": "Mehrere Räume reinigen", "fr": "Nettoyer plusieurs pièces", "es": "Limpiar varias habitaciones", "it": "Pulisci più stanze"
   },
   "titleFormatted": {
-    "en": "Clean rooms [[rooms]] in [[mode]] mode, [[suction]] suction, [[water]] water, [[repeats]]x"
+    "en": "Clean rooms [[rooms]] in [[mode]] mode, [[suction]] suction, [[water]] water, [[repeats]]x", "de": "Räume [[rooms]] im Modus [[mode]] mit Saugkraft [[suction]], Wasser [[water]], [[repeats]]x reinigen", "fr": "Nettoyer les pièces [[rooms]] en mode [[mode]], aspiration [[suction]], eau [[water]], [[repeats]] fois", "es": "Limpiar las habitaciones [[rooms]] en modo [[mode]], succión [[suction]], agua [[water]] y [[repeats]] repeticiones", "it": "Pulisci le stanze [[rooms]] in modalità [[mode]], aspirazione [[suction]], acqua [[water]], [[repeats]] passaggi"
   },
   "hint": {
-    "en": "Clean multiple rooms. Select rooms one at a time — each selection adds to the list. Use 'All rooms' to clean everything."
+    "en": "Clean multiple rooms. Select rooms one at a time — each selection adds to the list. Use 'All rooms' to clean everything.", "de": "Mehrere Räume reinigen. Wähle die Räume einzeln aus; jede Auswahl wird der Liste hinzugefügt. Wähle „Alle Räume“, um alle Räume zu reinigen.", "fr": "Nettoyer plusieurs pièces. Sélectionnez-les une par une ; chaque sélection s’ajoute à la liste. Utilisez « Toutes les pièces » pour tout nettoyer.", "es": "Limpiar varias habitaciones. Selecciónalas de una en una para añadirlas a la lista. Usa «Todas las habitaciones» para limpiarlas todas.", "it": "Pulisce più stanze. Selezionale una alla volta per aggiungerle all'elenco. Scegli «Tutte le stanze» per pulirle tutte."
   },
   "args": [
     {
@@ -18,47 +18,47 @@
       "type": "autocomplete",
       "name": "rooms",
       "title": {
-        "en": "Rooms"
+        "en": "Rooms", "de": "Räume", "fr": "Pièces", "es": "Habitaciones", "it": "Stanze"
       },
       "placeholder": {
-        "en": "Search rooms..."
+        "en": "Search rooms...", "de": "Räume suchen...", "fr": "Rechercher des pièces…", "es": "Buscar habitaciones...", "it": "Cerca stanze..."
       }
     },
     {
       "type": "dropdown",
       "name": "mode",
       "title": {
-        "en": "Cleaning mode"
+        "en": "Cleaning mode", "de": "Reinigungsmodus", "fr": "Mode de nettoyage", "es": "Modo de limpieza", "it": "Modalità di pulizia"
       },
       "values": [
         {
           "id": "current",
           "title": {
-            "en": "Current setting"
+            "en": "Current setting", "de": "Aktuelle Einstellung", "fr": "Paramètre actuel", "es": "Ajuste actual", "it": "Impostazione corrente"
           }
         },
         {
           "id": "sweeping",
           "title": {
-            "en": "Sweeping"
+            "en": "Sweeping", "de": "Saugen", "fr": "Aspiration", "es": "Barrido", "it": "Aspirazione"
           }
         },
         {
           "id": "mopping",
           "title": {
-            "en": "Mopping"
+            "en": "Mopping", "de": "Wischen", "fr": "Lavage", "es": "Fregando", "it": "Lavaggio"
           }
         },
         {
           "id": "sweeping_and_mopping",
           "title": {
-            "en": "Sweeping & Mopping"
+            "en": "Sweeping & Mopping", "de": "Saugen & Wischen", "fr": "Aspiration et lavage", "es": "Barrido y fregado", "it": "Aspirazione e lavaggio"
           }
         },
         {
           "id": "mopping_after_sweeping",
           "title": {
-            "en": "Vacuum then Mop"
+            "en": "Vacuum then Mop", "de": "Erst saugen, dann wischen", "fr": "Aspiration puis lavage", "es": "Aspirar y luego fregar", "it": "Prima aspira, poi lava"
           }
         }
       ]
@@ -67,31 +67,31 @@
       "type": "dropdown",
       "name": "suction",
       "title": {
-        "en": "Suction"
+        "en": "Suction", "de": "Saugkraft", "fr": "Aspiration", "es": "Succión", "it": "Aspirazione"
       },
       "values": [
         {
           "id": "quiet",
           "title": {
-            "en": "Quiet"
+            "en": "Quiet", "de": "Leise", "fr": "Silencieux", "es": "Silencioso", "it": "Silenzioso"
           }
         },
         {
           "id": "standard",
           "title": {
-            "en": "Standard"
+            "en": "Standard", "de": "Standard", "fr": "Standard", "es": "Estándar", "it": "Standard"
           }
         },
         {
           "id": "strong",
           "title": {
-            "en": "Strong"
+            "en": "Strong", "de": "Stark", "fr": "Puissant", "es": "Fuerte", "it": "Forte"
           }
         },
         {
           "id": "turbo",
           "title": {
-            "en": "Turbo"
+            "en": "Turbo", "de": "Turbo", "fr": "Turbo", "es": "Turbo", "it": "Turbo"
           }
         }
       ]
@@ -100,25 +100,25 @@
       "type": "dropdown",
       "name": "water",
       "title": {
-        "en": "Water Volume"
+        "en": "Water Volume", "de": "Wassermenge", "fr": "Débit d’eau", "es": "Volumen de agua", "it": "Quantità d'acqua"
       },
       "values": [
         {
           "id": "low",
           "title": {
-            "en": "Low"
+            "en": "Low", "de": "Niedrig", "fr": "Faible", "es": "Bajo", "it": "Bassa"
           }
         },
         {
           "id": "medium",
           "title": {
-            "en": "Medium"
+            "en": "Medium", "de": "Mittel", "fr": "Moyenne", "es": "Mediano", "it": "Media"
           }
         },
         {
           "id": "high",
           "title": {
-            "en": "High"
+            "en": "High", "de": "Hoch", "fr": "Élevé", "es": "Alto", "it": "Alta"
           }
         }
       ]
@@ -127,7 +127,7 @@
       "type": "number",
       "name": "repeats",
       "title": {
-        "en": "Repeats"
+        "en": "Repeats", "de": "Wiederholungen", "fr": "Répétitions", "es": "Repeticiones", "it": "Passaggi"
       },
       "min": 1,
       "max": 3,

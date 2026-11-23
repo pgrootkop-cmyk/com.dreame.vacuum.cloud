@@ -164,10 +164,10 @@
 <body>
   <form class="homey-form">
     <fieldset class="homey-form-fieldset">
-      <legend class="homey-form-legend">Device</legend>
+      <legend class="homey-form-legend" data-i18n="settings.page.device">Device</legend>
       <div class="homey-form-group">
         <select class="homey-form-select" id="deviceSelect" onchange="selectDevice()">
-          <option value="">Loading...</option>
+          <option value="" data-i18n="settings.page.loading">Loading...</option>
         </select>
       </div>
     </fieldset>
@@ -176,7 +176,7 @@
   <div id="floorSelector" style="display:none;padding-top:12px;">
     <form class="homey-form">
       <fieldset class="homey-form-fieldset">
-        <legend class="homey-form-legend">Floor</legend>
+        <legend class="homey-form-legend" data-i18n="settings.page.floor">Floor</legend>
         <div class="homey-form-group">
           <select class="homey-form-select" id="floorSelect" onchange="selectFloor()">
           </select>
@@ -188,53 +188,53 @@
   <div id="content" style="display:none;padding-top:15px;">
     <div class="map-wrap" id="mapWrap">
       <canvas id="mapCanvas" class="default-cursor" style="display:none;"></canvas>
-      <div class="no-data" id="noMap">No map data</div>
+      <div class="no-data" id="noMap" data-i18n="settings.page.no_map">No map data</div>
     </div>
 
     <fieldset class="homey-form-fieldset">
-      <legend class="homey-form-legend">Zones</legend>
-      <div class="card-grid" id="zoneGrid"><div class="empty-state">No zones configured</div></div>
+      <legend class="homey-form-legend" data-i18n="settings.page.zones">Zones</legend>
+      <div class="card-grid" id="zoneGrid"><div class="empty-state" data-i18n="settings.page.no_zones">No zones configured</div></div>
       <div class="zone-add" id="zoneBar">
-        <input class="homey-form-input" type="text" id="zoneNameInput" placeholder="Zone name (e.g. Under table)" />
+        <input class="homey-form-input" type="text" id="zoneNameInput" placeholder="Zone name (e.g. Under table)" data-i18n-placeholder="settings.page.zone_name_placeholder" />
         <span id="zoneButtons">
-          <button type="button" class="homey-button-primary-shadow" id="btnDraw" onclick="startDrawZone()">+ Draw zone</button>
-          <button type="button" class="homey-button-primary-shadow" id="btnSave" onclick="saveDrawnZone()" style="display:none;">Save</button>
-          <button type="button" class="homey-button-secondary-shadow" id="btnCancel" onclick="cancelDrawZone()" style="display:none;">Cancel</button>
+          <button type="button" class="homey-button-primary-shadow" id="btnDraw" onclick="startDrawZone()" data-i18n="settings.page.draw_zone">+ Draw zone</button>
+          <button type="button" class="homey-button-primary-shadow" id="btnSave" onclick="saveDrawnZone()" style="display:none;" data-i18n="settings.page.save">Save</button>
+          <button type="button" class="homey-button-secondary-shadow" id="btnCancel" onclick="cancelDrawZone()" style="display:none;" data-i18n="settings.page.cancel">Cancel</button>
         </span>
       </div>
       <div class="zone-hint" id="zoneHint"></div>
     </fieldset>
 
     <fieldset class="homey-form-fieldset">
-      <legend class="homey-form-legend">Waypoints</legend>
-      <div class="card-grid" id="waypointGrid"><div class="empty-state">No waypoints configured</div></div>
+      <legend class="homey-form-legend" data-i18n="settings.page.waypoints">Waypoints</legend>
+      <div class="card-grid" id="waypointGrid"><div class="empty-state" data-i18n="settings.page.no_waypoints">No waypoints configured</div></div>
       <div class="zone-add" id="waypointBar">
-        <input class="homey-form-input" type="text" id="waypointNameInput" placeholder="Waypoint name (e.g. Kitchen corner)" />
+        <input class="homey-form-input" type="text" id="waypointNameInput" placeholder="Waypoint name (e.g. Kitchen corner)" data-i18n-placeholder="settings.page.waypoint_name_placeholder" />
         <span id="waypointButtons">
-          <button type="button" class="homey-button-primary-shadow" id="btnPlaceWp" onclick="startPlaceWaypoint()">+ Place on map</button>
-          <button type="button" class="homey-button-secondary-shadow" id="btnCancelWp" onclick="cancelPlaceWaypoint()" style="display:none;">Cancel</button>
+          <button type="button" class="homey-button-primary-shadow" id="btnPlaceWp" onclick="startPlaceWaypoint()" data-i18n="settings.page.place_waypoint">+ Place on map</button>
+          <button type="button" class="homey-button-secondary-shadow" id="btnCancelWp" onclick="cancelPlaceWaypoint()" style="display:none;" data-i18n="settings.page.cancel">Cancel</button>
         </span>
       </div>
       <div class="zone-hint" id="waypointHint"></div>
     </fieldset>
 
     <fieldset class="homey-form-fieldset">
-      <legend class="homey-form-legend">Status</legend>
+      <legend class="homey-form-legend" data-i18n="settings.page.status">Status</legend>
       <div class="card-grid" id="statusGrid"></div>
     </fieldset>
 
     <fieldset class="homey-form-fieldset">
-      <legend class="homey-form-legend">Rooms</legend>
+      <legend class="homey-form-legend" data-i18n="settings.page.rooms">Rooms</legend>
       <ul class="room-list" id="roomList"></ul>
     </fieldset>
 
     <fieldset class="homey-form-fieldset">
-      <legend class="homey-form-legend">Consumables</legend>
+      <legend class="homey-form-legend" data-i18n="settings.page.consumables">Consumables</legend>
       <div id="consumables"></div>
     </fieldset>
 
   </div>
-  <div class="no-data" id="loading">Loading...</div>
+  <div class="no-data" id="loading" data-i18n="settings.page.loading">Loading...</div>
 
 <script>
 var _homey, _devices = [], _did = null;
@@ -246,8 +246,34 @@ var _drawState = { active: false, startX: 0, startY: 0, endX: 0, endY: 0 };
 var _wpPlaceState = { active: false };
 var _selectedMapId = null; // multi-floor: currently selected floor mapId
 
+function tr(key, fallback) {
+  if (_homey && typeof _homey.__ === 'function') {
+    var translated = _homey.__(key);
+    if (translated && translated !== key) return translated;
+  }
+  return fallback;
+}
+
+function localizeSettingsPage() {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function(element) {
+    element.textContent = tr(element.getAttribute('data-i18n'), element.textContent);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-placeholder]'), function(element) {
+    element.placeholder = tr(element.getAttribute('data-i18n-placeholder'), element.placeholder);
+  });
+}
+
+function translatedValue(value) {
+  var normalized = String(value).toLowerCase().replace(/_/g, ' ').replace(/\s+/g, ' ').trim().replace(/ /g, '_');
+  var keys = ['cleaning', 'stopped', 'docked', 'charging', 'unknown', 'quiet', 'standard', 'strong', 'turbo',
+    'sweeping', 'mopping', 'sweeping_and_mopping', 'mopping_after_sweeping', 'off', 'on',
+    'routine_cleaning', 'deep_cleaning'];
+  return keys.indexOf(normalized) !== -1 ? tr('settings.values.' + normalized, cap(value)) : cap(value);
+}
+
 function onHomeyReady(Homey) {
   _homey = Homey;
+  localizeSettingsPage();
   loadAll();
 
   // Refresh data when page becomes visible (e.g. navigating back to settings)
@@ -261,7 +287,7 @@ function loadAll() {
     document.getElementById('loading').style.display = 'none';
     if (err || !data || !data.length) {
       document.getElementById('loading').style.display = 'block';
-      document.getElementById('loading').textContent = 'No devices found. Pair a vacuum first.';
+      document.getElementById('loading').textContent = tr('settings.page.no_devices', 'No devices found. Pair a vacuum first.');
       return _homey.ready();
     }
     _devices = data;
@@ -308,10 +334,10 @@ function selectFloor() {
   var noMap = document.getElementById('noMap');
   var canvas = document.getElementById('mapCanvas');
   canvas.style.display = 'none'; noMap.style.display = 'block';
-  noMap.innerHTML = '<div class="spinner"></div><div>Switching floor...</div>';
+  noMap.innerHTML = '<div class="spinner"></div><div>' + tr('settings.page.switching_floor', 'Switching floor...') + '</div>';
   // Switch active floor on device (triggers map re-download) then reload UI
   _homey.api('GET', '/switchFloor?did=' + encodeURIComponent(_did) + '&mapId=' + mapId, null, function(err) {
-    if (err) { noMap.innerHTML = 'Failed to switch floor'; _homey.alert('Failed to switch floor: ' + (err.message || err)); return; }
+    if (err) { noMap.innerHTML = tr('settings.page.switch_floor_failed', 'Failed to switch floor'); _homey.alert(tr('settings.page.switch_floor_failed', 'Failed to switch floor') + ': ' + (err.message || err)); return; }
     // Brief delay for map download to complete
     setTimeout(function() {
       var d = _devices.find(function(x) { return x.id === _did; });
@@ -327,16 +353,16 @@ function status(d) {
   var cg = c.dreame_cleangenius;
   var mf = d.isMultiFloor;
   var items = [
-    ['State', cap(s), s === 'cleaning' ? 'good' : ''],
-    ['Battery', b != null ? b + '%' : '-', b > 50 ? 'good' : b > 20 ? 'warn' : 'bad'],
-    ['Suction', cap(c.dreame_suction_level || '-'), ''],
-    ['Mode', cap((c.dreame_cleaning_mode || '-').replace(/_/g, ' ')), ''],
-    ['Progress', c.dreame_cleaning_progress != null ? c.dreame_cleaning_progress + '%' : '-', ''],
-    ['Area', c.dreame_cleaned_area != null ? c.dreame_cleaned_area + ' m\u00B2' : '-', ''],
-    ['Time', c.dreame_cleaning_time != null ? c.dreame_cleaning_time + ' min' : '-', ''],
-    ['Error', c.dreame_error || 'None', (c.dreame_error && c.dreame_error !== 'None') ? 'bad' : 'good'],
-    ['CleanGenius', cg ? cap(cg) : 'N/A', cg === 'on' ? 'good' : ''],
-    ['Multi-floor', mf ? 'Enabled' : 'Disabled', mf ? 'good' : ''],
+    [tr('settings.page.state', 'State'), translatedValue(s), s === 'cleaning' ? 'good' : ''],
+    [tr('settings.page.battery', 'Battery'), b != null ? b + '%' : '-', b > 50 ? 'good' : b > 20 ? 'warn' : 'bad'],
+    [tr('settings.page.suction', 'Suction'), translatedValue(c.dreame_suction_level || '-'), ''],
+    [tr('settings.page.mode', 'Mode'), translatedValue(c.dreame_cleaning_mode || '-'), ''],
+    [tr('settings.page.progress', 'Progress'), c.dreame_cleaning_progress != null ? c.dreame_cleaning_progress + '%' : '-', ''],
+    [tr('settings.page.area', 'Area'), c.dreame_cleaned_area != null ? c.dreame_cleaned_area + ' m\u00B2' : '-', ''],
+    [tr('settings.page.time', 'Time'), c.dreame_cleaning_time != null ? c.dreame_cleaning_time + ' min' : '-', ''],
+    [tr('settings.page.error', 'Error'), c.dreame_error || tr('settings.page.none', 'None'), (c.dreame_error && c.dreame_error !== 'None') ? 'bad' : 'good'],
+    [tr('settings.page.clean_genius', 'CleanGenius'), cg ? translatedValue(cg) : tr('settings.page.not_available', 'N/A'), cg === 'on' ? 'good' : ''],
+    [tr('settings.page.multi_floor', 'Multi-floor'), mf ? tr('settings.page.enabled', 'Enabled') : tr('settings.page.disabled', 'Disabled'), mf ? 'good' : ''],
   ];
   document.getElementById('statusGrid').innerHTML = items.map(function(i) {
     return '<div class="card"><div class="card-label">' + i[0] + '</div><div class="card-value ' + i[2] + '">' + i[1] + '</div></div>';
@@ -357,18 +383,18 @@ function rooms(d) {
         allHtml += '<li class="floor-header">' + f.name + '</li>';
         var floorRooms = f.rooms || [];
         if (floorRooms.length === 0) {
-          allHtml += '<li class="floor-room"><span>No rooms discovered</span></li>';
+          allHtml += '<li class="floor-room"><span>' + tr('settings.page.no_rooms', 'No rooms discovered') + '</span></li>';
         } else {
           floorRooms.forEach(function(r) {
             allHtml += '<li class="floor-room"><span>' + r.name + '</span><span class="room-id">ID ' + r.id + '</span></li>';
           });
         }
       });
-      el.innerHTML = allHtml || '<li>No rooms discovered</li>';
+      el.innerHTML = allHtml || '<li>' + tr('settings.page.no_rooms', 'No rooms discovered') + '</li>';
     });
     return;
   }
-  if (!d.rooms || !d.rooms.length) { el.innerHTML = '<li>No rooms discovered</li>'; return; }
+  if (!d.rooms || !d.rooms.length) { el.innerHTML = '<li>' + tr('settings.page.no_rooms', 'No rooms discovered') + '</li>'; return; }
   el.innerHTML = d.rooms.map(function(r) {
     return '<li><span>' + r.name + '</span><span class="room-id">ID ' + r.id + '</span></li>';
   }).join('');
@@ -377,13 +403,13 @@ function rooms(d) {
 function consumables(d) {
   var c = d.capabilities;
   var items = [
-    ['Main Brush', c.dreame_main_brush_left],
-    ['Side Brush', c.dreame_side_brush_left],
-    ['Filter', c.dreame_filter_left],
-    ['Mop Pad', c.dreame_mop_pad_left],
-    ['Sensor', c.dreame_sensor_dirty_left],
+    [tr('settings.page.main_brush', 'Main Brush'), c.dreame_main_brush_left],
+    [tr('settings.page.side_brush', 'Side Brush'), c.dreame_side_brush_left],
+    [tr('settings.page.filter', 'Filter'), c.dreame_filter_left],
+    [tr('settings.page.mop_pad', 'Mop Pad'), c.dreame_mop_pad_left],
+    [tr('settings.page.sensor', 'Sensor'), c.dreame_sensor_dirty_left],
   ].filter(function(i) { return i[1] != null; });
-  if (!items.length) { document.getElementById('consumables').innerHTML = '<div class="no-data">No data</div>'; return; }
+  if (!items.length) { document.getElementById('consumables').innerHTML = '<div class="no-data">' + tr('settings.page.no_data', 'No data') + '</div>'; return; }
   document.getElementById('consumables').innerHTML = items.map(function(i) {
     var col = i[1] > 30 ? '#34c759' : i[1] > 10 ? '#ff9500' : '#ff3b30';
     return '<div class="cons-row"><div class="cons-header"><span>' + i[0] + '</span><span style="font-weight:600">' + i[1] + '%</span></div>'
@@ -405,24 +431,24 @@ function loadZones() {
 
 function renderZoneList() {
   var el = document.getElementById('zoneGrid');
-  if (_zones.length === 0) { el.innerHTML = '<div class="empty-state">No zones configured</div>'; return; }
+  if (_zones.length === 0) { el.innerHTML = '<div class="empty-state">' + tr('settings.page.no_zones', 'No zones configured') + '</div>'; return; }
   el.innerHTML = _zones.map(function(z) {
     var eid = z.id.replace(/'/g, "\\'");
     return '<div class="card zone-card"><span class="zone-card-name">' + z.name + '</span>'
-      + '<button class="zone-card-delete" onclick="deleteZone(\'' + eid + '\')" title="Delete">\u2715</button></div>';
+      + '<button class="zone-card-delete" onclick="deleteZone(\'' + eid + '\')" title="' + tr('settings.page.delete', 'Delete') + '">\u2715</button></div>';
   }).join('');
   drawZonesOverlay();
 }
 
 function startDrawZone() {
   var name = document.getElementById('zoneNameInput').value.trim();
-  if (!name) { _homey.alert('Enter a zone name first'); return; }
-  if (!_mapState.mapMeta) { _homey.alert('Map not loaded yet. Wait for the map to appear.'); return; }
+  if (!name) { _homey.alert(tr('settings.page.enter_zone_name', 'Enter a zone name first')); return; }
+  if (!_mapState.mapMeta) { _homey.alert(tr('settings.page.map_not_loaded', 'Map not loaded yet. Wait for the map to appear.')); return; }
   _drawState = { active: true, startX: 0, startY: 0, endX: 0, endY: 0 };
   document.getElementById('btnDraw').style.display = 'none';
   document.getElementById('btnSave').style.display = 'inline-block';
   document.getElementById('btnCancel').style.display = 'inline-block';
-  document.getElementById('zoneHint').textContent = 'Draw a rectangle on the map by clicking and dragging.';
+  document.getElementById('zoneHint').textContent = tr('settings.page.draw_zone_hint', 'Draw a rectangle on the map by clicking and dragging.');
   document.getElementById('mapCanvas').classList.remove('default-cursor');
   document.getElementById('mapWrap').classList.add('drawing-active');
 }
@@ -441,7 +467,7 @@ function cancelDrawZone() {
 function saveDrawnZone() {
   var dx = Math.abs(_drawState.endX - _drawState.startX);
   var dy = Math.abs(_drawState.endY - _drawState.startY);
-  if (dx < 5 || dy < 5) { _homey.alert('Zone too small. Draw a larger rectangle on the map.'); return; }
+  if (dx < 5 || dy < 5) { _homey.alert(tr('settings.page.zone_too_small', 'Zone too small. Draw a larger rectangle on the map.')); return; }
 
   var name = document.getElementById('zoneNameInput').value.trim();
   var scale = _mapState.scale;
@@ -469,7 +495,7 @@ function saveDrawnZone() {
   };
 
   _homey.api('PUT', '/zones', { did: _did, zone: zone }, function(err, saved) {
-    if (err) { _homey.alert('Failed to save zone: ' + (err.message || err)); return; }
+    if (err) { _homey.alert(tr('settings.page.save_zone_failed', 'Failed to save zone: ') + (err.message || err)); return; }
     document.getElementById('zoneNameInput').value = '';
     cancelDrawZone();
     loadZones();
@@ -479,7 +505,7 @@ function saveDrawnZone() {
 function deleteZone(zoneId) {
   _homey.api('GET', '/deleteZone?did=' + encodeURIComponent(_did) + '&zoneId=' + encodeURIComponent(zoneId), null, function(err2, result) {
     if (err2) {
-      _homey.alert('Failed to delete zone: ' + (err2.message || JSON.stringify(err2)));
+      _homey.alert(tr('settings.page.delete_zone_failed', 'Failed to delete zone: ') + (err2.message || JSON.stringify(err2)));
       return;
     }
     _zones = _zones.filter(function(z) { return z.id !== zoneId; });
@@ -505,22 +531,22 @@ function loadWaypoints() {
 
 function renderWaypointList() {
   var el = document.getElementById('waypointGrid');
-  if (_waypoints.length === 0) { el.innerHTML = '<div class="empty-state">No waypoints configured</div>'; return; }
+  if (_waypoints.length === 0) { el.innerHTML = '<div class="empty-state">' + tr('settings.page.no_waypoints', 'No waypoints configured') + '</div>'; return; }
   el.innerHTML = _waypoints.map(function(w) {
     var eid = w.id.replace(/'/g, "\\'");
     return '<div class="card zone-card"><span class="zone-card-name">' + w.name + '</span>'
-      + '<button class="zone-card-delete" onclick="deleteWaypoint(\'' + eid + '\')" title="Delete">\u2715</button></div>';
+      + '<button class="zone-card-delete" onclick="deleteWaypoint(\'' + eid + '\')" title="' + tr('settings.page.delete', 'Delete') + '">\u2715</button></div>';
   }).join('');
 }
 
 function startPlaceWaypoint() {
   var name = document.getElementById('waypointNameInput').value.trim();
-  if (!name) { _homey.alert('Enter a waypoint name first'); return; }
-  if (!_mapState.mapMeta) { _homey.alert('Map not loaded yet. Wait for the map to appear.'); return; }
+  if (!name) { _homey.alert(tr('settings.page.enter_waypoint_name', 'Enter a waypoint name first')); return; }
+  if (!_mapState.mapMeta) { _homey.alert(tr('settings.page.map_not_loaded', 'Map not loaded yet. Wait for the map to appear.')); return; }
   _wpPlaceState.active = true;
   document.getElementById('btnPlaceWp').style.display = 'none';
   document.getElementById('btnCancelWp').style.display = 'inline-block';
-  document.getElementById('waypointHint').textContent = 'Click on the map to place the waypoint.';
+  document.getElementById('waypointHint').textContent = tr('settings.page.click_waypoint_hint', 'Click on the map to place the waypoint.');
   document.getElementById('mapCanvas').classList.remove('default-cursor');
   document.getElementById('mapWrap').classList.add('drawing-active');
 }
@@ -552,7 +578,7 @@ function placeWaypointAt(canvasX, canvasY) {
 
   var wp = { name: name, coords: [x, y], pixelCoords: [Math.round(px), Math.round(py)] };
   _homey.api('PUT', '/waypoints', { did: _did, waypoint: wp }, function(err, saved) {
-    if (err) { _homey.alert('Failed to save waypoint: ' + (err.message || err)); return; }
+    if (err) { _homey.alert(tr('settings.page.save_waypoint_failed', 'Failed to save waypoint: ') + (err.message || err)); return; }
     document.getElementById('waypointNameInput').value = '';
     cancelPlaceWaypoint();
     loadWaypoints();
@@ -561,7 +587,7 @@ function placeWaypointAt(canvasX, canvasY) {
 
 function deleteWaypoint(wpId) {
   _homey.api('GET', '/deleteWaypoint?did=' + encodeURIComponent(_did) + '&wpId=' + encodeURIComponent(wpId), null, function(err) {
-    if (err) { _homey.alert('Failed to delete waypoint: ' + (err.message || JSON.stringify(err))); return; }
+    if (err) { _homey.alert(tr('settings.page.delete_waypoint_failed', 'Failed to delete waypoint: ') + (err.message || JSON.stringify(err))); return; }
     _waypoints = _waypoints.filter(function(w) { return w.id !== wpId; });
     renderWaypointList();
     redrawMap();
@@ -806,10 +832,10 @@ function map(d) {
   var canvas = document.getElementById('mapCanvas');
   var noMap = document.getElementById('noMap');
   canvas.style.display = 'none'; noMap.style.display = 'block';
-  noMap.innerHTML = '<div class="spinner"></div><div>Loading map...</div>';
+  noMap.innerHTML = '<div class="spinner"></div><div>' + tr('settings.page.loading_map', 'Loading map...') + '</div>';
   var url = '/renderedMap?did=' + encodeURIComponent(d.id);
   _homey.api('GET', url, null, function(err, data) {
-    if (err || !data || !data.width) { noMap.innerHTML = 'No map data available'; return; }
+    if (err || !data || !data.width) { noMap.innerHTML = tr('settings.page.no_map_available', 'No map data available'); return; }
     renderMapToCanvas(canvas, data, { showRoomNames: true });
     canvas.style.display = 'block'; noMap.style.display = 'none';
     drawZonesOverlay();

@@ -1,6 +1,7 @@
 {
+  "icon": "/assets/capabilities/detergent.svg",
   "type": "string",
-  "title": { "en": "Detergent Status" },
+  "title": { "en": "Detergent Status", "de": "Reinigungsmittelstatus", "fr": "État du détergent", "es": "Estado del detergente", "it": "Stato del detergente" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

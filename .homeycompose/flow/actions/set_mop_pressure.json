@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Set mop pressure"
+    "en": "Set mop pressure", "de": "Moppdruck einstellen", "fr": "Définir la pression de lavage", "es": "Establecer la presión de la mopa", "it": "Imposta la pressione del panno"
   },
   "titleFormatted": {
-    "en": "Set mop pressure to [[pressure]]"
+    "en": "Set mop pressure to [[pressure]]", "de": "Moppdruck auf [[pressure]] einstellen", "fr": "Régler la pression de lavage sur [[pressure]]", "es": "Establecer la presión de la mopa en [[pressure]]", "it": "Imposta la pressione del panno su [[pressure]]"
   },
   "hint": {
-    "en": "Change the downward pressure applied by the mop"
+    "en": "Change the downward pressure applied by the mop", "de": "Ändert den Anpressdruck des Mopps", "fr": "Modifier la pression exercée vers le bas par la serpillière", "es": "Cambia la presión hacia abajo que aplica la mopa.", "it": "Modifica la pressione esercitata dal panno sul pavimento"
   },
   "args": [
     {
@@ -18,19 +18,19 @@
       "type": "dropdown",
       "name": "pressure",
       "title": {
-        "en": "Pressure"
+        "en": "Pressure", "de": "Druck", "fr": "Pression", "es": "Presión", "it": "Pressione"
       },
       "values": [
         {
           "id": "light",
           "title": {
-            "en": "Light"
+            "en": "Light", "de": "Leicht", "fr": "Léger", "es": "Ligero", "it": "Leggera"
           }
         },
         {
           "id": "normal",
           "title": {
-            "en": "Normal"
+            "en": "Normal", "de": "Normal", "fr": "Normal", "es": "Normal", "it": "Normale"
           }
         }
       ]

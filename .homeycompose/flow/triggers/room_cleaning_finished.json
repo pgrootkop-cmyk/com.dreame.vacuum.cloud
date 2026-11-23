@@ -1,19 +1,19 @@
 {
   "title": {
-    "en": "Room cleaning finished"
+    "en": "Room cleaning finished", "de": "Raumreinigung abgeschlossen", "fr": "Nettoyage de la pièce terminé", "es": "Ha terminado la limpieza de la habitación.", "it": "Pulizia della stanza terminata"
   },
   "titleFormatted": {
-    "en": "[[room]] cleaning finished"
+    "en": "[[room]] cleaning finished", "de": "Reinigung von [[room]] abgeschlossen", "fr": "Nettoyage de [[room]] terminé", "es": "Ha terminado la limpieza de [[room]].", "it": "Pulizia di [[room]] terminata"
   },
   "hint": {
-    "en": "Triggers when the vacuum finishes cleaning a specific room (returns to dock, pauses, or moves to next room)"
+    "en": "Triggers when the vacuum finishes cleaning a specific room (returns to dock, pauses, or moves to next room)", "de": "Wird ausgelöst, wenn der Saugroboter die Reinigung eines bestimmten Raums beendet (zur Station zurückkehrt, pausiert oder zum nächsten Raum fährt)", "fr": "Se déclenche lorsque l’aspirateur termine le nettoyage d’une pièce précise (retour à la station, mise en pause ou passage à la pièce suivante)", "es": "Se activa cuando la aspiradora termina de limpiar una habitación concreta (vuelve a la estación, se pausa o pasa a la siguiente habitación).", "it": "Si attiva quando il robot termina la pulizia di una stanza (rientra alla base, si mette in pausa o passa alla stanza successiva)"
   },
   "tokens": [
     {
       "name": "room_name",
       "type": "string",
-      "title": { "en": "Room name" },
-      "example": { "en": "Living Room" }
+      "title": { "en": "Room name", "de": "Raumname", "fr": "Nom de la pièce", "es": "Nombre de la habitación", "it": "Nome della stanza" },
+      "example": { "en": "Living Room", "de": "Wohnzimmer", "fr": "Salon", "es": "Sala de estar", "it": "Soggiorno" }
     }
   ],
   "args": [
@@ -26,10 +26,10 @@
       "type": "autocomplete",
       "name": "room",
       "title": {
-        "en": "Room"
+        "en": "Room", "de": "Raum", "fr": "Pièce", "es": "Habitación", "it": "Stanza"
       },
       "placeholder": {
-        "en": "Any room"
+        "en": "Any room", "de": "Beliebiger Raum", "fr": "N’importe quelle pièce", "es": "Cualquier habitación", "it": "Qualsiasi stanza"
       }
     }
   ]

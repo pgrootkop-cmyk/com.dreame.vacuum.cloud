@@ -1,31 +1,31 @@
 {
   "title": {
-    "en": "Zone cleaning finished"
+    "en": "Zone cleaning finished", "de": "Bereichsreinigung abgeschlossen", "fr": "Nettoyage de la zone terminé", "es": "Ha terminado la limpieza de la zona.", "it": "Pulizia della zona terminata"
   },
   "titleFormatted": {
-    "en": "Zone [[zone]] cleaning finished"
+    "en": "Zone [[zone]] cleaning finished", "de": "Reinigung von Bereich [[zone]] abgeschlossen", "fr": "Nettoyage de la zone [[zone]] terminé", "es": "Ha terminado la limpieza de la zona [[zone]].", "it": "Pulizia della zona [[zone]] terminata"
   },
   "hint": {
-    "en": "Triggers when the vacuum finishes zone cleaning. Optionally filter by zone name (only works for zones started via Flow cards)."
+    "en": "Triggers when the vacuum finishes zone cleaning. Optionally filter by zone name (only works for zones started via Flow cards).", "de": "Wird ausgelöst, wenn der Saugroboter die Bereichsreinigung beendet. Optional nach Bereichsnamen filtern (nur für über Flow-Karten gestartete Bereiche).", "fr": "Se déclenche lorsque l’aspirateur termine le nettoyage d’une zone. Vous pouvez filtrer par nom de zone (uniquement pour les zones lancées via les cartes Flow).", "es": "Se activa cuando la aspiradora termina de limpiar una zona. Puedes filtrar por nombre de zona (solo funciona con zonas iniciadas mediante tarjetas Flow).", "it": "Si attiva quando il robot termina la pulizia di una zona. è possibile filtrare per nome della zona (solo per le zone avviate tramite Flow)."
   },
   "tokens": [
     {
       "name": "zone_name",
       "type": "string",
-      "title": { "en": "Zone name" },
-      "example": { "en": "Under table" }
+      "title": { "en": "Zone name", "de": "Bereichsname", "fr": "Nom de la zone", "es": "Nombre de la zona", "it": "Nome della zona" },
+      "example": { "en": "Under table", "de": "Unter dem Tisch", "fr": "Sous la table", "es": "Debajo de la mesa", "it": "Sotto il tavolo" }
     },
     {
       "name": "cleaned_area",
       "type": "number",
-      "title": { "en": "Cleaned area (m\u00B2)" },
-      "example": { "en": "12" }
+      "title": { "en": "Cleaned area (m\u00B2)", "de": "Gereinigte Fläche (m²)", "fr": "Surface nettoyée (m²)", "es": "Superficie limpiada (m²)", "it": "Superficie pulita (m²)" },
+      "example": { "en": "12", "de": "12", "fr": "12", "es": "12", "it": "12" }
     },
     {
       "name": "cleaning_time",
       "type": "number",
-      "title": { "en": "Cleaning time (min)" },
-      "example": { "en": "15" }
+      "title": { "en": "Cleaning time (min)", "de": "Reinigungszeit (min)", "fr": "Durée du nettoyage (min)", "es": "Tiempo de limpieza (min)", "it": "Durata della pulizia (min)" },
+      "example": { "en": "15", "de": "15", "fr": "15", "es": "15", "it": "15" }
     }
   ],
   "args": [
@@ -38,10 +38,10 @@
       "type": "autocomplete",
       "name": "zone",
       "title": {
-        "en": "Zone"
+        "en": "Zone", "de": "Bereich", "fr": "Zone", "es": "Zona", "it": "Zona"
       },
       "placeholder": {
-        "en": "Any zone"
+        "en": "Any zone", "de": "Beliebiger Bereich", "fr": "N’importe quelle zone", "es": "Cualquier zona", "it": "Qualsiasi zona"
       }
     }
   ]

@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Carpet boost !{{is|is not}} on"
+    "en": "Carpet boost !{{is|is not}} on", "de": "Teppich-Boost !{{ist|ist nicht}} aktiviert", "fr": "Le renforcement sur tapis !{{est|n’est pas}} activé", "es": "El refuerzo para alfombras !{{está|no está}} activado", "it": "Incremento sui tappeti !{{è|non è}} attivo"
   },
   "titleFormatted": {
-    "en": "Carpet boost !{{is|is not}} on"
+    "en": "Carpet boost !{{is|is not}} on", "de": "Teppich-Boost !{{ist|ist nicht}} aktiviert", "fr": "Le renforcement sur tapis !{{est|n’est pas}} activé", "es": "El refuerzo para alfombras !{{está|no está}} activado", "it": "Incremento sui tappeti !{{è|non è}} attivo"
   },
   "hint": {
-    "en": "Check if carpet boost is enabled"
+    "en": "Check if carpet boost is enabled", "de": "Prüft, ob Teppich-Boost aktiviert ist", "fr": "Vérifier si le renforcement sur tapis est activé", "es": "Comprueba si está activado el refuerzo para alfombras.", "it": "Verifica se l'incremento sui tappeti è attivo"
   },
   "args": [
     {

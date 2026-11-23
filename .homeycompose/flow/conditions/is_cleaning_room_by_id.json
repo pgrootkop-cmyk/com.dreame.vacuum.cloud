@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Is cleaning room by ID..."
+    "en": "Is cleaning room by ID...", "de": "Reinigt Raum anhand der ID...", "fr": "Nettoie une pièce par identifiant…", "es": "Está limpiando la habitación por ID...", "it": "Sta pulendo una stanza per ID..."
   },
   "titleFormatted": {
-    "en": "Is cleaning room ID [[room_id]]"
+    "en": "Is cleaning room ID [[room_id]]", "de": "Reinigt Raum-ID [[room_id]]", "fr": "Nettoie la pièce d’identifiant [[room_id]]", "es": "Está limpiando la habitación con ID [[room_id]]", "it": "Sta pulendo la stanza con ID [[room_id]]"
   },
   "hint": {
-    "en": "Check if the vacuum is currently cleaning a specific room by its numeric ID"
+    "en": "Check if the vacuum is currently cleaning a specific room by its numeric ID", "de": "Prüft anhand der numerischen ID, ob der Saugroboter gerade einen bestimmten Raum reinigt", "fr": "Vérifier si l’aspirateur nettoie actuellement une pièce précise par son identifiant numérique", "es": "Comprueba si la aspiradora está limpiando una habitación concreta por su ID numérico.", "it": "Verifica se il robot sta pulendo una stanza specifica in base al suo ID numerico"
   },
   "args": [
     {
@@ -18,10 +18,10 @@
       "type": "text",
       "name": "room_id",
       "title": {
-        "en": "Room ID"
+        "en": "Room ID", "de": "Raum-ID", "fr": "Identifiant de pièce", "es": "ID de habitación", "it": "ID stanza"
       },
       "placeholder": {
-        "en": "e.g. 10"
+        "en": "e.g. 10", "de": "z. B. 10", "fr": "par ex. 10", "es": "p. ej., 10", "it": "es. 10"
       }
     }
   ]

@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Vacuum !{{is|is not}} docked"
+    "en": "Vacuum !{{is|is not}} docked", "de": "Saugroboter !{{ist|ist nicht}} an der Station", "fr": "L’aspirateur !{{est|n’est pas}} à la station", "es": "La aspiradora !{{está|no está}} en la estación", "it": "Il robot !{{è|non è}} alla base"
   },
   "titleFormatted": {
-    "en": "Vacuum !{{is|is not}} docked"
+    "en": "Vacuum !{{is|is not}} docked", "de": "Saugroboter !{{ist|ist nicht}} an der Station", "fr": "L’aspirateur !{{est|n’est pas}} à la station", "es": "La aspiradora !{{está|no está}} en la estación", "it": "Il robot !{{è|non è}} alla base"
   },
   "hint": {
-    "en": "Check if the vacuum is docked at its station"
+    "en": "Check if the vacuum is docked at its station", "de": "Prüft, ob der Saugroboter an seiner Station steht", "fr": "Vérifier si l’aspirateur est à sa station", "es": "Comprueba si la aspiradora está en su estación.", "it": "Verifica se il robot è alla base"
   },
   "args": [
     {

@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Reset side brush life"
+    "en": "Reset side brush life", "de": "Seitenbürstenlebensdauer zurücksetzen", "fr": "Réinitialiser la durée de vie de la brosse latérale", "es": "Restablecer la vida útil del cepillo lateral", "it": "Reimposta la durata della spazzola laterale"
   },
   "titleFormatted": {
-    "en": "Reset side brush life counter"
+    "en": "Reset side brush life counter", "de": "Zähler für Seitenbürstenlebensdauer zurücksetzen", "fr": "Réinitialiser le compteur de durée de vie de la brosse latérale", "es": "Restablecer el contador de vida útil del cepillo lateral", "it": "Reimposta il contatore della spazzola laterale"
   },
   "hint": {
-    "en": "Reset after replacing the side brush"
+    "en": "Reset after replacing the side brush", "de": "Nach dem Austausch der Seitenbürste zurücksetzen", "fr": "Réinitialiser après le remplacement de la brosse latérale", "es": "Restablecer después de sustituir el cepillo lateral", "it": "Reimposta dopo aver sostituito la spazzola laterale"
   },
   "args": [
     {

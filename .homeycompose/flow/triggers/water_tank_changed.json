@@ -1,22 +1,22 @@
 {
   "title": {
-    "en": "The water tank was removed or placed"
+    "en": "The water tank was removed or placed", "de": "Der Wassertank wurde entfernt oder eingesetzt", "fr": "Le réservoir d’eau a été retiré ou installé", "es": "Se ha retirado o colocado el depósito de agua.", "it": "Il serbatoio dell'acqua è stato rimosso o inserito"
   },
   "titleFormatted": {
-    "en": "The water tank was [[action]]"
+    "en": "The water tank was [[action]]", "de": "Der Wassertank wurde [[action]]", "fr": "Le réservoir d’eau a été [[action]]", "es": "El depósito de agua fue [[action]].", "it": "Il serbatoio dell'acqua è stato [[action]]"
   },
   "hint": {
-    "en": "Triggers when the water tank is installed or removed"
+    "en": "Triggers when the water tank is installed or removed", "de": "Wird ausgelöst, wenn der Wassertank eingesetzt oder entfernt wird", "fr": "Se déclenche lorsque le réservoir d’eau est installé ou retiré", "es": "Se activa cuando se instala o se retira el depósito de agua.", "it": "Si attiva quando il serbatoio dell'acqua viene inserito o rimosso"
   },
   "tokens": [
     {
       "name": "status",
       "type": "string",
       "title": {
-        "en": "Status"
+        "en": "Status", "de": "Status", "fr": "Statut", "es": "Estado", "it": "Stato"
       },
       "example": {
-        "en": "Removed"
+        "en": "Removed", "de": "Entfernt", "fr": "Retiré", "es": "Retirado", "it": "Rimosso"
       }
     }
   ],
@@ -30,9 +30,9 @@
       "name": "action",
       "type": "dropdown",
       "values": [
-        { "id": "any", "title": { "en": "Removed or placed" } },
-        { "id": "removed", "title": { "en": "Removed" } },
-        { "id": "placed", "title": { "en": "Placed" } }
+        { "id": "any", "title": { "en": "Removed or placed", "de": "Entfernt oder eingesetzt", "fr": "Retiré ou mis en place", "es": "Retirado o colocado", "it": "Rimosso o inserito" } },
+        { "id": "removed", "title": { "en": "Removed", "de": "Entfernt", "fr": "Retiré", "es": "Retirado", "it": "Rimosso" } },
+        { "id": "placed", "title": { "en": "Placed", "de": "Platziert", "fr": "Mis en place", "es": "Colocado", "it": "Inserito" } }
       ]
     }
   ]

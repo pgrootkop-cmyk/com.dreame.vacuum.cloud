@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Set CleanGenius mode"
+    "en": "Set CleanGenius mode", "de": "CleanGenius-Modus einstellen", "fr": "Définir le mode CleanGenius", "es": "Establecer el modo CleanGenius", "it": "Imposta la modalità CleanGenius"
   },
   "titleFormatted": {
-    "en": "Set CleanGenius to [[level]]"
+    "en": "Set CleanGenius to [[level]]", "de": "CleanGenius auf [[level]] einstellen", "fr": "Régler CleanGenius sur [[level]]", "es": "Establecer CleanGenius en [[level]]", "it": "Imposta CleanGenius su [[level]]"
   },
   "hint": {
-    "en": "Set the CleanGenius cleaning intelligence mode"
+    "en": "Set the CleanGenius cleaning intelligence mode", "de": "Stellt den intelligenten Reinigungsmodus von CleanGenius ein", "fr": "Définir le mode de nettoyage intelligent CleanGenius", "es": "Establecer el modo inteligente de limpieza CleanGenius", "it": "Imposta il livello di intelligenza della pulizia CleanGenius"
   },
   "args": [
     {
@@ -18,25 +18,25 @@
       "type": "dropdown",
       "name": "level",
       "title": {
-        "en": "Level"
+        "en": "Level", "de": "Stufe", "fr": "Niveau", "es": "Nivel", "it": "Livello"
       },
       "values": [
         {
           "id": "off",
           "title": {
-            "en": "Off"
+            "en": "Off", "de": "Aus", "fr": "Désactivé", "es": "Desactivado", "it": "Disattivato"
           }
         },
         {
           "id": "routine",
           "title": {
-            "en": "Routine Cleaning"
+            "en": "Routine Cleaning", "de": "Routinereinigung", "fr": "Nettoyage courant", "es": "Limpieza habitual", "it": "Pulizia ordinaria"
           }
         },
         {
           "id": "deep",
           "title": {
-            "en": "Deep Cleaning"
+            "en": "Deep Cleaning", "de": "Gründliche Reinigung", "fr": "Nettoyage en profondeur", "es": "Limpieza profunda", "it": "Pulizia approfondita"
           }
         }
       ]

@@ -307,6 +307,21 @@ class DreameVacuumDriver extends Homey.Driver {
         await args.device.startMultiRoomCleaning(roomIds, args.repeats, args.suction, args.water, { mode });
       });
 
+    this.homey.flow.getActionCard('start_multi_room_cleaning_by_name')
+      .registerRunListener(async (args) => {
+        const names = String(args.room_names || '').split(',').map(name => name.trim()).filter(Boolean);
+        if (names.length === 0) throw new Error('No room names provided');
+        const rooms = args.device.getRooms();
+        const roomIds = names.map(name => {
+          const matches = rooms.filter(room => room.name.trim().toLowerCase() === name.toLowerCase());
+          if (matches.length === 0) throw new Error(`Room not found: ${name}`);
+          if (matches.length > 1) throw new Error(`Ambiguous room name: ${name}`);
+          return matches[0].id;
+        });
+        const mode = args.mode && args.mode !== 'current' ? args.mode : null;
+        await args.device.startMultiRoomCleaning(roomIds, args.repeats, args.suction, args.water, { mode });
+      });
+
     this.homey.flow.getConditionCard('is_cleaning_room_by_id')
       .registerRunListener(async (args) => {
         const roomId = parseInt(args.room_id, 10);
@@ -428,16 +443,16 @@ class DreameVacuumDriver extends Homey.Driver {
     });
     zoneFinishedCard.registerArgumentAutocompleteListener('zone', async (query, args) => {
       const device = args.device;
-      const results = [{ name: 'Any zone', description: 'Triggers for all zones', id: '' }];
+      const results = [{ name: this.homey.__('autocomplete.any_zone'), description: this.homey.__('autocomplete.all_zones_hint'), id: '' }];
       if (device && device.isMultiFloor()) {
         for (const floor of device.getFloorList()) {
           for (const z of device.getFloorZones(floor.mapId)) {
-            results.push({ name: `${z.name} (${floor.name})`, description: 'Custom zone', id: z.id });
+            results.push({ name: `${z.name} (${floor.name})`, description: this.homey.__('autocomplete.custom_zone'), id: z.id });
           }
         }
       } else {
         const zones = device ? device.getZones() : [];
-        for (const z of zones) results.push({ name: z.name, description: 'Custom zone', id: z.id });
+        for (const z of zones) results.push({ name: z.name, description: this.homey.__('autocomplete.custom_zone'), id: z.id });
       }
       if (!query) return results;
       const q = query.toLowerCase();
@@ -470,16 +485,16 @@ class DreameVacuumDriver extends Homey.Driver {
     });
     waypointArrivedCard.registerArgumentAutocompleteListener('waypoint', async (query, args) => {
       const device = args.device;
-      const results = [{ name: 'Any waypoint', description: 'Triggers for all waypoints', id: '' }];
+      const results = [{ name: this.homey.__('autocomplete.any_waypoint'), description: this.homey.__('autocomplete.all_waypoints_hint'), id: '' }];
       if (device && device.isMultiFloor()) {
         for (const floor of device.getFloorList()) {
           for (const w of device.getFloorWaypoints(floor.mapId)) {
-            results.push({ name: `${w.name} (${floor.name})`, description: 'Custom waypoint', id: w.id });
+            results.push({ name: `${w.name} (${floor.name})`, description: this.homey.__('autocomplete.custom_waypoint'), id: w.id });
           }
         }
       } else {
         const waypoints = device ? device.getWaypoints() : [];
-        for (const w of waypoints) results.push({ name: w.name, description: 'Custom waypoint', id: w.id });
+        for (const w of waypoints) results.push({ name: w.name, description: this.homey.__('autocomplete.custom_waypoint'), id: w.id });
       }
       if (!query) return results;
       const q = query.toLowerCase();
@@ -625,7 +640,7 @@ class DreameVacuumDriver extends Homey.Driver {
 
   _getRoomAutocompleteWithAny(query, args) {
     const device = args.device;
-    const results = [{ name: 'Any room', description: 'Triggers for all rooms', id: '' }];
+    const results = [{ name: this.homey.__('autocomplete.any_room'), description: this.homey.__('autocomplete.all_rooms_hint'), id: '' }];
 
     if (device && device.isMultiFloor()) {
       for (const floor of device.getFloorList()) {
@@ -664,7 +679,7 @@ class DreameVacuumDriver extends Homey.Driver {
         }
       }
       if (results.length === 0) {
-        return [{ name: 'No rooms discovered yet', description: 'Rooms appear after the vacuum maps your home', id: '_none' }];
+        return [{ name: this.homey.__('autocomplete.no_rooms'), description: this.homey.__('autocomplete.no_rooms_hint'), id: '_none' }];
       }
       if (!query) return results;
       const q = query.toLowerCase();
@@ -674,7 +689,7 @@ class DreameVacuumDriver extends Homey.Driver {
     // Single-floor path (unchanged)
     const rooms = device ? device.getRooms() : [];
     if (rooms.length === 0) {
-      return [{ name: 'No rooms discovered yet', description: 'Rooms appear after the vacuum maps your home', id: '_none' }];
+      return [{ name: this.homey.__('autocomplete.no_rooms'), description: this.homey.__('autocomplete.no_rooms_hint'), id: '_none' }];
     }
     const results = rooms.map(r => ({
       name: `${r.name} (ID: ${r.id})`,
@@ -697,7 +712,7 @@ class DreameVacuumDriver extends Homey.Driver {
         // "All rooms" per floor
         const allIds = floorRooms.map(r => r.id).join(',');
         results.push({
-          name: `All rooms (${floor.name})`,
+          name: `${this.homey.__('autocomplete.all_rooms')} (${floor.name})`,
           description: floorRooms.map(r => r.name).join(', '),
           id: `floor:${floor.mapId}:rooms:${allIds}`,
         });
@@ -724,7 +739,7 @@ class DreameVacuumDriver extends Homey.Driver {
         }
       }
       if (results.length === 0) {
-        return [{ name: 'No rooms discovered yet', description: 'Rooms appear after the vacuum maps your home', id: '_none' }];
+        return [{ name: this.homey.__('autocomplete.no_rooms'), description: this.homey.__('autocomplete.no_rooms_hint'), id: '_none' }];
       }
       if (!query) return results;
       const q = query.toLowerCase();
@@ -734,13 +749,13 @@ class DreameVacuumDriver extends Homey.Driver {
     // Single-floor path (unchanged)
     const rooms = device ? device.getRooms() : [];
     if (rooms.length === 0) {
-      return [{ name: 'No rooms discovered yet', description: 'Rooms appear after the vacuum maps your home', id: '_none' }];
+      return [{ name: this.homey.__('autocomplete.no_rooms'), description: this.homey.__('autocomplete.no_rooms_hint'), id: '_none' }];
     }
 
     const results = [];
     const allIds = rooms.map(r => r.id).join(',');
     const allNames = rooms.map(r => r.name).join(', ');
-    results.push({ name: 'All rooms', description: allNames, id: allIds });
+    results.push({ name: this.homey.__('autocomplete.all_rooms'), description: allNames, id: allIds });
 
     for (const r of rooms) {
       results.push({ name: r.name, description: `Room ID: ${r.id}`, id: String(r.id) });
@@ -766,7 +781,7 @@ class DreameVacuumDriver extends Homey.Driver {
   _getShortcutAutocomplete(query, args) {
     const shortcuts = args.device ? args.device.getShortcuts() : [];
     if (shortcuts.length === 0) {
-      return [{ name: 'No shortcuts configured', description: 'Create shortcuts in the Dreame Home app', id: '_none' }];
+      return [{ name: this.homey.__('autocomplete.no_shortcuts'), description: this.homey.__('autocomplete.no_shortcuts_hint'), id: '_none' }];
     }
     const results = shortcuts.map(s => ({
       name: s.name,
@@ -787,13 +802,13 @@ class DreameVacuumDriver extends Homey.Driver {
         for (const z of device.getFloorZones(floor.mapId)) {
           results.push({
             name: `${z.name} (${floor.name})`,
-            description: 'Custom zone',
+            description: this.homey.__('autocomplete.custom_zone'),
             id: `floor:${floor.mapId}:item:${z.id}`,
           });
         }
       }
       if (results.length === 0) {
-        return [{ name: 'No zones configured', description: 'Draw zones on the map in app settings', id: '_none' }];
+        return [{ name: this.homey.__('autocomplete.no_zones'), description: this.homey.__('autocomplete.no_zones_hint'), id: '_none' }];
       }
       if (!query) return results;
       const q = query.toLowerCase();
@@ -803,9 +818,9 @@ class DreameVacuumDriver extends Homey.Driver {
     // Single-floor path (unchanged)
     const zones = device ? device.getZones() : [];
     if (zones.length === 0) {
-      return [{ name: 'No zones configured', description: 'Draw zones on the map in app settings', id: '_none' }];
+      return [{ name: this.homey.__('autocomplete.no_zones'), description: this.homey.__('autocomplete.no_zones_hint'), id: '_none' }];
     }
-    const results = zones.map(z => ({ name: z.name, description: 'Custom zone', id: z.id }));
+    const results = zones.map(z => ({ name: z.name, description: this.homey.__('autocomplete.custom_zone'), id: z.id }));
     if (!query) return results;
     const q = query.toLowerCase();
     return results.filter(r => r.name.toLowerCase().includes(q));
@@ -820,13 +835,13 @@ class DreameVacuumDriver extends Homey.Driver {
         for (const w of device.getFloorWaypoints(floor.mapId)) {
           results.push({
             name: `${w.name} (${floor.name})`,
-            description: 'Custom waypoint',
+            description: this.homey.__('autocomplete.custom_waypoint'),
             id: `floor:${floor.mapId}:item:${w.id}`,
           });
         }
       }
       if (results.length === 0) {
-        return [{ name: 'No waypoints configured', description: 'Click on the map in app settings to add waypoints', id: '_none' }];
+        return [{ name: this.homey.__('autocomplete.no_waypoints'), description: this.homey.__('autocomplete.no_waypoints_hint'), id: '_none' }];
       }
       if (!query) return results;
       const q = query.toLowerCase();
@@ -836,9 +851,9 @@ class DreameVacuumDriver extends Homey.Driver {
     // Single-floor path (unchanged)
     const waypoints = device ? device.getWaypoints() : [];
     if (waypoints.length === 0) {
-      return [{ name: 'No waypoints configured', description: 'Click on the map in app settings to add waypoints', id: '_none' }];
+      return [{ name: this.homey.__('autocomplete.no_waypoints'), description: this.homey.__('autocomplete.no_waypoints_hint'), id: '_none' }];
     }
-    const results = waypoints.map(w => ({ name: w.name, description: 'Custom waypoint', id: w.id }));
+    const results = waypoints.map(w => ({ name: w.name, description: this.homey.__('autocomplete.custom_waypoint'), id: w.id }));
     if (!query) return results;
     const q = query.toLowerCase();
     return results.filter(r => r.name.toLowerCase().includes(q));
@@ -847,11 +862,11 @@ class DreameVacuumDriver extends Homey.Driver {
   _getFloorAutocomplete(query, args) {
     const device = args.device;
     if (!device || !device.isMultiFloor()) {
-      return [{ name: 'Multi-floor not supported', description: 'This device does not support multi-floor', id: '_none' }];
+      return [{ name: this.homey.__('autocomplete.no_multifloor'), description: this.homey.__('autocomplete.no_multifloor_hint'), id: '_none' }];
     }
     const floors = device.getFloorList();
     if (floors.length === 0) {
-      return [{ name: 'No floors discovered yet', description: 'Floors appear after the vacuum maps multiple levels', id: '_none' }];
+      return [{ name: this.homey.__('autocomplete.no_floors'), description: this.homey.__('autocomplete.no_floors_hint'), id: '_none' }];
     }
     const results = floors.map(f => ({
       name: f.name,

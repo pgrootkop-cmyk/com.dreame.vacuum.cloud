@@ -1,13 +1,14 @@
 {
+  "icon": "/assets/capabilities/tank.svg",
   "type": "enum",
-  "title": { "en": "Water Tank" },
+  "title": { "en": "Water Tank", "de": "Wassertank", "fr": "Réservoir d’eau", "es": "Depósito de agua", "it": "Serbatoio dell'acqua" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "values": [
-    { "id": "installed", "title": { "en": "OK" } },
-    { "id": "not_installed", "title": { "en": "Not Installed" } },
-    { "id": "low_water", "title": { "en": "Low Water" } },
-    { "id": "no_water", "title": { "en": "No Water" } }
+    { "id": "installed", "title": { "en": "OK", "de": "OK", "fr": "OK", "es": "Correcto", "it": "OK" } },
+    { "id": "not_installed", "title": { "en": "Not Installed", "de": "Nicht eingesetzt", "fr": "Non installé", "es": "No instalado", "it": "Non installato" } },
+    { "id": "low_water", "title": { "en": "Low Water", "de": "Wenig Wasser", "fr": "Peu d’eau", "es": "Poca agua", "it": "Poca acqua" } },
+    { "id": "no_water", "title": { "en": "No Water", "de": "Kein Wasser", "fr": "Pas d’eau", "es": "Sin agua", "it": "Acqua esaurita" } }
   ]
 }

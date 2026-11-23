@@ -1,6 +1,7 @@
 {
+  "icon": "/assets/capabilities/dock.svg",
   "type": "string",
-  "title": { "en": "Dock Cleaning Status" },
+  "title": { "en": "Dock Cleaning Status", "de": "Stationsreinigung", "fr": "État de nettoyage de la station", "es": "Estado de limpieza de la estación", "it": "Stato di pulizia della base" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Dock state !{{is|isn't}} ..."
+    "en": "Dock state !{{is|isn't}} ...", "de": "Stationsstatus !{{ist|ist nicht}} ...", "fr": "État de la station !{{est|n’est pas}}…", "es": "El estado de la estación !{{es|no es}} ...", "it": "Stato della base !{{è|non è}}..."
   },
   "titleFormatted": {
-    "en": "Dock state !{{is|isn't}} [[state]]"
+    "en": "Dock state !{{is|isn't}} [[state]]", "de": "Stationsstatus !{{ist|ist nicht}} [[state]]", "fr": "État de la station !{{est|n’est pas}} [[state]]", "es": "El estado de la estación !{{es|no es}} [[state]]", "it": "Stato della base !{{è|non è}} [[state]]"
   },
   "hint": {
-    "en": "Checks the current dock cleaning/drying state."
+    "en": "Checks the current dock cleaning/drying state.", "de": "Prüft den aktuellen Reinigungs- oder Trocknungsstatus der Station.", "fr": "Vérifie l’état actuel de nettoyage/séchage de la station.", "es": "Comprueba el estado actual de limpieza/secado de la estación.", "it": "Verifica lo stato corrente di pulizia/asciugatura della base."
   },
   "args": [
     {
@@ -18,9 +18,9 @@
       "name": "state",
       "type": "dropdown",
       "values": [
-        { "id": "idle", "title": { "en": "Idle" } },
-        { "id": "cleaning", "title": { "en": "Cleaning" } },
-        { "id": "drying", "title": { "en": "Drying" } }
+        { "id": "idle", "title": { "en": "Idle", "de": "Inaktiv", "fr": "Inactif", "es": "Inactivo", "it": "Inattivo" } },
+        { "id": "cleaning", "title": { "en": "Cleaning", "de": "Reinigung", "fr": "Nettoyage", "es": "Limpiando", "it": "In pulizia" } },
+        { "id": "drying", "title": { "en": "Drying", "de": "Trocknen", "fr": "Séchage", "es": "Secando", "it": "Asciugatura" } }
       ]
     }
   ]

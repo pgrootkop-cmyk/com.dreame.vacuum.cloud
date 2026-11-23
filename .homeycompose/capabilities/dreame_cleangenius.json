@@ -1,12 +1,13 @@
 {
+  "icon": "/assets/capabilities/genius.svg",
   "type": "enum",
-  "title": { "en": "CleanGenius" },
+  "title": { "en": "CleanGenius", "de": "CleanGenius", "fr": "CleanGenius", "es": "CleanGenius", "it": "CleanGenius" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "off", "title": { "en": "Off" } },
-    { "id": "routine", "title": { "en": "Routine Cleaning" } },
-    { "id": "deep", "title": { "en": "Deep Cleaning" } }
+    { "id": "off", "title": { "en": "Off", "de": "Aus", "fr": "Désactivé", "es": "Desactivado", "it": "Disattivato" } },
+    { "id": "routine", "title": { "en": "Routine Cleaning", "de": "Routinereinigung", "fr": "Nettoyage courant", "es": "Limpieza habitual", "it": "Pulizia ordinaria" } },
+    { "id": "deep", "title": { "en": "Deep Cleaning", "de": "Gründliche Reinigung", "fr": "Nettoyage en profondeur", "es": "Limpieza profunda", "it": "Pulizia approfondita" } }
   ]
 }

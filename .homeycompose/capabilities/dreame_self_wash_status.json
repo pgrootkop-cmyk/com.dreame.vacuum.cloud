@@ -1,16 +1,17 @@
 {
+  "icon": "/assets/capabilities/dock.svg",
   "type": "enum",
-  "title": { "en": "Dock Status" },
+  "title": { "en": "Dock Status", "de": "Stationsstatus", "fr": "État de la station", "es": "Estado de la estación", "it": "Stato della base" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "values": [
-    { "id": "idle", "title": { "en": "Idle" } },
-    { "id": "washing", "title": { "en": "Washing Mops" } },
-    { "id": "drying", "title": { "en": "Drying" } },
-    { "id": "returning_to_wash", "title": { "en": "Returning to Wash" } },
-    { "id": "paused", "title": { "en": "Paused" } },
-    { "id": "clean_add_water", "title": { "en": "Add Water" } },
-    { "id": "adding_water", "title": { "en": "Adding Water" } }
+    { "id": "idle", "title": { "en": "Idle", "de": "Inaktiv", "fr": "Inactif", "es": "Inactivo", "it": "Inattivo" } },
+    { "id": "washing", "title": { "en": "Washing Mops", "de": "Mopps werden gewaschen", "fr": "Lavage des patins", "es": "Lavando mopas", "it": "Lavaggio dei panni" } },
+    { "id": "drying", "title": { "en": "Drying", "de": "Trocknen", "fr": "Séchage", "es": "Secando", "it": "Asciugatura" } },
+    { "id": "returning_to_wash", "title": { "en": "Returning to Wash", "de": "Rückkehr zum Waschen", "fr": "Retour au lavage", "es": "Volviendo para lavar", "it": "Ritorno alla base per il lavaggio" } },
+    { "id": "paused", "title": { "en": "Paused", "de": "Pausiert", "fr": "En pause", "es": "En pausa", "it": "In pausa" } },
+    { "id": "clean_add_water", "title": { "en": "Add Water", "de": "Wasser hinzufügen", "fr": "Ajouter de l’eau", "es": "Añadir agua", "it": "Aggiungere acqua" } },
+    { "id": "adding_water", "title": { "en": "Adding Water", "de": "Wasser wird hinzugefügt", "fr": "Ajout d’eau", "es": "Añadiendo agua", "it": "Aggiunta dell'acqua" } }
   ]
 }

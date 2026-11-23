@@ -1,18 +1,21 @@
 {
   "title": {
     "en": "Clean multiple rooms by name",
+    "de": "Mehrere Räume anhand des Namens reinigen",
     "fr": "Nettoyer plusieurs pièces par nom",
     "es": "Limpiar varias habitaciones por nombre",
     "it": "Pulisci più stanze per nome"
   },
   "titleFormatted": {
     "en": "Clean rooms by name [[room_names]] in [[mode]] mode, [[suction]] suction, [[water]] water, [[repeats]]x",
+    "de": "Räume nach Namen [[room_names]] im Modus [[mode]] mit Saugkraft [[suction]], Wasser [[water]], [[repeats]]x reinigen",
     "fr": "Nettoyer les pièces par nom [[room_names]] en mode [[mode]], aspiration [[suction]], eau [[water]], [[repeats]] fois",
     "es": "Limpiar las habitaciones por nombre [[room_names]] en modo [[mode]], succión [[suction]], agua [[water]] y [[repeats]] repeticiones",
     "it": "Pulisci le stanze per nome [[room_names]] in modalità [[mode]], aspirazione [[suction]], acqua [[water]], [[repeats]] passaggi"
   },
   "hint": {
     "en": "Enter comma-separated room names from the current map. Names are case-insensitive.",
+    "de": "Gib durch Kommas getrennte Raumnamen der aktuellen Karte ein. Groß- und Kleinschreibung wird nicht unterschieden.",
     "fr": "Saisissez les noms des pièces de la carte actuelle, séparés par des virgules. La casse n’est pas prise en compte.",
     "es": "Introduce los nombres de las habitaciones del mapa actual separados por comas. No se distingue entre mayúsculas y minúsculas.",
     "it": "Inserisci i nomi delle stanze della mappa corrente separati da virgole. Maiuscole e minuscole non sono rilevanti."
@@ -28,12 +31,14 @@
       "name": "room_names",
       "title": {
         "en": "Room names",
+        "de": "Raumnamen",
         "fr": "Noms des pièces",
         "es": "Nombres de las habitaciones",
         "it": "Nomi delle stanze"
       },
       "placeholder": {
         "en": "e.g. Kitchen,Living Room",
+        "de": "z. B. Küche,Wohnzimmer",
         "fr": "par ex. Cuisine,Salon",
         "es": "p. ej., Cocina, Sala de estar",
         "it": "es. Cucina,Soggiorno"
@@ -44,6 +49,7 @@
       "name": "mode",
       "title": {
         "en": "Cleaning mode",
+        "de": "Reinigungsmodus",
         "fr": "Mode de nettoyage",
         "es": "Modo de limpieza",
         "it": "Modalità di pulizia"
@@ -53,6 +59,7 @@
           "id": "current",
           "title": {
             "en": "Current setting",
+            "de": "Aktuelle Einstellung",
             "fr": "Paramètre actuel",
             "es": "Ajuste actual",
             "it": "Impostazione corrente"
@@ -62,6 +69,7 @@
           "id": "sweeping",
           "title": {
             "en": "Sweeping",
+            "de": "Saugen",
             "fr": "Aspiration",
             "es": "Barrido",
             "it": "Aspirazione"
@@ -71,6 +79,7 @@
           "id": "mopping",
           "title": {
             "en": "Mopping",
+            "de": "Wischen",
             "fr": "Lavage",
             "es": "Fregando",
             "it": "Lavaggio"
@@ -80,6 +89,7 @@
           "id": "sweeping_and_mopping",
           "title": {
             "en": "Sweeping & Mopping",
+            "de": "Saugen & Wischen",
             "fr": "Aspiration et lavage",
             "es": "Barrido y fregado",
             "it": "Aspirazione e lavaggio"
@@ -89,6 +99,7 @@
           "id": "mopping_after_sweeping",
           "title": {
             "en": "Vacuum then Mop",
+            "de": "Erst saugen, dann wischen",
             "fr": "Aspiration puis lavage",
             "es": "Aspirar y luego fregar",
             "it": "Prima aspira, poi lava"
@@ -101,6 +112,7 @@
       "name": "suction",
       "title": {
         "en": "Suction",
+        "de": "Saugkraft",
         "fr": "Aspiration",
         "es": "Succión",
         "it": "Aspirazione"
@@ -110,6 +122,7 @@
           "id": "quiet",
           "title": {
             "en": "Quiet",
+            "de": "Leise",
             "fr": "Silencieux",
             "es": "Silencioso",
             "it": "Silenzioso"
@@ -119,6 +132,7 @@
           "id": "standard",
           "title": {
             "en": "Standard",
+            "de": "Standard",
             "fr": "Standard",
             "es": "Estándar",
             "it": "Standard"
@@ -128,6 +142,7 @@
           "id": "strong",
           "title": {
             "en": "Strong",
+            "de": "Stark",
             "fr": "Puissant",
             "es": "Fuerte",
             "it": "Forte"
@@ -137,6 +152,7 @@
           "id": "turbo",
           "title": {
             "en": "Turbo",
+            "de": "Turbo",
             "fr": "Turbo",
             "es": "Turbo",
             "it": "Turbo"
@@ -149,6 +165,7 @@
       "name": "water",
       "title": {
         "en": "Water Volume",
+        "de": "Wassermenge",
         "fr": "Débit d’eau",
         "es": "Volumen de agua",
         "it": "Quantità d'acqua"
@@ -158,6 +175,7 @@
           "id": "low",
           "title": {
             "en": "Low",
+            "de": "Niedrig",
             "fr": "Faible",
             "es": "Bajo",
             "it": "Bassa"
@@ -167,6 +185,7 @@
           "id": "medium",
           "title": {
             "en": "Medium",
+            "de": "Mittel",
             "fr": "Moyenne",
             "es": "Mediano",
             "it": "Media"
@@ -176,6 +195,7 @@
           "id": "high",
           "title": {
             "en": "High",
+            "de": "Hoch",
             "fr": "Élevé",
             "es": "Alto",
             "it": "Alta"
@@ -188,6 +208,7 @@
       "name": "repeats",
       "title": {
         "en": "Repeats",
+        "de": "Wiederholungen",
         "fr": "Répétitions",
         "es": "Repeticiones",
         "it": "Passaggi"

@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Reset main brush life"
+    "en": "Reset main brush life", "de": "Hauptbürstenlebensdauer zurücksetzen", "fr": "Réinitialiser la durée de vie de la brosse principale", "es": "Restablecer la vida útil del cepillo principal", "it": "Reimposta la durata della spazzola principale"
   },
   "titleFormatted": {
-    "en": "Reset main brush life counter"
+    "en": "Reset main brush life counter", "de": "Zähler für Hauptbürstenlebensdauer zurücksetzen", "fr": "Réinitialiser le compteur de durée de vie de la brosse principale", "es": "Restablecer el contador de vida útil del cepillo principal", "it": "Reimposta il contatore della spazzola principale"
   },
   "hint": {
-    "en": "Reset after replacing the main brush"
+    "en": "Reset after replacing the main brush", "de": "Nach dem Austausch der Hauptbürste zurücksetzen", "fr": "Réinitialiser après le remplacement de la brosse principale", "es": "Restablecer después de sustituir el cepillo principal", "it": "Reimposta dopo aver sostituito la spazzola principale"
   },
   "args": [
     {

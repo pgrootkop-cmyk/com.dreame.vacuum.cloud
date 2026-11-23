@@ -1,13 +1,14 @@
 {
+  "icon": "/assets/capabilities/suction.svg",
   "type": "enum",
-  "title": { "en": "Suction Level" },
+  "title": { "en": "Suction Level", "de": "Saugstufe", "fr": "Niveau d’aspiration", "es": "Nivel de succión", "it": "Livello di aspirazione" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "quiet", "title": { "en": "Quiet" } },
-    { "id": "standard", "title": { "en": "Standard" } },
-    { "id": "strong", "title": { "en": "Strong" } },
-    { "id": "turbo", "title": { "en": "Turbo" } }
+    { "id": "quiet", "title": { "en": "Quiet", "de": "Leise", "fr": "Silencieux", "es": "Silencioso", "it": "Silenzioso" } },
+    { "id": "standard", "title": { "en": "Standard", "de": "Standard", "fr": "Standard", "es": "Estándar", "it": "Standard" } },
+    { "id": "strong", "title": { "en": "Strong", "de": "Stark", "fr": "Puissant", "es": "Fuerte", "it": "Forte" } },
+    { "id": "turbo", "title": { "en": "Turbo", "de": "Turbo", "fr": "Turbo", "es": "Turbo", "it": "Turbo" } }
   ]
 }

@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Do Not Disturb !{{is|is not}} on"
+    "en": "Do Not Disturb !{{is|is not}} on", "de": "Nicht stören !{{ist|ist nicht}} aktiviert", "fr": "Ne pas déranger !{{est|n’est pas}} activé", "es": "El modo No molestar !{{está|no está}} activado", "it": "Non disturbare !{{è|non è}} attivo"
   },
   "titleFormatted": {
-    "en": "Do Not Disturb !{{is|is not}} on"
+    "en": "Do Not Disturb !{{is|is not}} on", "de": "Nicht stören !{{ist|ist nicht}} aktiviert", "fr": "Ne pas déranger !{{est|n’est pas}} activé", "es": "El modo No molestar !{{está|no está}} activado", "it": "Non disturbare !{{è|non è}} attivo"
   },
   "hint": {
-    "en": "Check if Do Not Disturb mode is enabled"
+    "en": "Check if Do Not Disturb mode is enabled", "de": "Prüft, ob der Nicht-stören-Modus aktiviert ist", "fr": "Vérifier si le mode Ne pas déranger est activé", "es": "Comprueba si el modo No molestar está activado.", "it": "Verifica se la modalità Non disturbare è attiva"
   },
   "args": [
     {

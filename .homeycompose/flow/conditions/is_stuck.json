@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Vacuum !{{is|is not}} stuck"
+    "en": "Vacuum !{{is|is not}} stuck", "de": "Saugroboter !{{steckt|steckt nicht}} fest", "fr": "L’aspirateur !{{est|n’est pas}} bloqué", "es": "La aspiradora !{{está|no está}} atascada", "it": "Il robot !{{è|non è}} bloccato"
   },
   "titleFormatted": {
-    "en": "Vacuum !{{is|is not}} stuck"
+    "en": "Vacuum !{{is|is not}} stuck", "de": "Saugroboter !{{steckt|steckt nicht}} fest", "fr": "L’aspirateur !{{est|n’est pas}} bloqué", "es": "La aspiradora !{{está|no está}} atascada", "it": "Il robot !{{è|non è}} bloccato"
   },
   "hint": {
-    "en": "Check if the vacuum is currently stuck or blocked"
+    "en": "Check if the vacuum is currently stuck or blocked", "de": "Prüft, ob der Saugroboter feststeckt oder blockiert ist", "fr": "Vérifier si l’aspirateur est bloqué ou coincé", "es": "Comprueba si la aspiradora está atascada o bloqueada.", "it": "Verifica se il robot è bloccato"
   },
   "args": [
     {

@@ -1,32 +1,32 @@
 {
   "title": {
-    "en": "A consumable is running low"
+    "en": "A consumable is running low", "de": "Ein Verbrauchsmaterial ist fast aufgebraucht", "fr": "Un consommable est presque épuisé", "es": "Un consumible está a punto de agotarse", "it": "Un materiale di consumo è quasi esaurito"
   },
   "titleFormatted": {
-    "en": "A consumable is running low"
+    "en": "A consumable is running low", "de": "Ein Verbrauchsmaterial ist fast aufgebraucht", "fr": "Un consommable est presque épuisé", "es": "Un consumible está a punto de agotarse", "it": "Un materiale di consumo è quasi esaurito"
   },
   "hint": {
-    "en": "Triggers when a consumable drops below the alert threshold"
+    "en": "Triggers when a consumable drops below the alert threshold", "de": "Wird ausgelöst, wenn ein Verbrauchsmaterial unter die Warnschwelle fällt", "fr": "Se déclenche lorsqu’un consommable passe sous le seuil d’alerte", "es": "Se activa cuando un consumible baja del umbral de alerta.", "it": "Si attiva quando la durata residua di un materiale di consumo scende sotto la soglia di avviso"
   },
   "tokens": [
     {
       "name": "consumable",
       "type": "string",
       "title": {
-        "en": "Consumable"
+        "en": "Consumable", "de": "Verbrauchsmaterial", "fr": "Consommable", "es": "Consumible", "it": "Materiale di consumo"
       },
       "example": {
-        "en": "Main Brush"
+        "en": "Main Brush", "de": "Hauptbürste", "fr": "Brosse principale", "es": "Cepillo principal", "it": "Spazzola principale"
       }
     },
     {
       "name": "percentage",
       "type": "number",
       "title": {
-        "en": "Percentage"
+        "en": "Percentage", "de": "Prozent", "fr": "Pourcentage", "es": "Porcentaje", "it": "Percentuale"
       },
       "example": {
-        "en": "5"
+        "en": "5", "de": "5", "fr": "5", "es": "5", "it": "5"
       }
     }
   ],

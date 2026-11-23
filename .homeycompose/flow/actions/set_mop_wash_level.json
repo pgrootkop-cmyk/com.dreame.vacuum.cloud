@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Set mop wash level"
+    "en": "Set mop wash level", "de": "Moppwaschstufe einstellen", "fr": "Définir le niveau de lavage du patin", "es": "Establecer el nivel de lavado de la mopa", "it": "Imposta il livello di lavaggio del panno"
   },
   "titleFormatted": {
-    "en": "Set mop wash level to [[level]]"
+    "en": "Set mop wash level to [[level]]", "de": "Moppwaschstufe auf [[level]] einstellen", "fr": "Régler le niveau de lavage du patin sur [[level]]", "es": "Establecer el nivel de lavado de la mopa en [[level]]", "it": "Imposta il livello di lavaggio del panno su [[level]]"
   },
   "hint": {
-    "en": "Change how thoroughly the mop is washed at the station"
+    "en": "Change how thoroughly the mop is washed at the station", "de": "Ändert, wie gründlich der Mopp in der Station gewaschen wird", "fr": "Modifier l’intensité du lavage de la serpillière à la station", "es": "Cambia la intensidad con la que se lava la mopa en la estación.", "it": "Modifica l'intensità del lavaggio del panno alla base"
   },
   "args": [
     {
@@ -18,25 +18,25 @@
       "type": "dropdown",
       "name": "level",
       "title": {
-        "en": "Level"
+        "en": "Level", "de": "Stufe", "fr": "Niveau", "es": "Nivel", "it": "Livello"
       },
       "values": [
         {
           "id": "deep",
           "title": {
-            "en": "Deep"
+            "en": "Deep", "de": "Gründlich", "fr": "Intensif", "es": "Profundo", "it": "Approfondito"
           }
         },
         {
           "id": "daily",
           "title": {
-            "en": "Daily"
+            "en": "Daily", "de": "Täglich", "fr": "Quotidien", "es": "Diario", "it": "Quotidiano"
           }
         },
         {
           "id": "water_saving",
           "title": {
-            "en": "Water Saving"
+            "en": "Water Saving", "de": "Wassersparend", "fr": "Économie d’eau", "es": "Ahorro de agua", "it": "Risparmio d'acqua"
           }
         }
       ]

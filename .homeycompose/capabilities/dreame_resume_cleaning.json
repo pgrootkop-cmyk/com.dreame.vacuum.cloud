@@ -1,7 +1,8 @@
 {
+  "icon": "/assets/capabilities/resume.svg",
   "type": "boolean",
-  "title": { "en": "Resume Cleaning" },
-  "hint": { "en": "Resume cleaning after recharge" },
+  "title": { "en": "Resume Cleaning", "de": "Reinigung fortsetzen", "fr": "Reprendre le nettoyage", "es": "Reanudar limpieza", "it": "Riprendi la pulizia" },
+  "hint": { "en": "Resume cleaning after recharge", "de": "Reinigung nach dem Aufladen fortsetzen", "fr": "Reprendre le nettoyage après la recharge", "es": "Reanudar la limpieza después de recargar", "it": "Riprendi la pulizia dopo la ricarica" },
   "getable": true,
   "setable": true,
   "uiComponent": "toggle",

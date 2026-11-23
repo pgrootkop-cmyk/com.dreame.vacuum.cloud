@@ -1,19 +1,19 @@
 {
   "title": {
-    "en": "An error occurred"
+    "en": "An error occurred", "de": "Ein Fehler ist aufgetreten", "fr": "Une erreur s’est produite", "es": "Se ha producido un error", "it": "Si è verificato un errore"
   },
   "hint": {
-    "en": "Triggers when the vacuum reports an error"
+    "en": "Triggers when the vacuum reports an error", "de": "Wird ausgelöst, wenn der Saugroboter einen Fehler meldet", "fr": "Se déclenche lorsque l’aspirateur signale une erreur", "es": "Se activa cuando la aspiradora notifica un error.", "it": "Si attiva quando il robot segnala un errore"
   },
   "tokens": [
     {
       "name": "error",
       "type": "string",
       "title": {
-        "en": "Error"
+        "en": "Error", "de": "Fehler", "fr": "Erreur", "es": "Error", "it": "Errore"
       },
       "example": {
-        "en": "Brush stuck"
+        "en": "Brush stuck", "de": "Bürste blockiert", "fr": "Brosse bloquée", "es": "Cepillo atascado", "it": "Spazzola bloccata"
       }
     }
   ],

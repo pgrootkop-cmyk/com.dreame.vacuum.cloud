@@ -1,12 +1,13 @@
 {
+  "icon": "/assets/capabilities/mop.svg",
   "type": "enum",
-  "title": { "en": "Mopping Type" },
+  "title": { "en": "Mopping Type", "de": "Wischart", "fr": "Type de lavage", "es": "Tipo de fregado", "it": "Tipo di lavaggio" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "standard", "title": { "en": "Standard" } },
-    { "id": "deep", "title": { "en": "Deep" } },
-    { "id": "quick", "title": { "en": "Quick" } }
+    { "id": "standard", "title": { "en": "Standard", "de": "Standard", "fr": "Standard", "es": "Estándar", "it": "Standard" } },
+    { "id": "deep", "title": { "en": "Deep", "de": "Gründlich", "fr": "Intensif", "es": "Profundo", "it": "Approfondito" } },
+    { "id": "quick", "title": { "en": "Quick", "de": "Schnell", "fr": "Rapide", "es": "Rápido", "it": "Rapido" } }
   ]
 }

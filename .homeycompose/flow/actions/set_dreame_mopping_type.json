@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Set mopping type"
+    "en": "Set mopping type", "de": "Wischart einstellen", "fr": "Définir le type de lavage", "es": "Establecer el tipo de fregado", "it": "Imposta il tipo di lavaggio"
   },
   "titleFormatted": {
-    "en": "Set mopping type to [[mopping_type]]"
+    "en": "Set mopping type to [[mopping_type]]", "de": "Wischart auf [[mopping_type]] einstellen", "fr": "Régler le type de lavage sur [[mopping_type]]", "es": "Establecer el tipo de fregado en [[mopping_type]]", "it": "Imposta il tipo di lavaggio su [[mopping_type]]"
   },
   "hint": {
-    "en": "Change the mop scrubbing mode (standard, deep, or quick)"
+    "en": "Change the mop scrubbing mode (standard, deep, or quick)", "de": "Ändert den Wischmodus (Standard, gründlich oder schnell)", "fr": "Modifier le mode de frottement de la serpillière (standard, intensif ou rapide)", "es": "Cambia el modo de fregado de la mopa (estándar, profundo o rápido).", "it": "Modifica l'intensità del lavaggio (standard, approfondito o rapido)"
   },
   "args": [
     {
@@ -18,25 +18,25 @@
       "type": "dropdown",
       "name": "mopping_type",
       "title": {
-        "en": "Mopping type"
+        "en": "Mopping type", "de": "Wischart", "fr": "Type de lavage", "es": "Tipo de fregado", "it": "Tipo di lavaggio"
       },
       "values": [
         {
           "id": "standard",
           "title": {
-            "en": "Standard"
+            "en": "Standard", "de": "Standard", "fr": "Standard", "es": "Estándar", "it": "Standard"
           }
         },
         {
           "id": "deep",
           "title": {
-            "en": "Deep"
+            "en": "Deep", "de": "Gründlich", "fr": "Intensif", "es": "Profundo", "it": "Approfondito"
           }
         },
         {
           "id": "quick",
           "title": {
-            "en": "Quick"
+            "en": "Quick", "de": "Schnell", "fr": "Rapide", "es": "Rápido", "it": "Rapido"
           }
         }
       ]

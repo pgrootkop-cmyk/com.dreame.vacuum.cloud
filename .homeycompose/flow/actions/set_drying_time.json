@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Set drying time"
+    "en": "Set drying time", "de": "Trocknungszeit einstellen", "fr": "Définir la durée de séchage", "es": "Establecer el tiempo de secado", "it": "Imposta la durata dell'asciugatura"
   },
   "titleFormatted": {
-    "en": "Set drying time to [[hours]] hours"
+    "en": "Set drying time to [[hours]] hours", "de": "Trocknungszeit auf [[hours]] Stunden einstellen", "fr": "Définir la durée de séchage sur [[hours]] heures", "es": "Establecer el tiempo de secado en [[hours]] horas", "it": "Imposta la durata dell'asciugatura su [[hours]] ore"
   },
   "hint": {
-    "en": "Change how long the mop is dried after washing"
+    "en": "Change how long the mop is dried after washing", "de": "Ändert die Trocknungsdauer des Mopps nach dem Waschen", "fr": "Modifier la durée de séchage de la serpillière après son lavage", "es": "Cambia cuánto tiempo se seca la mopa después del lavado.", "it": "Modifica la durata di asciugatura del panno dopo il lavaggio"
   },
   "args": [
     {
@@ -18,7 +18,7 @@
       "type": "number",
       "name": "hours",
       "title": {
-        "en": "Hours"
+        "en": "Hours", "de": "Stunden", "fr": "Heures", "es": "Horas", "it": "Ore"
       },
       "min": 2,
       "max": 4,

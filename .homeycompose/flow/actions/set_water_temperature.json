@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Set water temperature"
+    "en": "Set water temperature", "de": "Wassertemperatur einstellen", "fr": "Définir la température de l’eau", "es": "Establecer la temperatura del agua", "it": "Imposta la temperatura dell'acqua"
   },
   "titleFormatted": {
-    "en": "Set water temperature to [[temperature]]"
+    "en": "Set water temperature to [[temperature]]", "de": "Wassertemperatur auf [[temperature]] einstellen", "fr": "Régler la température de l’eau sur [[temperature]]", "es": "Establecer la temperatura del agua en [[temperature]]", "it": "Imposta la temperatura dell'acqua su [[temperature]]"
   },
   "hint": {
-    "en": "Change the water temperature used for mop washing"
+    "en": "Change the water temperature used for mop washing", "de": "Ändert die Wassertemperatur beim Waschen des Mopps", "fr": "Modifier la température de l’eau utilisée pour laver la serpillière", "es": "Cambia la temperatura del agua utilizada para lavar la mopa.", "it": "Modifica la temperatura dell'acqua usata per lavare il panno"
   },
   "args": [
     {
@@ -18,37 +18,37 @@
       "type": "dropdown",
       "name": "temperature",
       "title": {
-        "en": "Temperature"
+        "en": "Temperature", "de": "Temperatur", "fr": "Température", "es": "Temperatura", "it": "Temperatura"
       },
       "values": [
         {
           "id": "normal",
           "title": {
-            "en": "Normal"
+            "en": "Normal", "de": "Normal", "fr": "Normal", "es": "Normal", "it": "Normale"
           }
         },
         {
           "id": "mild",
           "title": {
-            "en": "Mild"
+            "en": "Mild", "de": "Sanft", "fr": "Doux", "es": "Suave", "it": "Tiepida"
           }
         },
         {
           "id": "warm",
           "title": {
-            "en": "Warm"
+            "en": "Warm", "de": "Warm", "fr": "Tiède", "es": "Templado", "it": "Calda"
           }
         },
         {
           "id": "hot",
           "title": {
-            "en": "Hot"
+            "en": "Hot", "de": "Heiß", "fr": "Chaud", "es": "Caliente", "it": "Calda"
           }
         },
         {
           "id": "max",
           "title": {
-            "en": "Max"
+            "en": "Max", "de": "Maximal", "fr": "Max.", "es": "Máximo", "it": "Massima"
           }
         }
       ]

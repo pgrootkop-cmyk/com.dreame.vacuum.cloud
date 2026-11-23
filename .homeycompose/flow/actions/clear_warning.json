@@ -1,9 +1,9 @@
 {
   "title": {
-    "en": "Clear warning/error"
+    "en": "Clear warning/error", "de": "Warnung/Fehler löschen", "fr": "Effacer l’avertissement/l’erreur", "es": "Borrar aviso/error", "it": "Cancella avviso/errore"
   },
   "hint": {
-    "en": "Dismiss the current warning or error"
+    "en": "Dismiss the current warning or error", "de": "Verwirft die aktuelle Warnung oder den aktuellen Fehler", "fr": "Effacer l’avertissement ou l’erreur actuelle", "es": "Descartar el aviso o error actual", "it": "Rimuove l'avviso o l'errore corrente"
   },
   "args": [
     {

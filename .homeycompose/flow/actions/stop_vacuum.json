@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Stop the vacuum"
+    "en": "Stop the vacuum", "de": "Saugroboter stoppen", "fr": "Arrêter l’aspirateur", "es": "Detener la aspiradora", "it": "Ferma il robot"
   },
   "titleFormatted": {
-    "en": "Stop the vacuum and end the current task"
+    "en": "Stop the vacuum and end the current task", "de": "Stoppt den Saugroboter und beendet die aktuelle Aufgabe", "fr": "Arrêter l’aspirateur et mettre fin à la tâche en cours", "es": "Detener la aspiradora y finalizar la tarea actual", "it": "Ferma il robot e termina l'attività corrente"
   },
   "hint": {
-    "en": "Stop the vacuum and end the current cleaning task completely. Use 'Pause' to temporarily halt instead."
+    "en": "Stop the vacuum and end the current cleaning task completely. Use 'Pause' to temporarily halt instead.", "de": "Stoppt den Saugroboter und beendet die aktuelle Reinigung vollständig. Verwende „Pause“, um die Reinigung nur vorübergehend anzuhalten.", "fr": "Arrêter l’aspirateur et mettre complètement fin à la tâche de nettoyage en cours. Utilisez « Pause » pour l’interrompre temporairement.", "es": "Detiene la aspiradora y finaliza por completo la tarea de limpieza. Usa «Pausar» para detenerla temporalmente.", "it": "Ferma il robot e termina completamente la pulizia corrente. Usa «Metti in pausa» per interromperla temporaneamente."
   },
   "args": [
     {

@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Vacuum !{{is|is not}} cleaning"
+    "en": "Vacuum !{{is|is not}} cleaning", "de": "Saugroboter !{{reinigt|reinigt nicht}}", "fr": "L’aspirateur !{{est|n’est pas}} en cours de nettoyage", "es": "La aspiradora !{{está|no está}} limpiando", "it": "Il robot !{{sta|non sta}} pulendo"
   },
   "titleFormatted": {
-    "en": "Vacuum !{{is|is not}} cleaning"
+    "en": "Vacuum !{{is|is not}} cleaning", "de": "Saugroboter !{{reinigt|reinigt nicht}}", "fr": "L’aspirateur !{{est|n’est pas}} en cours de nettoyage", "es": "La aspiradora !{{está|no está}} limpiando", "it": "Il robot !{{sta|non sta}} pulendo"
   },
   "hint": {
-    "en": "Check if the vacuum is currently cleaning"
+    "en": "Check if the vacuum is currently cleaning", "de": "Prüft, ob der Saugroboter gerade reinigt", "fr": "Vérifier si l’aspirateur est en cours de nettoyage", "es": "Comprueba si la aspiradora está limpiando.", "it": "Verifica se il robot sta pulendo"
   },
   "args": [
     {

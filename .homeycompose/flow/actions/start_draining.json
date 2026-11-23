@@ -1,9 +1,9 @@
 {
   "title": {
-    "en": "Start station drainage"
+    "en": "Start station drainage", "de": "Wasser aus der Station ablassen", "fr": "Démarrer la vidange de la station", "es": "Iniciar el drenaje de la estación", "it": "Avvia lo scarico della base"
   },
   "hint": {
-    "en": "Drain dirty water from the station"
+    "en": "Drain dirty water from the station", "de": "Schmutzwasser aus der Station ablassen", "fr": "Évacuer l’eau sale de la station", "es": "Drenar el agua sucia de la estación", "it": "Scarica l'acqua sporca dalla base"
   },
   "args": [
     {

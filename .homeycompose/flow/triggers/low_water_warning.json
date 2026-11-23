@@ -1,22 +1,22 @@
 {
   "title": {
-    "en": "Clean water tank is low"
+    "en": "Clean water tank is low", "de": "Frischwassertank ist fast leer", "fr": "Le réservoir d’eau propre est presque vide", "es": "El depósito de agua limpia está bajo.", "it": "Il serbatoio dell'acqua pulita è quasi vuoto"
   },
   "titleFormatted": {
-    "en": "Clean water tank is low"
+    "en": "Clean water tank is low", "de": "Frischwassertank ist fast leer", "fr": "Le réservoir d’eau propre est presque vide", "es": "El depósito de agua limpia está bajo.", "it": "Il serbatoio dell'acqua pulita è quasi vuoto"
   },
   "hint": {
-    "en": "Triggers when the dock's clean water tank is low or empty"
+    "en": "Triggers when the dock's clean water tank is low or empty", "de": "Wird ausgelöst, wenn der Frischwassertank der Station fast leer oder leer ist", "fr": "Se déclenche lorsque le réservoir d’eau propre de la station est presque vide ou vide", "es": "Se activa cuando el depósito de agua limpia de la estación está bajo o vacío.", "it": "Si attiva quando il serbatoio dell'acqua pulita della base è quasi vuoto o vuoto"
   },
   "tokens": [
     {
       "name": "status",
       "type": "string",
       "title": {
-        "en": "Status"
+        "en": "Status", "de": "Status", "fr": "Statut", "es": "Estado", "it": "Stato"
       },
       "example": {
-        "en": "Low Water"
+        "en": "Low Water", "de": "Wenig Wasser", "fr": "Peu d’eau", "es": "Poca agua", "it": "Poca acqua"
       }
     }
   ],

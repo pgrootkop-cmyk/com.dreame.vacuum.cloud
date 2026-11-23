@@ -8,10 +8,10 @@
   ],
   "brandColor": "#292929",
   "name": {
-    "en": "Dreame"
+    "en": "Dreame", "de": "Dreame", "fr": "Dreame", "es": "Dreame", "it": "Dreame"
   },
   "description": {
-    "en": "Spotless floors, without lifting a finger"
+    "en": "Spotless floors, without lifting a finger", "de": "Makellose Böden, ohne einen Finger zu rühren", "fr": "Des sols impeccables, sans lever le petit doigt", "es": "Suelos impecables, sin mover un dedo", "it": "Pavimenti impeccabili, senza muovere un dito"
   },
   "category": [
     "appliances"
@@ -72,6 +72,9 @@
     }
   },
   "tags": {
+    "fr": ["Dreame", "aspirateur", "robot aspirateur", "nettoyage", "lavage", "station"],
+    "de": ["Dreame", "Staubsauger", "Saugroboter", "Reinigung", "Wischen", "Station"],
+    "es": ["Dreame", "aspiradora", "robot aspirador", "limpieza", "fregado", "base"],
     "en": [
       "Dreame",
       "vacuum",
@@ -93,6 +96,19 @@
       "robot",
       "X40",
       "L20"
+    ],
+    "it": [
+      "Dreame",
+      "aspirapolvere",
+      "robot aspirapolvere",
+      "pulizia",
+      "lavapavimenti",
+      "robot",
+      "CleanGenius",
+      "X40",
+      "L20",
+      "lavaggio",
+      "base"
     ]
   },
   "images": {

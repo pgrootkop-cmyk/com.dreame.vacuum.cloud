@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Start mop drying"
+    "en": "Start mop drying", "de": "Mopptrocknung starten", "fr": "Démarrer le séchage du patin", "es": "Iniciar el secado de la mopa", "it": "Avvia l'asciugatura del panno"
   },
   "titleFormatted": {
-    "en": "Start hot air mop drying"
+    "en": "Start hot air mop drying", "de": "Mopptrocknung mit Heißluft starten", "fr": "Démarrer le séchage du patin à l’air chaud", "es": "Iniciar el secado de la mopa con aire caliente", "it": "Avvia l'asciugatura del panno ad aria calda"
   },
   "hint": {
-    "en": "Start the dock's hot air drying cycle"
+    "en": "Start the dock's hot air drying cycle", "de": "Startet die Heißlufttrocknung der Station", "fr": "Démarrer le cycle de séchage à l’air chaud de la station", "es": "Iniciar el ciclo de secado con aire caliente de la estación", "it": "Avvia il ciclo di asciugatura ad aria calda della base"
   },
   "args": [
     {

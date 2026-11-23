@@ -1,12 +1,13 @@
 {
+  "icon": "/assets/capabilities/water.svg",
   "type": "enum",
-  "title": { "en": "Water Volume" },
+  "title": { "en": "Water Volume", "de": "Wassermenge", "fr": "Débit d’eau", "es": "Volumen de agua", "it": "Quantità d'acqua" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "low", "title": { "en": "Low" } },
-    { "id": "medium", "title": { "en": "Medium" } },
-    { "id": "high", "title": { "en": "High" } }
+    { "id": "low", "title": { "en": "Low", "de": "Niedrig", "fr": "Faible", "es": "Bajo", "it": "Bassa" } },
+    { "id": "medium", "title": { "en": "Medium", "de": "Mittel", "fr": "Moyenne", "es": "Mediano", "it": "Media" } },
+    { "id": "high", "title": { "en": "High", "de": "Hoch", "fr": "Élevé", "es": "Alto", "it": "Alta" } }
   ]
 }

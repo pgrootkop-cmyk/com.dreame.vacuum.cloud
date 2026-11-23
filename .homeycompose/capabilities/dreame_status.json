@@ -1,6 +1,7 @@
 {
+  "icon": "/assets/capabilities/status.svg",
   "type": "string",
-  "title": { "en": "Status" },
+  "title": { "en": "Status", "de": "Status", "fr": "Statut", "es": "Estado", "it": "Stato" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

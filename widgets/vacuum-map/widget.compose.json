@@ -1,43 +1,43 @@
 {
   "name": {
-    "en": "Vacuum Map"
+    "en": "Vacuum Map", "de": "Karte des Saugroboters", "fr": "Carte de l’aspirateur", "es": "Mapa de la aspiradora", "it": "Mappa del robot"
   },
   "settings": [
     {
       "id": "colorScheme",
       "type": "dropdown",
-      "title": { "en": "Color scheme" },
+      "title": { "en": "Color scheme", "de": "Farbschema", "fr": "Palette de couleurs", "es": "Esquema de colores", "it": "Schema colori" },
       "value": "Dreame Light",
       "values": [
-        { "id": "Dreame Light", "title": { "en": "Dreame Light" } },
-        { "id": "Dreame Dark", "title": { "en": "Dreame Dark" } },
-        { "id": "Mijia Light", "title": { "en": "Mijia Light" } },
-        { "id": "Mijia Dark", "title": { "en": "Mijia Dark" } },
-        { "id": "Grayscale", "title": { "en": "Grayscale" } }
+        { "id": "Dreame Light", "title": { "en": "Dreame Light", "de": "Dreame hell", "fr": "Dreame clair", "es": "Dreame claro", "it": "Dreame chiaro" } },
+        { "id": "Dreame Dark", "title": { "en": "Dreame Dark", "de": "Dreame dunkel", "fr": "Dreame sombre", "es": "Dreame oscuro", "it": "Dreame scuro" } },
+        { "id": "Mijia Light", "title": { "en": "Mijia Light", "de": "Mijia hell", "fr": "Mijia clair", "es": "Mijia claro", "it": "Mijia chiaro" } },
+        { "id": "Mijia Dark", "title": { "en": "Mijia Dark", "de": "Mijia dunkel", "fr": "Mijia sombre", "es": "Mijia oscuro", "it": "Mijia scuro" } },
+        { "id": "Grayscale", "title": { "en": "Grayscale", "de": "Graustufen", "fr": "Niveaux de gris", "es": "Escala de grises", "it": "Scala di grigi" } }
       ]
     },
     {
       "id": "labelSize",
       "type": "dropdown",
-      "title": { "en": "Room label size" },
+      "title": { "en": "Room label size", "de": "Größe der Raumnamen", "fr": "Taille du nom des pièces", "es": "Tamaño de las etiquetas de las habitaciones", "it": "Dimensione dei nomi delle stanze" },
       "value": "medium",
       "values": [
-        { "id": "small", "title": { "en": "Small" } },
-        { "id": "medium", "title": { "en": "Medium" } },
-        { "id": "large", "title": { "en": "Large" } },
-        { "id": "xxl", "title": { "en": "XXL" } }
+        { "id": "small", "title": { "en": "Small", "de": "Klein", "fr": "Petite", "es": "Pequeño", "it": "Piccola" } },
+        { "id": "medium", "title": { "en": "Medium", "de": "Mittel", "fr": "Moyenne", "es": "Mediano", "it": "Media" } },
+        { "id": "large", "title": { "en": "Large", "de": "Groß", "fr": "Grande", "es": "Grande", "it": "Grande" } },
+        { "id": "xxl", "title": { "en": "XXL", "de": "XXL", "fr": "XXL", "es": "XXL", "it": "XXL" } }
       ]
     },
     {
       "id": "showRoomNames",
       "type": "checkbox",
-      "title": { "en": "Show room names" },
+      "title": { "en": "Show room names", "de": "Raumnamen anzeigen", "fr": "Afficher les noms des pièces", "es": "Mostrar nombres de las habitaciones", "it": "Mostra i nomi delle stanze" },
       "value": true
     },
     {
       "id": "showStatus",
       "type": "checkbox",
-      "title": { "en": "Show status bar" },
+      "title": { "en": "Show status bar", "de": "Statusleiste anzeigen", "fr": "Afficher la barre d’état", "es": "Mostrar barra de estado", "it": "Mostra la barra di stato" },
       "value": true
     }
   ],

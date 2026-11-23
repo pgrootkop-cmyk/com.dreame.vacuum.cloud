@@ -1,13 +1,14 @@
 {
+  "icon": "/assets/capabilities/dust.svg",
   "type": "enum",
-  "title": { "en": "Auto Empty Frequency" },
+  "title": { "en": "Auto Empty Frequency", "de": "Absaughäufigkeit", "fr": "Fréquence de vidage automatique", "es": "Frecuencia de vaciado automático", "it": "Frequenza di svuotamento automatico" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "standard", "title": { "en": "Standard" } },
-    { "id": "high", "title": { "en": "High Frequency" } },
-    { "id": "low", "title": { "en": "Low Frequency" } },
-    { "id": "intelligent", "title": { "en": "Intelligent" } }
+    { "id": "standard", "title": { "en": "Standard", "de": "Standard", "fr": "Standard", "es": "Estándar", "it": "Standard" } },
+    { "id": "high", "title": { "en": "High Frequency", "de": "Häufig", "fr": "Fréquence élevée", "es": "Frecuencia alta", "it": "Frequenza alta" } },
+    { "id": "low", "title": { "en": "Low Frequency", "de": "Selten", "fr": "Fréquence faible", "es": "Frecuencia baja", "it": "Frequenza bassa" } },
+    { "id": "intelligent", "title": { "en": "Intelligent", "de": "Intelligent", "fr": "Intelligent", "es": "Inteligente", "it": "Intelligente" } }
   ]
 }

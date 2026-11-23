@@ -1,22 +1,22 @@
 {
   "title": {
-    "en": "Cleaning finished"
+    "en": "Cleaning finished", "de": "Reinigung abgeschlossen", "fr": "Nettoyage terminé", "es": "Limpieza finalizada", "it": "Pulizia terminata"
   },
   "hint": {
-    "en": "Triggers when the vacuum finishes any cleaning task and returns to the dock."
+    "en": "Triggers when the vacuum finishes any cleaning task and returns to the dock.", "de": "Wird ausgelöst, wenn der Saugroboter eine Reinigung beendet und zur Station zurückkehrt.", "fr": "Se déclenche lorsque l’aspirateur termine une tâche de nettoyage et retourne à la station.", "es": "Se activa cuando la aspiradora termina una tarea de limpieza y vuelve a la estación.", "it": "Si attiva quando il robot termina una pulizia e torna alla base."
   },
   "tokens": [
     {
       "name": "cleaned_area",
       "type": "number",
-      "title": { "en": "Cleaned area (m\u00B2)" },
-      "example": { "en": "42" }
+      "title": { "en": "Cleaned area (m\u00B2)", "de": "Gereinigte Fläche (m²)", "fr": "Surface nettoyée (m²)", "es": "Superficie limpiada (m²)", "it": "Superficie pulita (m²)" },
+      "example": { "en": "42", "de": "42", "fr": "42", "es": "42", "it": "42" }
     },
     {
       "name": "cleaning_time",
       "type": "number",
-      "title": { "en": "Cleaning time (min)" },
-      "example": { "en": "35" }
+      "title": { "en": "Cleaning time (min)", "de": "Reinigungszeit (min)", "fr": "Durée du nettoyage (min)", "es": "Tiempo de limpieza (min)", "it": "Durata della pulizia (min)" },
+      "example": { "en": "35", "de": "35", "fr": "35", "es": "35", "it": "35" }
     }
   ],
   "args": [

@@ -1,10 +1,11 @@
 {
+  "icon": "/assets/capabilities/volume.svg",
   "type": "number",
-  "title": { "en": "Volume" },
+  "title": { "en": "Volume", "de": "Lautstärke", "fr": "Volume", "es": "Volumen", "it": "Volume" },
   "getable": true,
   "setable": true,
   "uiComponent": "slider",
-  "units": { "en": "%" },
+  "units": { "en": "%", "de": "%", "fr": "%", "es": "%", "it": "%" },
   "min": 0,
   "max": 100,
   "step": 10

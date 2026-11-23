@@ -1,14 +1,15 @@
 {
+  "icon": "/assets/capabilities/temperature.svg",
   "type": "enum",
-  "title": { "en": "Water Temperature" },
+  "title": { "en": "Water Temperature", "de": "Wassertemperatur", "fr": "Température de l’eau", "es": "Temperatura del agua", "it": "Temperatura dell'acqua" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "normal", "title": { "en": "Normal" } },
-    { "id": "mild", "title": { "en": "Mild" } },
-    { "id": "warm", "title": { "en": "Warm" } },
-    { "id": "hot", "title": { "en": "Hot" } },
-    { "id": "max", "title": { "en": "Max" } }
+    { "id": "normal", "title": { "en": "Normal", "de": "Normal", "fr": "Normal", "es": "Normal", "it": "Normale" } },
+    { "id": "mild", "title": { "en": "Mild", "de": "Sanft", "fr": "Doux", "es": "Suave", "it": "Tiepida" } },
+    { "id": "warm", "title": { "en": "Warm", "de": "Warm", "fr": "Tiède", "es": "Templado", "it": "Calda" } },
+    { "id": "hot", "title": { "en": "Hot", "de": "Heiß", "fr": "Chaud", "es": "Caliente", "it": "Calda" } },
+    { "id": "max", "title": { "en": "Max", "de": "Maximal", "fr": "Max.", "es": "Máximo", "it": "Massima" } }
   ]
 }

@@ -1,6 +1,7 @@
 {
+  "icon": "/assets/capabilities/dust.svg",
   "type": "string",
-  "title": { "en": "Dust Collection" },
+  "title": { "en": "Dust Collection", "de": "Staubaufnahme", "fr": "Collecte de poussière", "es": "Recogida de polvo", "it": "Raccolta della polvere" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

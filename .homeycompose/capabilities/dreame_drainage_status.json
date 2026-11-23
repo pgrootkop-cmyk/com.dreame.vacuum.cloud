@@ -1,6 +1,7 @@
 {
+  "icon": "/assets/capabilities/drain.svg",
   "type": "string",
-  "title": { "en": "Drainage Status" },
+  "title": { "en": "Drainage Status", "de": "Ablassstatus", "fr": "État de vidange", "es": "Estado del drenaje", "it": "Stato di scarico" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

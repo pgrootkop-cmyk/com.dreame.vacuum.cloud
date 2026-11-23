@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Start auto empty"
+    "en": "Start auto empty", "de": "Automatische Entleerung starten", "fr": "Démarrer le vidage automatique", "es": "Iniciar el vaciado automático", "it": "Avvia lo svuotamento automatico"
   },
   "titleFormatted": {
-    "en": "Empty dust bin into dock"
+    "en": "Empty dust bin into dock", "de": "Staubbehälter in die Station entleeren", "fr": "Vider le bac à poussière dans la station", "es": "Vaciar el depósito de polvo en la estación", "it": "Svuota il contenitore della polvere nella base"
   },
   "hint": {
-    "en": "Start emptying the robot's dust bin into the dock bag"
+    "en": "Start emptying the robot's dust bin into the dock bag", "de": "Startet die Entleerung des Staubbehälters in den Staubbeutel der Station", "fr": "Démarrer le vidage du bac à poussière du robot dans le sac de la station", "es": "Iniciar el vaciado del depósito de polvo del robot en la bolsa de la estación", "it": "Avvia lo svuotamento del contenitore della polvere del robot nel sacchetto della base"
   },
   "args": [
     {

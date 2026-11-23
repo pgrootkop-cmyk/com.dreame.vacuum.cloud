@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Reset sensor life"
+    "en": "Reset sensor life", "de": "Sensorlebensdauer zurücksetzen", "fr": "Réinitialiser la durée de vie du capteur", "es": "Restablecer la vida útil del sensor", "it": "Reimposta la durata del sensore"
   },
   "titleFormatted": {
-    "en": "Reset sensor life counter"
+    "en": "Reset sensor life counter", "de": "Zähler für Sensorlebensdauer zurücksetzen", "fr": "Réinitialiser le compteur de durée de vie du capteur", "es": "Restablecer el contador de vida útil del sensor", "it": "Reimposta il contatore del sensore"
   },
   "hint": {
-    "en": "Reset after cleaning the sensors"
+    "en": "Reset after cleaning the sensors", "de": "Nach der Reinigung der Sensoren zurücksetzen", "fr": "Réinitialiser après le nettoyage des capteurs", "es": "Restablecer después de limpiar los sensores", "it": "Reimposta dopo aver pulito i sensori"
   },
   "args": [
     {

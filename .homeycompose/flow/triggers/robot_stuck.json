@@ -1,19 +1,19 @@
 {
   "title": {
-    "en": "The robot is stuck"
+    "en": "The robot is stuck", "de": "Der Roboter steckt fest", "fr": "Le robot est bloqué", "es": "El robot está atascado.", "it": "Il robot è bloccato"
   },
   "hint": {
-    "en": "Triggers when the vacuum gets stuck or blocked"
+    "en": "Triggers when the vacuum gets stuck or blocked", "de": "Wird ausgelöst, wenn der Saugroboter feststeckt oder blockiert ist", "fr": "Se déclenche lorsque l’aspirateur se coince ou se bloque", "es": "Se activa cuando la aspiradora se atasca o queda bloqueada.", "it": "Si attiva quando il robot rimane bloccato"
   },
   "tokens": [
     {
       "name": "error",
       "type": "string",
       "title": {
-        "en": "Error"
+        "en": "Error", "de": "Fehler", "fr": "Erreur", "es": "Error", "it": "Errore"
       },
       "example": {
-        "en": "Robot stuck"
+        "en": "Robot stuck", "de": "Roboter steckt fest", "fr": "Robot bloqué", "es": "Robot atascado", "it": "Robot bloccato"
       }
     }
   ],

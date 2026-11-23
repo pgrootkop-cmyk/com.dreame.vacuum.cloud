@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Clean multiple rooms"
+    "en": "Clean multiple rooms", "de": "Mehrere Räume reinigen", "fr": "Nettoyer plusieurs pièces", "es": "Limpiar varias habitaciones", "it": "Pulisci più stanze"
   },
   "titleFormatted": {
-    "en": "Clean rooms [[rooms]]"
+    "en": "Clean rooms [[rooms]]", "de": "Räume [[rooms]] reinigen", "fr": "Nettoyer les pièces [[rooms]]", "es": "Limpiar las habitaciones [[rooms]]", "it": "Pulisci le stanze [[rooms]]"
   },
   "hint": {
-    "en": "Clean multiple rooms using the current device settings (suction, water, repeats are taken from the vacuum's active configuration)."
+    "en": "Clean multiple rooms using the current device settings (suction, water, repeats are taken from the vacuum's active configuration).", "de": "Reinigt mehrere Räume mit den aktuellen Geräteeinstellungen für Saugkraft, Wasser und Durchgänge.", "fr": "Nettoyer plusieurs pièces avec les paramètres actuels de l’appareil (aspiration, eau et répétitions sont définies par la configuration active de l’aspirateur).", "es": "Limpiar varias habitaciones con los ajustes actuales del dispositivo.", "it": "Pulisce più stanze usando le impostazioni correnti del dispositivo (aspirazione, acqua e passaggi configurati sul robot)."
   },
   "args": [
     {
@@ -18,10 +18,10 @@
       "type": "autocomplete",
       "name": "rooms",
       "title": {
-        "en": "Rooms"
+        "en": "Rooms", "de": "Räume", "fr": "Pièces", "es": "Habitaciones", "it": "Stanze"
       },
       "placeholder": {
-        "en": "Search rooms..."
+        "en": "Search rooms...", "de": "Räume suchen...", "fr": "Rechercher des pièces…", "es": "Buscar habitaciones...", "it": "Cerca stanze..."
       }
     }
   ]

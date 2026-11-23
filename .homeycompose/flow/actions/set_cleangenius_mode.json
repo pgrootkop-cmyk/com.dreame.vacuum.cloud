@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Set CleanGenius cleaning method"
+    "en": "Set CleanGenius cleaning method", "de": "CleanGenius-Reinigungsmethode einstellen", "fr": "Définir la méthode de nettoyage CleanGenius", "es": "Establecer el método de limpieza de CleanGenius", "it": "Imposta il metodo di pulizia CleanGenius"
   },
   "titleFormatted": {
-    "en": "Set CleanGenius method to [[method]]"
+    "en": "Set CleanGenius method to [[method]]", "de": "CleanGenius-Methode auf [[method]] einstellen", "fr": "Définir la méthode CleanGenius sur [[method]]", "es": "Establecer el método de CleanGenius en [[method]]", "it": "Imposta il metodo CleanGenius su [[method]]"
   },
   "hint": {
-    "en": "Choose how CleanGenius cleans (only works when CleanGenius is on)"
+    "en": "Choose how CleanGenius cleans (only works when CleanGenius is on)", "de": "Wählt die Reinigungsmethode von CleanGenius (nur bei aktiviertem CleanGenius)", "fr": "Choisissez le mode de nettoyage de CleanGenius (fonctionne uniquement lorsque CleanGenius est activé)", "es": "Elige cómo limpia CleanGenius (solo funciona cuando está activado).", "it": "Scegli come pulisce CleanGenius (funziona solo se CleanGenius è attivo)"
   },
   "args": [
     {
@@ -18,19 +18,19 @@
       "type": "dropdown",
       "name": "method",
       "title": {
-        "en": "Method"
+        "en": "Method", "de": "Methode", "fr": "Méthode", "es": "Método", "it": "Metodo"
       },
       "values": [
         {
           "id": "vacuum_and_mop",
           "title": {
-            "en": "Vacuum & Mop"
+            "en": "Vacuum & Mop", "de": "Saugen & Wischen", "fr": "Aspiration et lavage", "es": "Aspirar y fregar", "it": "Aspirazione e lavaggio"
           }
         },
         {
           "id": "mop_after_vacuum",
           "title": {
-            "en": "Vacuum then Mop"
+            "en": "Vacuum then Mop", "de": "Erst saugen, dann wischen", "fr": "Aspiration puis lavage", "es": "Aspirar y luego fregar", "it": "Prima aspira, poi lava"
           }
         }
       ]

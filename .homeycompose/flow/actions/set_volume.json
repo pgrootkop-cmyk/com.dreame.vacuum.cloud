@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Set volume"
+    "en": "Set volume", "de": "Lautstärke einstellen", "fr": "Définir le volume", "es": "Establecer el volumen", "it": "Imposta il volume"
   },
   "titleFormatted": {
-    "en": "Set volume to [[volume]]%"
+    "en": "Set volume to [[volume]]%", "de": "Lautstärke auf [[volume]] % einstellen", "fr": "Régler le volume sur [[volume]] %", "es": "Establecer el volumen en [[volume]]%", "it": "Imposta il volume su [[volume]]%"
   },
   "hint": {
-    "en": "Change the speaker volume of the vacuum"
+    "en": "Change the speaker volume of the vacuum", "de": "Ändert die Lautstärke des Saugroboters", "fr": "Modifier le volume du haut-parleur de l’aspirateur", "es": "Cambia el volumen del altavoz de la aspiradora.", "it": "Modifica il volume dell'altoparlante del robot"
   },
   "args": [
     {
@@ -18,7 +18,7 @@
       "type": "number",
       "name": "volume",
       "title": {
-        "en": "Volume"
+        "en": "Volume", "de": "Lautstärke", "fr": "Volume", "es": "Volumen", "it": "Volume"
       },
       "min": 0,
       "max": 100,

@@ -1,12 +1,13 @@
 {
+  "icon": "/assets/capabilities/dust.svg",
   "type": "enum",
-  "title": { "en": "Dust Bag" },
+  "title": { "en": "Dust Bag", "de": "Staubbeutel", "fr": "Sac à poussière", "es": "Bolsa de polvo", "it": "Sacchetto della polvere" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "values": [
-    { "id": "installed", "title": { "en": "OK" } },
-    { "id": "not_installed", "title": { "en": "Not Installed" } },
-    { "id": "full", "title": { "en": "Full" } }
+    { "id": "installed", "title": { "en": "OK", "de": "OK", "fr": "OK", "es": "Correcto", "it": "OK" } },
+    { "id": "not_installed", "title": { "en": "Not Installed", "de": "Nicht eingesetzt", "fr": "Non installé", "es": "No instalado", "it": "Non installato" } },
+    { "id": "full", "title": { "en": "Full", "de": "voll", "fr": "Plein", "es": "Lleno", "it": "Pieno" } }
   ]
 }

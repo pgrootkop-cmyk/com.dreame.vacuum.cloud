@@ -1,12 +1,13 @@
 {
+  "icon": "/assets/capabilities/wash.svg",
   "type": "enum",
-  "title": { "en": "Mop Wash Level" },
+  "title": { "en": "Mop Wash Level", "de": "Moppwaschstufe", "fr": "Niveau de lavage du patin", "es": "Nivel de lavado de la mopa", "it": "Livello di lavaggio del panno" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "deep", "title": { "en": "Deep" } },
-    { "id": "daily", "title": { "en": "Daily" } },
-    { "id": "water_saving", "title": { "en": "Water Saving" } }
+    { "id": "deep", "title": { "en": "Deep", "de": "Gründlich", "fr": "Intensif", "es": "Profundo", "it": "Approfondito" } },
+    { "id": "daily", "title": { "en": "Daily", "de": "Täglich", "fr": "Quotidien", "es": "Diario", "it": "Quotidiano" } },
+    { "id": "water_saving", "title": { "en": "Water Saving", "de": "Wassersparend", "fr": "Économie d’eau", "es": "Ahorro de agua", "it": "Risparmio d'acqua" } }
   ]
 }

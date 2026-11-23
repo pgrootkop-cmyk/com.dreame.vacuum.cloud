@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Pause the vacuum"
+    "en": "Pause the vacuum", "de": "Saugroboter pausieren", "fr": "Mettre l’aspirateur en pause", "es": "Pausar la aspiradora", "it": "Metti in pausa il robot"
   },
   "titleFormatted": {
-    "en": "Pause the vacuum"
+    "en": "Pause the vacuum", "de": "Saugroboter pausieren", "fr": "Mettre l’aspirateur en pause", "es": "Pausar la aspiradora", "it": "Metti in pausa il robot"
   },
   "hint": {
-    "en": "Pause the current cleaning task. The vacuum stays in place and can be resumed."
+    "en": "Pause the current cleaning task. The vacuum stays in place and can be resumed.", "de": "Pausiert die aktuelle Reinigung. Der Saugroboter bleibt stehen und kann fortgesetzt werden.", "fr": "Mettre en pause la tâche de nettoyage en cours. L’aspirateur reste sur place et peut reprendre le nettoyage.", "es": "Pausa la tarea de limpieza actual. La aspiradora se queda en el sitio y se puede reanudar.", "it": "Mette in pausa la pulizia corrente. Il robot resta fermo e può riprendere in seguito."
   },
   "args": [
     {

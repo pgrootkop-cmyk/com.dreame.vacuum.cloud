@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Water tank !{{is|is not}} installed"
+    "en": "Water tank !{{is|is not}} installed", "de": "Wassertank !{{ist|ist nicht}} eingesetzt", "fr": "Le réservoir d’eau !{{est|n’est pas}} installé", "es": "El depósito de agua !{{está|no está}} instalado", "it": "Il serbatoio dell'acqua !{{è|non è}} installato"
   },
   "titleFormatted": {
-    "en": "Water tank !{{is|is not}} installed"
+    "en": "Water tank !{{is|is not}} installed", "de": "Wassertank !{{ist|ist nicht}} eingesetzt", "fr": "Le réservoir d’eau !{{est|n’est pas}} installé", "es": "El depósito de agua !{{está|no está}} instalado", "it": "Il serbatoio dell'acqua !{{è|non è}} installato"
   },
   "hint": {
-    "en": "Check if the water tank is installed"
+    "en": "Check if the water tank is installed", "de": "Prüft, ob der Wassertank eingesetzt ist", "fr": "Vérifier si le réservoir d’eau est installé", "es": "Comprueba si el depósito de agua está instalado.", "it": "Verifica se il serbatoio dell'acqua è installato"
   },
   "args": [
     {

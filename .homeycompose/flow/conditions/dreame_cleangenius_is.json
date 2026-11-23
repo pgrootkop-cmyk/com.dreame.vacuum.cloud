@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "CleanGenius !{{is|is not}} ..."
+    "en": "CleanGenius !{{is|is not}} ...", "de": "CleanGenius !{{ist|ist nicht}} ...", "fr": "CleanGenius !{{est|n’est pas}}…", "es": "CleanGenius !{{está|no está}} ...", "it": "CleanGenius !{{è|non è}}..."
   },
   "titleFormatted": {
-    "en": "CleanGenius !{{is|is not}} [[level]]"
+    "en": "CleanGenius !{{is|is not}} [[level]]", "de": "CleanGenius !{{ist|ist nicht}} [[level]]", "fr": "CleanGenius !{{est|n’est pas}} [[level]]", "es": "CleanGenius !{{está|no está}} en [[level]]", "it": "CleanGenius !{{è|non è}} [[level]]"
   },
   "hint": {
-    "en": "Check the current CleanGenius level"
+    "en": "Check the current CleanGenius level", "de": "Prüft die aktuelle CleanGenius-Stufe", "fr": "Vérifier le niveau actuel de CleanGenius", "es": "Comprueba el nivel actual de CleanGenius.", "it": "Verifica il livello CleanGenius corrente"
   },
   "args": [
     {
@@ -18,25 +18,25 @@
       "type": "dropdown",
       "name": "level",
       "title": {
-        "en": "Level"
+        "en": "Level", "de": "Stufe", "fr": "Niveau", "es": "Nivel", "it": "Livello"
       },
       "values": [
         {
           "id": "off",
           "title": {
-            "en": "Off"
+            "en": "Off", "de": "Aus", "fr": "Désactivé", "es": "Desactivado", "it": "Disattivato"
           }
         },
         {
           "id": "routine",
           "title": {
-            "en": "Routine Cleaning"
+            "en": "Routine Cleaning", "de": "Routinereinigung", "fr": "Nettoyage courant", "es": "Limpieza habitual", "it": "Pulizia ordinaria"
           }
         },
         {
           "id": "deep",
           "title": {
-            "en": "Deep Cleaning"
+            "en": "Deep Cleaning", "de": "Gründliche Reinigung", "fr": "Nettoyage en profondeur", "es": "Limpieza profunda", "it": "Pulizia approfondita"
           }
         }
       ]

@@ -1,6 +1,7 @@
 {
+  "icon": "/assets/capabilities/temperature.svg",
   "type": "string",
-  "title": { "en": "Hot Water Status" },
+  "title": { "en": "Hot Water Status", "de": "Heißwasserstatus", "fr": "État de l’eau chaude", "es": "Estado del agua caliente", "it": "Stato dell'acqua calda" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

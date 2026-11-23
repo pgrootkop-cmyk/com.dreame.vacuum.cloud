@@ -1,7 +1,8 @@
 {
+  "icon": "/assets/capabilities/quiet.svg",
   "type": "boolean",
-  "title": { "en": "Silent Drying" },
-  "hint": { "en": "Quieter drying mode" },
+  "title": { "en": "Silent Drying", "de": "Leise Trocknung", "fr": "Séchage silencieux", "es": "Secado silencioso", "it": "Asciugatura silenziosa" },
+  "hint": { "en": "Quieter drying mode", "de": "Leiserer Trocknungsmodus", "fr": "Mode de séchage plus silencieux", "es": "Más silencioso secando modo", "it": "Modalità di asciugatura più silenziosa" },
   "getable": true,
   "setable": true,
   "uiComponent": "toggle",

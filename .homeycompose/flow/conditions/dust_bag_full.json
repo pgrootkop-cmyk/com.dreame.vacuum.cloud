@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Dust bag !{{is|is not}} full"
+    "en": "Dust bag !{{is|is not}} full", "de": "Staubbeutel !{{ist|ist nicht}} voll", "fr": "Le sac à poussière !{{est|n’est pas}} plein", "es": "La bolsa de polvo !{{está|no está}} llena", "it": "Il sacchetto della polvere !{{è|non è}} pieno"
   },
   "titleFormatted": {
-    "en": "Dust bag !{{is|is not}} full"
+    "en": "Dust bag !{{is|is not}} full", "de": "Staubbeutel !{{ist|ist nicht}} voll", "fr": "Le sac à poussière !{{est|n’est pas}} plein", "es": "La bolsa de polvo !{{está|no está}} llena", "it": "Il sacchetto della polvere !{{è|non è}} pieno"
   },
   "hint": {
-    "en": "Check if the dust bag is full"
+    "en": "Check if the dust bag is full", "de": "Prüft, ob der Staubbeutel voll ist", "fr": "Vérifier si le sac à poussière est plein", "es": "Comprueba si la bolsa de polvo está llena.", "it": "Verifica se il sacchetto della polvere è pieno"
   },
   "args": [
     {

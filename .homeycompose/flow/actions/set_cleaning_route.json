@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Set cleaning route"
+    "en": "Set cleaning route", "de": "Reinigungsroute einstellen", "fr": "Définir le parcours de nettoyage", "es": "Establecer la ruta de limpieza", "it": "Imposta il percorso di pulizia"
   },
   "titleFormatted": {
-    "en": "Set cleaning route to [[route]]"
+    "en": "Set cleaning route to [[route]]", "de": "Reinigungsroute auf [[route]] einstellen", "fr": "Régler le parcours de nettoyage sur [[route]]", "es": "Establecer la ruta de limpieza en [[route]]", "it": "Imposta il percorso di pulizia su [[route]]"
   },
   "hint": {
-    "en": "Set the cleaning route pattern"
+    "en": "Set the cleaning route pattern", "de": "Stellt das Muster der Reinigungsroute ein", "fr": "Définir le parcours de nettoyage", "es": "Establecer el patrón de ruta de limpieza", "it": "Imposta lo schema del percorso di pulizia"
   },
   "args": [
     {
@@ -18,31 +18,31 @@
       "type": "dropdown",
       "name": "route",
       "title": {
-        "en": "Route"
+        "en": "Route", "de": "Route", "fr": "Parcours", "es": "Ruta", "it": "Percorso"
       },
       "values": [
         {
           "id": "standard",
           "title": {
-            "en": "Standard"
+            "en": "Standard", "de": "Standard", "fr": "Standard", "es": "Estándar", "it": "Standard"
           }
         },
         {
           "id": "intensive",
           "title": {
-            "en": "Intensive"
+            "en": "Intensive", "de": "Intensiv", "fr": "Intensif", "es": "Intensivo", "it": "Intensivo"
           }
         },
         {
           "id": "deep",
           "title": {
-            "en": "Deep"
+            "en": "Deep", "de": "Gründlich", "fr": "Intensif", "es": "Profundo", "it": "Approfondito"
           }
         },
         {
           "id": "quick",
           "title": {
-            "en": "Quick"
+            "en": "Quick", "de": "Schnell", "fr": "Rapide", "es": "Rápido", "it": "Rapido"
           }
         }
       ]

@@ -1,5 +1,5 @@
 {
-  "name": { "en": "Dreame Vacuum" },
+  "name": { "en": "Dreame Vacuum", "de": "Dreame-Saugroboter", "fr": "Aspirateur Dreame", "es": "Aspiradora Dreame", "it": "Robot Dreame" },
   "class": "vacuumcleaner",
   "images": {
     "small": "{{driverAssetsPath}}/small.png",
@@ -59,10 +59,10 @@
   "capabilitiesOptions": {
     "vacuumcleaner_state": {
       "values": [
-        { "id": "cleaning", "title": { "en": "Cleaning" } },
-        { "id": "stopped", "title": { "en": "Stopped" } },
-        { "id": "docked", "title": { "en": "Docked" } },
-        { "id": "charging", "title": { "en": "Charging" } }
+        { "id": "cleaning", "title": { "en": "Cleaning", "de": "Reinigung", "fr": "Nettoyage", "es": "Limpiando", "it": "In pulizia" } },
+        { "id": "stopped", "title": { "en": "Stopped", "de": "Angehalten", "fr": "Arrêté", "es": "Detenida", "it": "Fermo" } },
+        { "id": "docked", "title": { "en": "Docked", "de": "An der Station", "fr": "À la station", "es": "En la base", "it": "Alla base" } },
+        { "id": "charging", "title": { "en": "Charging", "de": "Wird geladen", "fr": "En charge", "es": "Cargando", "it": "In carica" } }
       ]
     }
   },
@@ -74,7 +74,7 @@
       "id": "list_devices",
       "template": "list_devices",
       "options": {
-        "title": { "en": "Select Vacuum" }
+        "title": { "en": "Select Vacuum", "de": "Saugroboter auswählen", "fr": "Sélectionner un aspirateur", "es": "Seleccionar aspiradora", "it": "Seleziona il robot aspirapolvere" }
       },
       "navigation": { "next": "add_devices" }
     },
@@ -82,7 +82,7 @@
       "id": "add_devices",
       "template": "add_devices",
       "options": {
-        "title": { "en": "Devices Added" }
+        "title": { "en": "Devices Added", "de": "Geräte hinzugefügt", "fr": "Appareils ajoutés", "es": "Dispositivos añadidos", "it": "Dispositivi aggiunti" }
       }
     }
   ],
@@ -91,70 +91,70 @@
       "id": "login_credentials",
       "template": "login_credentials",
       "options": {
-        "title": { "en": "Reconnect Dreame Account" },
-        "usernameLabel": { "en": "Email" },
-        "usernamePlaceholder": { "en": "you@example.com" },
-        "passwordLabel": { "en": "Password" },
-        "passwordPlaceholder": { "en": "Password" }
+        "title": { "en": "Reconnect Dreame Account", "de": "Dreame-Konto erneut verbinden", "fr": "Reconnecter le compte Dreame", "es": "Volver a conectar la cuenta Dreame", "it": "Riconnetti l'account Dreame" },
+        "usernameLabel": { "en": "Email", "de": "E-Mail", "fr": "Adresse e-mail", "es": "Correo electrónico", "it": "E-mail" },
+        "usernamePlaceholder": { "en": "you@example.com", "de": "du@beispiel.de", "fr": "you@example.com", "es": "you@example.com", "it": "you@example.com" },
+        "passwordLabel": { "en": "Password", "de": "Passwort", "fr": "Mot de passe", "es": "Contraseña", "it": "Password" },
+        "passwordPlaceholder": { "en": "Password", "de": "Passwort", "fr": "Mot de passe", "es": "Contraseña", "it": "Password" }
       }
     }
   ],
   "settings": [
     {
       "type": "group",
-      "label": { "en": "General" },
+      "label": { "en": "General", "de": "Allgemein", "fr": "Général", "es": "General", "it": "Generali" },
       "children": [
         {
           "id": "poll_interval",
           "type": "number",
-          "label": { "en": "Poll interval (seconds)" },
+          "label": { "en": "Poll interval (seconds)", "de": "Abfrageintervall (Sekunden)", "fr": "Intervalle d’interrogation (secondes)", "es": "Intervalo de consulta (segundos)", "it": "Intervallo di polling (secondi)" },
           "value": 5,
           "min": 5,
           "max": 300,
-          "hint": { "en": "How often to poll the vacuum for status updates" }
+          "hint": { "en": "How often to poll the vacuum for status updates", "de": "Wie oft der Status des Saugroboters abgefragt wird", "fr": "Fréquence d’interrogation de l’aspirateur pour actualiser son état", "es": "Frecuencia con la que se consulta el estado de la aspiradora", "it": "Frequenza di interrogazione del robot per gli aggiornamenti di stato" }
         },
         {
           "id": "consumable_threshold",
           "type": "number",
-          "label": { "en": "Consumable alert threshold (%)" },
+          "label": { "en": "Consumable alert threshold (%)", "de": "Warnschwelle für Verbrauchsmaterial (%)", "fr": "Seuil d’alerte des consommables (%)", "es": "Umbral de alerta de consumibles (%)", "it": "Soglia di avviso dei materiali di consumo (%)" },
           "value": 10,
           "min": 5,
           "max": 50,
-          "hint": { "en": "Trigger a flow when consumable life drops below this percentage" }
+          "hint": { "en": "Trigger a flow when consumable life drops below this percentage", "de": "Löst einen Flow aus, wenn die verbleibende Lebensdauer eines Verbrauchsmaterials unter diesen Prozentsatz fällt", "fr": "Déclencher un Flow lorsque la durée de vie restante d’un consommable passe sous ce pourcentage", "es": "Activa un Flow cuando la vida útil del consumible baje de este porcentaje", "it": "Attiva un Flow quando la durata residua di un materiale di consumo scende sotto questa percentuale" }
         },
         {
           "id": "country",
           "type": "dropdown",
-          "label": { "en": "Server region" },
+          "label": { "en": "Server region", "de": "Serverregion", "fr": "Région du serveur", "es": "Región del servidor", "it": "Regione del server" },
           "value": "eu",
-          "hint": { "en": "The Dreame server region for your account" },
+          "hint": { "en": "The Dreame server region for your account", "de": "Die Dreame-Serverregion für dein Konto", "fr": "Région du serveur Dreame associée à votre compte", "es": "La región del servidor Dreame de tu cuenta", "it": "Regione del server Dreame del tuo account" },
           "values": [
-            { "id": "cn", "label": { "en": "China" } },
-            { "id": "de", "label": { "en": "Germany (EU)" } },
-            { "id": "us", "label": { "en": "United States" } },
-            { "id": "sg", "label": { "en": "Singapore / Australia" } },
-            { "id": "kr", "label": { "en": "South Korea" } },
-            { "id": "ru", "label": { "en": "Russia" } },
-            { "id": "eu", "label": { "en": "Europe" } }
+            { "id": "cn", "label": { "en": "China", "de": "China", "fr": "Chine", "es": "China", "it": "Cina" } },
+            { "id": "de", "label": { "en": "Germany (EU)", "de": "Deutschland (EU)", "fr": "Allemagne (UE)", "es": "Alemania (UE)", "it": "Germania (UE)" } },
+            { "id": "us", "label": { "en": "United States", "de": "Vereinigte Staaten", "fr": "États-Unis", "es": "Estados Unidos", "it": "Stati Uniti" } },
+            { "id": "sg", "label": { "en": "Singapore / Australia", "de": "Singapur / Australien", "fr": "Singapour / Australie", "es": "Singapur / Australia", "it": "Singapore / Australia" } },
+            { "id": "kr", "label": { "en": "South Korea", "de": "Südkorea", "fr": "Corée du Sud", "es": "Corea del Sur", "it": "Corea del Sud" } },
+            { "id": "ru", "label": { "en": "Russia", "de": "Russland", "fr": "Russie", "es": "Rusia", "it": "Russia" } },
+            { "id": "eu", "label": { "en": "Europe", "de": "Europa", "fr": "Europe", "es": "Europa", "it": "Europa" } }
           ]
         },
         {
           "id": "multi_floor_enabled",
           "type": "checkbox",
-          "label": { "en": "Multi-floor management" },
+          "label": { "en": "Multi-floor management", "de": "Etagenverwaltung", "fr": "Gestion multi-étage", "es": "Gestión de varias plantas", "it": "Gestione di più piani" },
           "value": true,
-          "hint": { "en": "Let Homey manage multiple floors/maps (floor selector, per-floor rooms and flow cards). Disable if you manage maps in the Dreame app only, or if floor switching causes problems. Only applies to vacuums that support multiple maps." }
+          "hint": { "en": "Let Homey manage multiple floors/maps (floor selector, per-floor rooms and flow cards). Disable if you manage maps in the Dreame app only, or if floor switching causes problems. Only applies to vacuums that support multiple maps.", "de": "Homey kann mehrere Etagen und Karten verwalten (Etagenauswahl, Räume und Flow-Karten pro Etage). Deaktiviere diese Option, wenn du Karten ausschließlich in der Dreame-App verwaltest oder der Etagenwechsel Probleme verursacht. Gilt nur für Saugroboter, die mehrere Karten unterstützen.", "fr": "Laissez Homey gérer plusieurs étages/cartes (sélecteur d’étage, pièces et cartes de flux par étage). Désactivez cette option si vous gérez les cartes uniquement dans l’application Dreame ou si le changement d’étage pose problème. Cette option ne s’applique qu’aux aspirateurs prenant en charge plusieurs cartes.", "es": "Permite que Homey gestione varias plantas y mapas (selector de planta, habitaciones y tarjetas Flow por planta). Desactívalo si solo gestionas los mapas en la aplicación Dreame o si cambiar de planta causa problemas. Solo se aplica a aspiradoras compatibles con varios mapas.", "it": "Consenti a Homey di gestire più piani e mappe (selettore del piano, stanze e Flow per piano). Disattiva se gestisci le mappe solo nell'app Dreame o se il cambio di piano causa problemi. Si applica solo ai robot che supportano più mappe." }
         },
         {
           "id": "cleaning_mode_swap",
           "type": "dropdown",
-          "label": { "en": "Sweeping / Sweeping & Mopping mapping" },
+          "label": { "en": "Sweeping / Sweeping & Mopping mapping", "de": "Zuordnung von Saugen / Saugen & Wischen", "fr": "Correspondance entre Aspiration et Aspiration et lavage", "es": "Asignación de Barrido / Barrido y fregado", "it": "Associazione tra aspirazione e aspirazione/lavaggio" },
           "value": "auto",
-          "hint": { "en": "Some models use opposite values for Sweeping and Sweeping & Mopping. Auto detects this from the dock type. If these two modes are swapped on your vacuum, try the other options." },
+          "hint": { "en": "Some models use opposite values for Sweeping and Sweeping & Mopping. Auto detects this from the dock type. If these two modes are swapped on your vacuum, try the other options.", "de": "Einige Modelle verwenden vertauschte Werte für Saugen und Saugen & Wischen. Die automatische Einstellung erkennt dies anhand des Stationstyps. Falls die beiden Modi bei deinem Saugroboter vertauscht sind, probiere die anderen Optionen aus.", "fr": "Certains modèles utilisent des valeurs inversées pour les modes Aspiration et Aspiration et lavage. Le mode Automatique détecte cela à partir du type de station. Si ces deux modes sont inversés sur votre aspirateur, essayez les autres options.", "es": "Algunos modelos utilizan valores opuestos para Barrido y Barrido y fregado. El modo automático lo detecta según el tipo de estación. Si estos modos están intercambiados en tu aspiradora, prueba las otras opciones.", "it": "Alcuni modelli usano valori invertiti per Aspirazione e Aspirazione e lavaggio. La modalità automatica lo rileva dal tipo di base. Se le due modalità risultano invertite, prova una delle altre opzioni." },
           "values": [
-            { "id": "auto", "label": { "en": "Auto (detect from dock type)" } },
-            { "id": "normal", "label": { "en": "Normal (no swap)" } },
-            { "id": "swapped", "label": { "en": "Swapped" } }
+            { "id": "auto", "label": { "en": "Auto (detect from dock type)", "de": "Automatisch (anhand der Station erkennen)", "fr": "Automatique (détection selon le type de station)", "es": "Automático (detectar según el tipo de estación)", "it": "Automatica (rileva dal tipo di base)" } },
+            { "id": "normal", "label": { "en": "Normal (no swap)", "de": "Normal (nicht vertauscht)", "fr": "Normal (sans inversion)", "es": "Normal (sin inversión)", "it": "Normale (nessuna inversione)" } },
+            { "id": "swapped", "label": { "en": "Swapped", "de": "Vertauscht", "fr": "Inversé", "es": "Invertido", "it": "Invertita" } }
           ]
         }
       ]

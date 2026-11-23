@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Switch to floor"
+    "en": "Switch to floor", "de": "Etage wechseln", "fr": "Changer d’étage", "es": "Cambiar de planta", "it": "Cambia piano"
   },
   "titleFormatted": {
-    "en": "Switch to [[floor]]"
+    "en": "Switch to [[floor]]", "de": "Zu [[floor]] wechseln", "fr": "Passer à [[floor]]", "es": "Cambiar a [[floor]]", "it": "Passa al piano [[floor]]"
   },
   "hint": {
-    "en": "Switch the vacuum's active floor map. Only available on multi-floor devices."
+    "en": "Switch the vacuum's active floor map. Only available on multi-floor devices.", "de": "Wechselt die aktive Etagenkarte des Saugroboters. Nur für Geräte mit mehreren Etagen verfügbar.", "fr": "Changer la carte d’étage active de l’aspirateur. Disponible uniquement sur les appareils multi-étages.", "es": "Switch la aspiradora's active planta mapa. solo disponible activado multi-planta dispositivos.", "it": "Cambia la mappa del piano attivo del robot. Disponibile solo sui dispositivi con più piani."
   },
   "args": [
     {
@@ -18,10 +18,10 @@
       "type": "autocomplete",
       "name": "floor",
       "title": {
-        "en": "Floor"
+        "en": "Floor", "de": "Etage", "fr": "Étage", "es": "Planta", "it": "Piano"
       },
       "placeholder": {
-        "en": "Select a floor..."
+        "en": "Select a floor...", "de": "Etage auswählen...", "fr": "Sélectionner un étage…", "es": "Selecciona una planta...", "it": "Seleziona un piano..."
       }
     }
   ]

@@ -1,6 +1,6 @@
 {
   "name": {
-    "en": "Vacuum Consumables"
+    "en": "Vacuum Consumables", "de": "Verbrauchsmaterialien des Saugroboters", "fr": "Consommables de l’aspirateur", "es": "Consumibles de la aspiradora", "it": "Materiali di consumo del robot"
   },
   "settings": [],
   "height": "50%",

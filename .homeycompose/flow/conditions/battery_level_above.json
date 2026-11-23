@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Battery !{{is|is not}} above ..."
+    "en": "Battery !{{is|is not}} above ...", "de": "Akku !{{liegt|liegt nicht}} über ...", "fr": "Batterie !{{est|n’est pas}} supérieure à…", "es": "La batería !{{está|no está}} por encima de ...", "it": "Batteria !{{è|non è}} superiore a..."
   },
   "titleFormatted": {
-    "en": "Battery !{{is|is not}} above [[percentage]]%"
+    "en": "Battery !{{is|is not}} above [[percentage]]%", "de": "Akku !{{liegt|liegt nicht}} über [[percentage]]%", "fr": "Batterie !{{est|n’est pas}} supérieure à [[percentage]] %", "es": "La batería !{{está|no está}} por encima de [[percentage]]%", "it": "Batteria !{{è|non è}} superiore al [[percentage]]%"
   },
   "hint": {
-    "en": "Check if the battery level is above a threshold"
+    "en": "Check if the battery level is above a threshold", "de": "Prüft, ob der Akkustand über einem Schwellenwert liegt", "fr": "Vérifier si le niveau de batterie dépasse un seuil", "es": "Comprueba si el nivel de batería supera un umbral.", "it": "Verifica se il livello della batteria supera una soglia"
   },
   "args": [
     {
@@ -18,7 +18,7 @@
       "type": "number",
       "name": "percentage",
       "title": {
-        "en": "Percentage"
+        "en": "Percentage", "de": "Prozent", "fr": "Pourcentage", "es": "Porcentaje", "it": "Percentuale"
       },
       "min": 0,
       "max": 100,

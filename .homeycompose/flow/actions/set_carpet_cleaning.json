@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Set carpet cleaning mode"
+    "en": "Set carpet cleaning mode", "de": "Teppichreinigungsmodus einstellen", "fr": "Définir le mode de nettoyage des tapis", "es": "Establecer el modo de limpieza de alfombras", "it": "Imposta la modalità di pulizia dei tappeti"
   },
   "titleFormatted": {
-    "en": "Set carpet cleaning to [[mode]]"
+    "en": "Set carpet cleaning to [[mode]]", "de": "Teppichreinigung auf [[mode]] einstellen", "fr": "Régler le nettoyage des tapis sur [[mode]]", "es": "Establecer la limpieza de alfombras en [[mode]]", "it": "Imposta la pulizia dei tappeti su [[mode]]"
   },
   "hint": {
-    "en": "Change how the vacuum handles carpets during cleaning"
+    "en": "Change how the vacuum handles carpets during cleaning", "de": "Ändert, wie der Saugroboter Teppiche bei der Reinigung behandelt", "fr": "Modifier la façon dont l’aspirateur traite les tapis pendant le nettoyage", "es": "Cambia cómo gestiona la aspiradora las alfombras durante la limpieza.", "it": "Modifica il comportamento del robot durante la pulizia dei tappeti"
   },
   "args": [
     {
@@ -18,37 +18,37 @@
       "type": "dropdown",
       "name": "mode",
       "title": {
-        "en": "Mode"
+        "en": "Mode", "de": "Modus", "fr": "Mode", "es": "Modo", "it": "Modalità"
       },
       "values": [
         {
           "id": "avoidance",
           "title": {
-            "en": "Avoidance"
+            "en": "Avoidance", "de": "Vermeiden", "fr": "Évitement", "es": "Evasión", "it": "Evitamento"
           }
         },
         {
           "id": "adaptation",
           "title": {
-            "en": "Adaptation"
+            "en": "Adaptation", "de": "Anpassung", "fr": "Adaptation", "es": "Adaptación", "it": "Adattamento"
           }
         },
         {
           "id": "remove_mop",
           "title": {
-            "en": "Remove Mop"
+            "en": "Remove Mop", "de": "Mopp entfernen", "fr": "Retirer le patin", "es": "Retirar la mopa", "it": "Ritiro del panno"
           }
         },
         {
           "id": "vacuum_and_mop",
           "title": {
-            "en": "Vacuum and Mop"
+            "en": "Vacuum and Mop", "de": "Saugen und Wischen", "fr": "Aspiration et lavage", "es": "Aspirar y fregar", "it": "Aspirazione e lavaggio"
           }
         },
         {
           "id": "ignore",
           "title": {
-            "en": "Ignore"
+            "en": "Ignore", "de": "Ignorieren", "fr": "Ignorer", "es": "Ignorar", "it": "Ignora"
           }
         }
       ]

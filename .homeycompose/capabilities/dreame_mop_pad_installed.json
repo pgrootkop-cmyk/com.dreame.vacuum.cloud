@@ -1,6 +1,7 @@
 {
+  "icon": "/assets/capabilities/mop.svg",
   "type": "boolean",
-  "title": { "en": "Mop Pad Installed" },
+  "title": { "en": "Mop Pad Installed", "de": "Wischmopp eingesetzt", "fr": "Patin de lavage installé", "es": "Mopa Pad instalado", "it": "Panno installato" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

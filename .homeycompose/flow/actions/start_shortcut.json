@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Run a shortcut"
+    "en": "Run a shortcut", "de": "Kurzbefehl ausführen", "fr": "Exécuter un raccourci", "es": "Ejecutar un atajo", "it": "Esegui una scorciatoia"
   },
   "titleFormatted": {
-    "en": "Run shortcut [[shortcut]]"
+    "en": "Run shortcut [[shortcut]]", "de": "Kurzbefehl [[shortcut]] ausführen", "fr": "Exécuter le raccourci [[shortcut]]", "es": "Ejecutar el atajo [[shortcut]]", "it": "Esegui la scorciatoia [[shortcut]]"
   },
   "hint": {
-    "en": "Run a shortcut configured in the Dreame Home app. Shortcuts appear automatically after they are created in the Dreame app."
+    "en": "Run a shortcut configured in the Dreame Home app. Shortcuts appear automatically after they are created in the Dreame app.", "de": "Führt einen in der Dreame Home App konfigurierten Kurzbefehl aus. Kurzbefehle erscheinen automatisch, nachdem sie in der Dreame App erstellt wurden.", "fr": "Exécuter un raccourci configuré dans l’application Dreame Home. Les raccourcis apparaissent automatiquement après leur création dans l’application Dreame.", "es": "Ejecuta un atajo configurado en la aplicación Dreame Home. Los atajos aparecerán automáticamente al crearlos en la aplicación Dreame.", "it": "Esegue una scorciatoia configurata nell'app Dreame Home. Le scorciatoie vengono visualizzate automaticamente dopo la loro creazione nell'app Dreame."
   },
   "args": [
     {
@@ -18,10 +18,10 @@
       "type": "autocomplete",
       "name": "shortcut",
       "title": {
-        "en": "Shortcut"
+        "en": "Shortcut", "de": "Kurzbefehl", "fr": "Raccourci", "es": "Atajo", "it": "Scorciatoia"
       },
       "placeholder": {
-        "en": "Search shortcuts..."
+        "en": "Search shortcuts...", "de": "Kurzbefehle suchen...", "fr": "Rechercher des raccourcis…", "es": "Buscar atajos...", "it": "Cerca scorciatoie..."
       }
     }
   ]

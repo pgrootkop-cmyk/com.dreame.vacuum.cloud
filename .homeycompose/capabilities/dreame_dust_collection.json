@@ -1,12 +1,13 @@
 {
+  "icon": "/assets/capabilities/dust.svg",
   "type": "enum",
-  "title": { "en": "Auto Empty" },
+  "title": { "en": "Auto Empty", "de": "Automatische Entleerung", "fr": "Vidage automatique", "es": "Vaciado automático", "it": "Svuotamento automatico" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "values": [
-    { "id": "idle", "title": { "en": "Idle" } },
-    { "id": "active", "title": { "en": "Emptying" } },
-    { "id": "not_performed", "title": { "en": "Not Performed" } }
+    { "id": "idle", "title": { "en": "Idle", "de": "Inaktiv", "fr": "Inactif", "es": "Inactivo", "it": "Inattivo" } },
+    { "id": "active", "title": { "en": "Emptying", "de": "Wird entleert", "fr": "Vidage en cours", "es": "Vaciando", "it": "Svuotamento in corso" } },
+    { "id": "not_performed", "title": { "en": "Not Performed", "de": "Nicht durchgeführt", "fr": "Non effectué", "es": "No realizado", "it": "Non eseguito" } }
   ]
 }

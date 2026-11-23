@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Suction level !{{is|is not}} ..."
+    "en": "Suction level !{{is|is not}} ...", "de": "Saugstufe !{{ist|ist nicht}} ...", "fr": "Niveau d’aspiration !{{est|n’est pas}}…", "es": "El nivel de succión !{{es|no es}} ...", "it": "Livello di aspirazione !{{è|non è}}..."
   },
   "titleFormatted": {
-    "en": "Suction level !{{is|is not}} [[level]]"
+    "en": "Suction level !{{is|is not}} [[level]]", "de": "Saugstufe !{{ist|ist nicht}} [[level]]", "fr": "Niveau d’aspiration !{{est|n’est pas}} [[level]]", "es": "El nivel de succión !{{es|no es}} [[level]]", "it": "Livello di aspirazione !{{è|non è}} [[level]]"
   },
   "hint": {
-    "en": "Check the current suction level"
+    "en": "Check the current suction level", "de": "Prüft die aktuelle Saugstufe", "fr": "Vérifier le niveau d’aspiration actuel", "es": "Comprueba el nivel actual de succión.", "it": "Verifica il livello di aspirazione corrente"
   },
   "args": [
     {
@@ -18,31 +18,31 @@
       "type": "dropdown",
       "name": "level",
       "title": {
-        "en": "Level"
+        "en": "Level", "de": "Stufe", "fr": "Niveau", "es": "Nivel", "it": "Livello"
       },
       "values": [
         {
           "id": "quiet",
           "title": {
-            "en": "Quiet"
+            "en": "Quiet", "de": "Leise", "fr": "Silencieux", "es": "Silencioso", "it": "Silenzioso"
           }
         },
         {
           "id": "standard",
           "title": {
-            "en": "Standard"
+            "en": "Standard", "de": "Standard", "fr": "Standard", "es": "Estándar", "it": "Standard"
           }
         },
         {
           "id": "strong",
           "title": {
-            "en": "Strong"
+            "en": "Strong", "de": "Stark", "fr": "Puissant", "es": "Fuerte", "it": "Forte"
           }
         },
         {
           "id": "turbo",
           "title": {
-            "en": "Turbo"
+            "en": "Turbo", "de": "Turbo", "fr": "Turbo", "es": "Turbo", "it": "Turbo"
           }
         }
       ]

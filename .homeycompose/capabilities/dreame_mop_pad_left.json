@@ -1,10 +1,11 @@
 {
+  "icon": "/assets/capabilities/mop.svg",
   "type": "number",
-  "title": { "en": "Mop Pad" },
+  "title": { "en": "Mop Pad", "de": "Wischmopp", "fr": "Patin de lavage", "es": "Almohadilla de la mopa", "it": "Panno" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "units": { "en": "%" },
+  "units": { "en": "%", "de": "%", "fr": "%", "es": "%", "it": "%" },
   "min": 0,
   "max": 100,
   "insights": true

@@ -1,11 +1,12 @@
 {
+  "icon": "/assets/capabilities/dirty-tank.svg",
   "type": "enum",
-  "title": { "en": "Dirty Water Tank" },
+  "title": { "en": "Dirty Water Tank", "de": "Schmutzwassertank", "fr": "Réservoir d’eau sale", "es": "Depósito de agua sucia", "it": "Serbatoio dell'acqua sporca" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "values": [
-    { "id": "installed", "title": { "en": "OK" } },
-    { "id": "not_installed_or_full", "title": { "en": "Not Installed or Full" } }
+    { "id": "installed", "title": { "en": "OK", "de": "OK", "fr": "OK", "es": "Correcto", "it": "OK" } },
+    { "id": "not_installed_or_full", "title": { "en": "Not Installed or Full", "de": "Nicht eingesetzt oder voll", "fr": "Non installé ou plein", "es": "No instalado o lleno", "it": "Non installato o pieno" } }
   ]
 }

@@ -1,9 +1,9 @@
 {
   "title": {
-    "en": "The dust bin is full"
+    "en": "The dust bin is full", "de": "Der Staubbehälter ist voll", "fr": "Le bac à poussière est plein", "es": "El depósito de polvo está lleno.", "it": "Il contenitore della polvere è pieno"
   },
   "hint": {
-    "en": "Triggers when the dust bin or dust bag becomes full"
+    "en": "Triggers when the dust bin or dust bag becomes full", "de": "Wird ausgelöst, wenn der Staubbehälter oder Staubbeutel voll wird", "fr": "Se déclenche lorsque le bac ou le sac à poussière est plein", "es": "Se activa cuando se llena el depósito o la bolsa de polvo.", "it": "Si attiva quando il contenitore o il sacchetto della polvere si riempie"
   },
   "args": [
     {

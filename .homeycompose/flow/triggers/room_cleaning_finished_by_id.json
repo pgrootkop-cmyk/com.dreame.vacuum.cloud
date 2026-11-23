@@ -1,25 +1,25 @@
 {
   "title": {
-    "en": "Room cleaning finished (by ID)"
+    "en": "Room cleaning finished (by ID)", "de": "Raumreinigung abgeschlossen (anhand der ID)", "fr": "Nettoyage de la pièce terminé (par identifiant)", "es": "Limpieza de la habitación finalizada (por ID)", "it": "Pulizia della stanza terminata (per ID)"
   },
   "titleFormatted": {
-    "en": "Room ID [[room_id]] cleaning finished"
+    "en": "Room ID [[room_id]] cleaning finished", "de": "Reinigung von Raum-ID [[room_id]] abgeschlossen", "fr": "Nettoyage de la pièce d’identifiant [[room_id]] terminé", "es": "Ha terminado la limpieza de la habitación con ID [[room_id]].", "it": "Pulizia della stanza con ID [[room_id]] terminata"
   },
   "hint": {
-    "en": "Triggers when the vacuum finishes cleaning a specific room. Enter a room ID or leave empty for any room."
+    "en": "Triggers when the vacuum finishes cleaning a specific room. Enter a room ID or leave empty for any room.", "de": "Wird ausgelöst, wenn der Saugroboter die Reinigung eines Raums beendet. Gib eine Raum-ID ein oder lasse das Feld für beliebige Räume leer.", "fr": "Se déclenche lorsque l’aspirateur termine le nettoyage d’une pièce précise. Saisissez un identifiant de pièce ou laissez le champ vide pour toutes les pièces.", "es": "Se activa cuando la aspiradora termina de limpiar una habitación concreta. Introduce el ID de una habitación o déjalo vacío para cualquier habitación.", "it": "Si attiva quando il robot termina la pulizia di una stanza specifica. Inserisci un ID oppure lascia il campo vuoto per qualsiasi stanza."
   },
   "tokens": [
     {
       "name": "room_name",
       "type": "string",
-      "title": { "en": "Room name" },
-      "example": { "en": "Living Room" }
+      "title": { "en": "Room name", "de": "Raumname", "fr": "Nom de la pièce", "es": "Nombre de la habitación", "it": "Nome della stanza" },
+      "example": { "en": "Living Room", "de": "Wohnzimmer", "fr": "Salon", "es": "Sala de estar", "it": "Soggiorno" }
     },
     {
       "name": "room_id",
       "type": "string",
-      "title": { "en": "Room ID" },
-      "example": { "en": "10" }
+      "title": { "en": "Room ID", "de": "Raum-ID", "fr": "Identifiant de pièce", "es": "ID de habitación", "it": "ID stanza" },
+      "example": { "en": "10", "de": "10", "fr": "10", "es": "10", "it": "10" }
     }
   ],
   "args": [
@@ -32,10 +32,10 @@
       "type": "text",
       "name": "room_id",
       "title": {
-        "en": "Room ID"
+        "en": "Room ID", "de": "Raum-ID", "fr": "Identifiant de pièce", "es": "ID de habitación", "it": "ID stanza"
       },
       "placeholder": {
-        "en": "Leave empty for any room"
+        "en": "Leave empty for any room", "de": "Für beliebigen Raum leer lassen", "fr": "Laissez vide pour sélectionner n’importe quelle pièce", "es": "Déjalo vacío para cualquier habitación.", "it": "Lascia vuoto per qualsiasi stanza"
       }
     }
   ]

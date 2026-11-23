@@ -1,10 +1,11 @@
 {
+  "icon": "/assets/capabilities/sensor.svg",
   "type": "number",
-  "title": { "en": "Sensor" },
+  "title": { "en": "Sensor", "de": "Sensor", "fr": "Capteur", "es": "Sensor", "it": "Sensore" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "units": { "en": "%" },
+  "units": { "en": "%", "de": "%", "fr": "%", "es": "%", "it": "%" },
   "min": 0,
   "max": 100,
   "insights": true

@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Is cleaning room..."
+    "en": "Is cleaning room...", "de": "Reinigt Raum...", "fr": "Nettoie une pièce…", "es": "Está limpiando la habitación...", "it": "Sta pulendo una stanza..."
   },
   "titleFormatted": {
-    "en": "Is cleaning room [[room]]"
+    "en": "Is cleaning room [[room]]", "de": "Reinigt Raum [[room]]", "fr": "Nettoie la pièce [[room]]", "es": "Está limpiando la habitación [[room]]", "it": "Sta pulendo la stanza [[room]]"
   },
   "hint": {
-    "en": "Check if the vacuum is currently cleaning a specific room"
+    "en": "Check if the vacuum is currently cleaning a specific room", "de": "Prüft, ob der Saugroboter gerade einen bestimmten Raum reinigt", "fr": "Vérifier si l’aspirateur nettoie actuellement une pièce précise", "es": "Comprueba si la aspiradora está limpiando una habitación concreta.", "it": "Verifica se il robot sta pulendo una stanza specifica"
   },
   "args": [
     {
@@ -18,10 +18,10 @@
       "type": "autocomplete",
       "name": "room",
       "title": {
-        "en": "Room"
+        "en": "Room", "de": "Raum", "fr": "Pièce", "es": "Habitación", "it": "Stanza"
       },
       "placeholder": {
-        "en": "Search rooms..."
+        "en": "Search rooms...", "de": "Räume suchen...", "fr": "Rechercher des pièces…", "es": "Buscar habitaciones...", "it": "Cerca stanze..."
       }
     }
   ]

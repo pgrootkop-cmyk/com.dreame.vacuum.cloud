@@ -1,6 +1,7 @@
 {
+  "icon": "/assets/capabilities/error.svg",
   "type": "string",
-  "title": { "en": "Error" },
+  "title": { "en": "Error", "de": "Fehler", "fr": "Erreur", "es": "Error", "it": "Errore" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

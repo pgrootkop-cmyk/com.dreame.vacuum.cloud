@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Play locate sound"
+    "en": "Play locate sound", "de": "Suchton abspielen", "fr": "Émettre le son de localisation", "es": "Reproducir un sonido para localizarla", "it": "Riproduci il suono di localizzazione"
   },
   "titleFormatted": {
-    "en": "Play locate sound"
+    "en": "Play locate sound", "de": "Suchton abspielen", "fr": "Émettre le son de localisation", "es": "Reproducir un sonido para localizarla", "it": "Riproduci il suono di localizzazione"
   },
   "hint": {
-    "en": "The device will play a sound so you can find it"
+    "en": "The device will play a sound so you can find it", "de": "Das Gerät spielt einen Ton ab, damit du es finden kannst", "fr": "L’appareil émettra un son pour vous aider à le localiser", "es": "El dispositivo reproducirá un sonido para que puedas localizarlo.", "it": "Il dispositivo riproduce un suono per aiutarti a trovarlo"
   },
   "args": [
     {

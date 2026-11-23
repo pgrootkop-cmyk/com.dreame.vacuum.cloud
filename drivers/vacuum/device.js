@@ -532,11 +532,33 @@ const SEGMENT_TYPE_NAMES = {
     8: 'Couloir', 9: 'Buanderie', 10: 'Placard', 11: 'Salle de réunion',
     12: 'Bureau', 13: 'Salle de sport', 14: 'Salle de loisirs', 15: 'Chambre secondaire',
   },
+  it: {
+    0: 'Stanza', 1: 'Soggiorno', 2: 'Camera da letto principale', 3: 'Studio',
+    4: 'Cucina', 5: 'Sala da pranzo', 6: 'Bagno', 7: 'Balcone',
+    8: 'Corridoio', 9: 'Lavanderia', 10: 'Ripostiglio', 11: 'Sala riunioni',
+    12: 'Ufficio', 13: 'Area fitness', 14: 'Area ricreativa', 15: 'Camera da letto secondaria',
+  },
+  es: {
+    0: 'Habitación', 1: 'Salón', 2: 'Dormitorio principal', 3: 'Estudio',
+    4: 'Cocina', 5: 'Comedor', 6: 'Baño', 7: 'Balcón',
+    8: 'Pasillo', 9: 'Lavadero', 10: 'Trastero', 11: 'Sala de reuniones',
+    12: 'Oficina', 13: 'Gimnasio', 14: 'Sala de ocio', 15: 'Dormitorio secundario',
+  },
 };
 
 function getSegmentTypeName(type, lang) {
   const names = SEGMENT_TYPE_NAMES[lang] || SEGMENT_TYPE_NAMES.en;
   return names[type] || SEGMENT_TYPE_NAMES.en[type];
+}
+
+function getRoomName(room, lang) {
+  if (room.customName) return room.customName;
+  if (room.type === undefined) return room.name;
+  const typeName = getSegmentTypeName(room.type, lang);
+  if (room.type !== 0 && typeName) {
+    return room.index > 0 ? `${typeName} ${room.index + 1}` : typeName;
+  }
+  return `${getSegmentTypeName(0, lang)} ${room.id}`;
 }
 
 // Map data header size (27 bytes: map_id, frame_id, frame_type, robot/charger pos, grid, width, height, left, top)
@@ -629,17 +651,7 @@ function extractRoomsFromSegInf(segInf, log, lang) {
       }
     }
 
-    let name;
-    if (customName) {
-      name = customName;
-    } else if (type !== 0 && getSegmentTypeName(type, lang)) {
-      name = getSegmentTypeName(type, lang);
-      if (index > 0) name = `${name} ${index + 1}`;
-    } else {
-      const roomLabel = (SEGMENT_TYPE_NAMES[lang] || SEGMENT_TYPE_NAMES.en)[0] || 'Room';
-      name = `${roomLabel} ${id}`;
-    }
-
+    const name = getRoomName({ id, customName, type, index }, lang);
     rooms.push({ id, name, customName, type, index });
   }
 
@@ -762,16 +774,7 @@ function parseMapRooms(raw, logger, aesKey, modelIv, lang) {
         if (info.name) {
           try { customName = Buffer.from(info.name, 'base64').toString('utf8'); } catch { /* ignore */ }
         }
-        let name;
-        if (customName) {
-          name = customName;
-        } else if (type !== 0 && getSegmentTypeName(type, lang)) {
-          name = getSegmentTypeName(type, lang);
-          if (index > 0) name = `${name} ${index + 1}`;
-        } else {
-          const roomLabel = (SEGMENT_TYPE_NAMES[lang] || SEGMENT_TYPE_NAMES.en)[0] || 'Room';
-          name = `${roomLabel} ${id}`;
-        }
+        const name = getRoomName({ id, customName, type, index }, lang);
         roomMap.set(id, { id, name, customName, type, index });
       }
     } else if (Object.keys(segInf).length > 0) {
@@ -2614,7 +2617,8 @@ class DreameVacuumDevice extends Homey.Device {
   }
 
   getRooms() {
-    return this._rooms || [];
+    const lang = this._getLanguage();
+    return (this._rooms || []).map(room => ({ ...room, name: getRoomName(room, lang) }));
   }
 
 
@@ -2753,7 +2757,7 @@ class DreameVacuumDevice extends Homey.Device {
       if (segId > 0 && segId < 61 && segId !== this._robotCurrentRoomId) {
         const prevRoomId = this._robotCurrentRoomId;
         this._robotCurrentRoomId = segId;
-        const room = (this._rooms || []).find(r => r.id === segId);
+        const room = this.getRooms().find(r => r.id === segId);
         const name = room ? room.name : `Room ${segId}`;
         this.setCapabilityValue('dreame_current_room', name).catch(this.error);
 
@@ -2770,7 +2774,7 @@ class DreameVacuumDevice extends Homey.Device {
   }
 
   _fireRoomFinishedForRoom(roomId) {
-    const room = (this._rooms || []).find(r => r.id === roomId);
+    const room = this.getRooms().find(r => r.id === roomId);
     const roomName = room ? room.name : `Room ${roomId}`;
     const state = { room_id: roomId };
     this.homey.flow.getDeviceTriggerCard('room_cleaning_finished')
@@ -2804,7 +2808,7 @@ class DreameVacuumDevice extends Homey.Device {
       const roomId = this._robotCurrentRoomId;
       let roomName = null;
       if (roomId && this._rooms) {
-        const room = this._rooms.find(r => r.id === roomId);
+        const room = this.getRooms().find(r => r.id === roomId);
         if (room) roomName = room.name;
       }
       return { x: px, y: py, roomId, roomName };
@@ -2893,7 +2897,7 @@ class DreameVacuumDevice extends Homey.Device {
     const triggerCard = this.homey.flow.getDeviceTriggerCard('room_cleaning_started');
     const triggerByIdCard = this.homey.flow.getDeviceTriggerCard('room_cleaning_started_by_id');
     for (const roomId of roomIds) {
-      const room = this._rooms.find(r => r.id === roomId);
+      const room = this.getRooms().find(r => r.id === roomId);
       const roomName = room ? room.name : `Room ${roomId}`;
       const tokens = { room_name: roomName, room_id: String(roomId) };
       const state = { room_id: roomId };
@@ -2908,7 +2912,7 @@ class DreameVacuumDevice extends Homey.Device {
     const triggerCard = this.homey.flow.getDeviceTriggerCard('room_cleaning_finished');
     const triggerByIdCard = this.homey.flow.getDeviceTriggerCard('room_cleaning_finished_by_id');
     for (const roomId of this._cleaningRoomIds) {
-      const room = this._rooms.find(r => r.id === roomId);
+      const room = this.getRooms().find(r => r.id === roomId);
       const roomName = room ? room.name : `Room ${roomId}`;
       const tokens = { room_name: roomName, room_id: String(roomId) };
       const state = { room_id: roomId };
@@ -3230,7 +3234,8 @@ class DreameVacuumDevice extends Homey.Device {
 
   getFloorRooms(mapId) {
     const floor = this._floorMaps[mapId];
-    return floor ? (floor.rooms || []) : [];
+    const lang = this._getLanguage();
+    return floor ? (floor.rooms || []).map(room => ({ ...room, name: getRoomName(room, lang) })) : [];
   }
 
   getFloorZones(mapId) {

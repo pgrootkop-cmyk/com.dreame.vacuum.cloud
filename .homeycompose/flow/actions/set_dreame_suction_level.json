@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Set suction level"
+    "en": "Set suction level", "de": "Saugstufe einstellen", "fr": "Définir le niveau d’aspiration", "es": "Establecer el nivel de succión", "it": "Imposta il livello di aspirazione"
   },
   "titleFormatted": {
-    "en": "Set suction level to [[level]]"
+    "en": "Set suction level to [[level]]", "de": "Saugstufe auf [[level]] einstellen", "fr": "Régler le niveau d’aspiration sur [[level]]", "es": "Establecer el nivel de succión en [[level]]", "it": "Imposta il livello di aspirazione su [[level]]"
   },
   "hint": {
-    "en": "Change the suction power of the vacuum"
+    "en": "Change the suction power of the vacuum", "de": "Ändert die Saugkraft des Saugroboters", "fr": "Modifier la puissance d’aspiration de l’aspirateur", "es": "Cambia la potencia de succión de la aspiradora.", "it": "Modifica la potenza di aspirazione del robot"
   },
   "args": [
     {
@@ -18,31 +18,31 @@
       "type": "dropdown",
       "name": "level",
       "title": {
-        "en": "Level"
+        "en": "Level", "de": "Stufe", "fr": "Niveau", "es": "Nivel", "it": "Livello"
       },
       "values": [
         {
           "id": "quiet",
           "title": {
-            "en": "Quiet"
+            "en": "Quiet", "de": "Leise", "fr": "Silencieux", "es": "Silencioso", "it": "Silenzioso"
           }
         },
         {
           "id": "standard",
           "title": {
-            "en": "Standard"
+            "en": "Standard", "de": "Standard", "fr": "Standard", "es": "Estándar", "it": "Standard"
           }
         },
         {
           "id": "strong",
           "title": {
-            "en": "Strong"
+            "en": "Strong", "de": "Stark", "fr": "Puissant", "es": "Fuerte", "it": "Forte"
           }
         },
         {
           "id": "turbo",
           "title": {
-            "en": "Turbo"
+            "en": "Turbo", "de": "Turbo", "fr": "Turbo", "es": "Turbo", "it": "Turbo"
           }
         }
       ]

@@ -1,9 +1,10 @@
 {
+  "icon": "/assets/capabilities/time.svg",
   "type": "number",
-  "title": { "en": "Cleaning Time" },
+  "title": { "en": "Cleaning Time", "de": "Reinigungszeit", "fr": "Durée du nettoyage", "es": "Tiempo de limpieza", "it": "Durata della pulizia" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "units": { "en": "min" },
+  "units": { "en": "min", "de": "Min.", "fr": "min", "es": "Min", "it": "min" },
   "insights": true
 }

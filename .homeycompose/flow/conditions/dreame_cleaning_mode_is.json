@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Cleaning mode !{{is|is not}} ..."
+    "en": "Cleaning mode !{{is|is not}} ...", "de": "Reinigungsmodus !{{ist|ist nicht}} ...", "fr": "Mode de nettoyage !{{est|n’est pas}}…", "es": "El modo de limpieza !{{es|no es}} ...", "it": "Modalità di pulizia !{{è|non è}}..."
   },
   "titleFormatted": {
-    "en": "Cleaning mode !{{is|is not}} [[mode]]"
+    "en": "Cleaning mode !{{is|is not}} [[mode]]", "de": "Reinigungsmodus !{{ist|ist nicht}} [[mode]]", "fr": "Mode de nettoyage !{{est|n’est pas}} [[mode]]", "es": "El modo de limpieza !{{es|no es}} [[mode]]", "it": "Modalità di pulizia !{{è|non è}} [[mode]]"
   },
   "hint": {
-    "en": "Check the current cleaning mode"
+    "en": "Check the current cleaning mode", "de": "Prüft den aktuellen Reinigungsmodus", "fr": "Vérifier le mode de nettoyage actuel", "es": "Comprueba el modo de limpieza actual.", "it": "Verifica la modalità di pulizia corrente"
   },
   "args": [
     {
@@ -18,31 +18,31 @@
       "type": "dropdown",
       "name": "mode",
       "title": {
-        "en": "Mode"
+        "en": "Mode", "de": "Modus", "fr": "Mode", "es": "Modo", "it": "Modalità"
       },
       "values": [
         {
           "id": "sweeping",
           "title": {
-            "en": "Sweeping"
+            "en": "Sweeping", "de": "Saugen", "fr": "Aspiration", "es": "Barrido", "it": "Aspirazione"
           }
         },
         {
           "id": "mopping",
           "title": {
-            "en": "Mopping"
+            "en": "Mopping", "de": "Wischen", "fr": "Lavage", "es": "Fregando", "it": "Lavaggio"
           }
         },
         {
           "id": "sweeping_and_mopping",
           "title": {
-            "en": "Sweeping & Mopping"
+            "en": "Sweeping & Mopping", "de": "Saugen & Wischen", "fr": "Aspiration et lavage", "es": "Barrido y fregado", "it": "Aspirazione e lavaggio"
           }
         },
         {
           "id": "mopping_after_sweeping",
           "title": {
-            "en": "Vacuum then Mop"
+            "en": "Vacuum then Mop", "de": "Erst saugen, dann wischen", "fr": "Aspiration puis lavage", "es": "Aspirar y luego fregar", "it": "Prima aspira, poi lava"
           }
         }
       ]

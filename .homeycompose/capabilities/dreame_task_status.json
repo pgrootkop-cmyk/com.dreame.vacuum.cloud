@@ -1,6 +1,7 @@
 {
+  "icon": "/assets/capabilities/status.svg",
   "type": "string",
-  "title": { "en": "Task Status" },
+  "title": { "en": "Task Status", "de": "Aufgabenstatus", "fr": "État de la tâche", "es": "Tarea estado", "it": "Stato dell'attività" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

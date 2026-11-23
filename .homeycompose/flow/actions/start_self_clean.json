@@ -1,12 +1,12 @@
 {
   "title": {
-    "en": "Start dock self-clean"
+    "en": "Start dock self-clean", "de": "Selbstreinigung der Station starten", "fr": "Démarrer l’autonettoyage de la station", "es": "Iniciar la autolimpieza de la estación", "it": "Avvia l'autopulizia della base"
   },
   "titleFormatted": {
-    "en": "Start dock mop washing cycle"
+    "en": "Start dock mop washing cycle", "de": "Moppwäsche in der Station starten", "fr": "Démarrer le cycle de lavage du patin à la station", "es": "Iniciar el ciclo de lavado de la mopa de la estación", "it": "Avvia il ciclo di lavaggio dei panni della base"
   },
   "hint": {
-    "en": "Start the dock's mop pad washing cycle"
+    "en": "Start the dock's mop pad washing cycle", "de": "Startet die Moppwäsche in der Station", "fr": "Démarrer le cycle de lavage du patin à la station", "es": "Iniciar el ciclo de lavado de la almohadilla de la mopa de la estación", "it": "Avvia il ciclo di lavaggio dei panni nella base"
   },
   "args": [
     {

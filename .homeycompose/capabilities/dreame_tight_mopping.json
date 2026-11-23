@@ -1,7 +1,8 @@
 {
+  "icon": "/assets/capabilities/mop.svg",
   "type": "boolean",
-  "title": { "en": "Tight Mopping" },
-  "hint": { "en": "Intensive edge mopping" },
+  "title": { "en": "Tight Mopping", "de": "Wischen entlang von Kanten", "fr": "Lavage rapproché", "es": "Fregado intensivo", "it": "Lavaggio ravvicinato dei bordi" },
+  "hint": { "en": "Intensive edge mopping", "de": "Intensives Wischen entlang von Kanten", "fr": "Lavage intensif des bords", "es": "Intensivo borde fregado", "it": "Lavaggio intensivo lungo i bordi" },
   "getable": true,
   "setable": true,
   "uiComponent": "toggle",
