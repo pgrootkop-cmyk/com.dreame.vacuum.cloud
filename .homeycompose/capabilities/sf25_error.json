@@ -1,0 +1,14 @@
+{
+  "icon": "/assets/capabilities/error.svg",
+  "type": "number",
+  "title": {
+    "en": "Error code",
+    "de": "Fehlercode",
+    "fr": "Code d'erreur",
+    "es": "Código de error",
+    "it": "Codice errore"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor"
+}

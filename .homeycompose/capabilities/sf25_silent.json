@@ -1,0 +1,14 @@
+{
+  "icon": "/assets/capabilities/quiet.svg",
+  "type": "boolean",
+  "title": {
+    "en": "Silent mode",
+    "de": "Leisemodus",
+    "fr": "Mode silencieux",
+    "es": "Modo silencioso",
+    "it": "Modalità silenziosa"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "toggle"
+}

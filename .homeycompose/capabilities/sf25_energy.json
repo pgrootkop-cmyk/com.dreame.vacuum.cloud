@@ -1,0 +1,22 @@
+{
+  "icon": "/assets/capabilities/charging.svg",
+  "type": "number",
+  "title": {
+    "en": "Cycle energy",
+    "de": "Energie pro Zyklus",
+    "fr": "Énergie du cycle",
+    "es": "Energía del ciclo",
+    "it": "Energia del ciclo"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "units": {
+    "en": "kWh",
+    "de": "kWh",
+    "fr": "kWh",
+    "es": "kWh",
+    "it": "kWh"
+  },
+  "decimals": 3
+}

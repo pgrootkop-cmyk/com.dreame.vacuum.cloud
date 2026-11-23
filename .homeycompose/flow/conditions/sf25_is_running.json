@@ -1,0 +1,16 @@
+{
+  "title": {
+    "en": "SF25 !{{is|is not}} running",
+    "de": "SF25 !{{läuft|läuft nicht}}",
+    "fr": "Le SF25 !{{fonctionne|ne fonctionne pas}}",
+    "es": "SF25 !{{está|no está}} en marcha",
+    "it": "SF25 !{{è|non è}} in funzione"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=sf25"
+    }
+  ]
+}

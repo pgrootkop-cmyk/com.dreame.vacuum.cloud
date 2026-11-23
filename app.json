@@ -81,9 +81,30 @@
     }
   },
   "tags": {
-    "fr": ["Dreame", "aspirateur", "robot aspirateur", "nettoyage", "lavage", "station"],
-    "de": ["Dreame", "Staubsauger", "Saugroboter", "Reinigung", "Wischen", "Station"],
-    "es": ["Dreame", "aspiradora", "robot aspirador", "limpieza", "fregado", "base"],
+    "fr": [
+      "Dreame",
+      "aspirateur",
+      "robot aspirateur",
+      "nettoyage",
+      "lavage",
+      "station"
+    ],
+    "de": [
+      "Dreame",
+      "Staubsauger",
+      "Saugroboter",
+      "Reinigung",
+      "Wischen",
+      "Station"
+    ],
+    "es": [
+      "Dreame",
+      "aspiradora",
+      "robot aspirador",
+      "limpieza",
+      "fregado",
+      "base"
+    ],
     "en": [
       "Dreame",
       "vacuum",
@@ -1243,6 +1264,36 @@
           }
         ],
         "id": "room_cleaning_started_by_id"
+      },
+      {
+        "title": {
+          "en": "SF25 status changed",
+          "de": "SF25-Status hat sich geändert",
+          "fr": "L'état du SF25 a changé",
+          "es": "Cambió el estado del SF25",
+          "it": "Lo stato di SF25 è cambiato"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=sf25"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "status",
+            "type": "string",
+            "title": {
+              "en": "Status",
+              "de": "Status",
+              "fr": "État",
+              "es": "Estado",
+              "it": "Stato"
+            }
+          }
+        ],
+        "id": "sf25_status_changed"
       },
       {
         "title": {
@@ -2685,6 +2736,23 @@
           }
         ],
         "id": "operational_state_is"
+      },
+      {
+        "title": {
+          "en": "SF25 !{{is|is not}} running",
+          "de": "SF25 !{{läuft|läuft nicht}}",
+          "fr": "Le SF25 !{{fonctionne|ne fonctionne pas}}",
+          "es": "SF25 !{{está|no está}} en marcha",
+          "it": "SF25 !{{è|non è}} in funzione"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=sf25"
+          }
+        ],
+        "id": "sf25_is_running"
       },
       {
         "title": {
@@ -4226,6 +4294,238 @@
           }
         ],
         "id": "set_water_temperature"
+      },
+      {
+        "title": {
+          "en": "Pause SF25",
+          "de": "SF25 pausieren",
+          "fr": "Mettre le SF25 en pause",
+          "es": "Pausar SF25",
+          "it": "Metti in pausa SF25"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=sf25"
+          }
+        ],
+        "id": "sf25_pause"
+      },
+      {
+        "title": {
+          "en": "Resume SF25",
+          "de": "SF25 fortsetzen",
+          "fr": "Reprendre le SF25",
+          "es": "Reanudar SF25",
+          "it": "Riprendi SF25"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=sf25"
+          }
+        ],
+        "id": "sf25_resume"
+      },
+      {
+        "title": {
+          "en": "Set SF25 child lock",
+          "de": "SF25-Kindersicherung einstellen",
+          "fr": "Régler la sécurité enfants du SF25",
+          "es": "Ajustar bloqueo infantil SF25",
+          "it": "Imposta blocco bambini SF25"
+        },
+        "titleFormatted": {
+          "en": "Set SF25 child lock to [[enabled]]",
+          "de": "SF25-Kindersicherung auf [[enabled]] einstellen",
+          "fr": "Régler la sécurité enfants du SF25 sur [[enabled]]",
+          "es": "Ajustar bloqueo infantil SF25 a [[enabled]]",
+          "it": "Imposta blocco bambini SF25 su [[enabled]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=sf25"
+          },
+          {
+            "type": "dropdown",
+            "name": "enabled",
+            "title": {
+              "en": "Setting",
+              "de": "Einstellung",
+              "fr": "Réglage",
+              "es": "Ajuste",
+              "it": "Impostazione"
+            },
+            "values": [
+              {
+                "id": "on",
+                "title": {
+                  "en": "On",
+                  "de": "Ein",
+                  "fr": "Activé",
+                  "es": "Activado",
+                  "it": "Attivo"
+                }
+              },
+              {
+                "id": "off",
+                "title": {
+                  "en": "Off",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "es": "Desactivado",
+                  "it": "Disattivo"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "sf25_set_child_lock"
+      },
+      {
+        "title": {
+          "en": "Set SF25 program",
+          "de": "SF25-Programm einstellen",
+          "fr": "Définir le programme SF25",
+          "es": "Establecer el programa SF25",
+          "it": "Imposta programma SF25"
+        },
+        "titleFormatted": {
+          "en": "Set SF25 program to [[program]]",
+          "de": "SF25-Programm auf [[program]] einstellen",
+          "fr": "Définir le programme SF25 sur [[program]]",
+          "es": "Establecer el programa SF25 en [[program]]",
+          "it": "Imposta programma SF25 su [[program]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=sf25"
+          },
+          {
+            "type": "dropdown",
+            "name": "program",
+            "title": {
+              "en": "Program",
+              "de": "Programm",
+              "fr": "Programme",
+              "es": "Programa",
+              "it": "Programma"
+            },
+            "values": [
+              {
+                "id": "idle",
+                "title": {
+                  "en": "Stopped",
+                  "de": "Gestoppt",
+                  "fr": "Arrêté",
+                  "es": "Detenido",
+                  "it": "Fermo"
+                }
+              },
+              {
+                "id": "cycle",
+                "title": {
+                  "en": "Processing",
+                  "de": "Verarbeitung",
+                  "fr": "Traitement",
+                  "es": "Procesamiento",
+                  "it": "Triturazione"
+                }
+              },
+              {
+                "id": "self_clean",
+                "title": {
+                  "en": "Self-cleaning",
+                  "de": "Selbstreinigung",
+                  "fr": "Auto-nettoyage",
+                  "es": "Autolimpieza",
+                  "it": "Autopulizia"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "sf25_set_program"
+      },
+      {
+        "title": {
+          "en": "Set SF25 silent mode",
+          "de": "SF25-Leisemodus einstellen",
+          "fr": "Régler le mode silencieux du SF25",
+          "es": "Ajustar modo silencioso SF25",
+          "it": "Imposta modalità silenziosa SF25"
+        },
+        "titleFormatted": {
+          "en": "Set SF25 silent mode to [[enabled]]",
+          "de": "SF25-Leisemodus auf [[enabled]] einstellen",
+          "fr": "Régler le mode silencieux du SF25 sur [[enabled]]",
+          "es": "Ajustar modo silencioso SF25 a [[enabled]]",
+          "it": "Imposta modalità silenziosa SF25 su [[enabled]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=sf25"
+          },
+          {
+            "type": "dropdown",
+            "name": "enabled",
+            "title": {
+              "en": "Setting",
+              "de": "Einstellung",
+              "fr": "Réglage",
+              "es": "Ajuste",
+              "it": "Impostazione"
+            },
+            "values": [
+              {
+                "id": "on",
+                "title": {
+                  "en": "On",
+                  "de": "Ein",
+                  "fr": "Activé",
+                  "es": "Activado",
+                  "it": "Attivo"
+                }
+              },
+              {
+                "id": "off",
+                "title": {
+                  "en": "Off",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "es": "Desactivado",
+                  "it": "Disattivo"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "sf25_set_silent"
+      },
+      {
+        "title": {
+          "en": "Start SF25 processing",
+          "de": "SF25-Verarbeitung starten",
+          "fr": "Démarrer le traitement SF25",
+          "es": "Iniciar procesamiento SF25",
+          "it": "Avvia triturazione SF25"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=sf25"
+          }
+        ],
+        "id": "sf25_start"
       },
       {
         "title": {
@@ -5842,6 +6142,98 @@
     ]
   },
   "drivers": [
+    {
+      "name": {
+        "en": "Dreame SF25 WiFi",
+        "de": "Dreame SF25 WiFi",
+        "fr": "Dreame SF25 WiFi",
+        "es": "Dreame SF25 WiFi",
+        "it": "Dreame SF25 WiFi"
+      },
+      "class": "other",
+      "images": {
+        "small": "/drivers/sf25/assets/small.png",
+        "large": "/drivers/sf25/assets/large.png",
+        "xlarge": "/drivers/sf25/assets/xlarge.png"
+      },
+      "capabilities": [
+        "sf25_status",
+        "sf25_error",
+        "sf25_program",
+        "sf25_running",
+        "sf25_remaining",
+        "measure_humidity",
+        "measure_temperature",
+        "sf25_energy",
+        "sf25_filter",
+        "sf25_filter_days",
+        "sf25_child_lock",
+        "sf25_silent",
+        "alarm_contact"
+      ],
+      "capabilitiesOptions": {
+        "alarm_contact": {
+          "title": {
+            "en": "Lid",
+            "de": "Deckel",
+            "fr": "Couvercle",
+            "es": "Tapa",
+            "it": "Coperchio"
+          },
+          "zoneActivity": false
+        }
+      },
+      "pair": [
+        {
+          "id": "login"
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "options": {
+            "title": {
+              "en": "Select SF25",
+              "de": "SF25 auswählen",
+              "fr": "Sélectionner le SF25",
+              "es": "Seleccionar SF25",
+              "it": "Seleziona SF25"
+            }
+          },
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices",
+          "options": {
+            "title": {
+              "en": "Devices added",
+              "de": "Geräte hinzugefügt",
+              "fr": "Appareils ajoutés",
+              "es": "Dispositivos añadidos",
+              "it": "Dispositivi aggiunti"
+            }
+          }
+        }
+      ],
+      "repair": [
+        {
+          "id": "login_credentials",
+          "template": "login_credentials",
+          "options": {
+            "title": {
+              "en": "Reconnect Dreame Account",
+              "de": "Dreame-Konto erneut verbinden",
+              "fr": "Reconnecter le compte Dreame",
+              "es": "Volver a conectar la cuenta Dreame",
+              "it": "Riconnetti l'account Dreame"
+            }
+          }
+        }
+      ],
+      "id": "sf25"
+    },
     {
       "name": {
         "en": "Dreame Vacuum",
@@ -7964,6 +8356,251 @@
             "fr": "Élevé",
             "es": "Alto",
             "it": "Alta"
+          }
+        }
+      ]
+    },
+    "sf25_child_lock": {
+      "icon": "/assets/capabilities/lock.svg",
+      "type": "boolean",
+      "title": {
+        "en": "Child lock",
+        "de": "Kindersicherung",
+        "fr": "Sécurité enfants",
+        "es": "Bloqueo infantil",
+        "it": "Blocco bambini"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle"
+    },
+    "sf25_energy": {
+      "icon": "/assets/capabilities/charging.svg",
+      "type": "number",
+      "title": {
+        "en": "Cycle energy",
+        "de": "Energie pro Zyklus",
+        "fr": "Énergie du cycle",
+        "es": "Energía del ciclo",
+        "it": "Energia del ciclo"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "kWh",
+        "de": "kWh",
+        "fr": "kWh",
+        "es": "kWh",
+        "it": "kWh"
+      },
+      "decimals": 3
+    },
+    "sf25_error": {
+      "icon": "/assets/capabilities/error.svg",
+      "type": "number",
+      "title": {
+        "en": "Error code",
+        "de": "Fehlercode",
+        "fr": "Code d'erreur",
+        "es": "Código de error",
+        "it": "Codice errore"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
+    "sf25_filter": {
+      "icon": "/assets/capabilities/filter.svg",
+      "type": "number",
+      "title": {
+        "en": "Filter life",
+        "de": "Filterlebensdauer",
+        "fr": "Durée de vie du filtre",
+        "es": "Vida útil del filtro",
+        "it": "Durata filtro"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "%",
+        "de": "%",
+        "fr": "%",
+        "es": "%",
+        "it": "%"
+      },
+      "min": 0,
+      "max": 100
+    },
+    "sf25_filter_days": {
+      "icon": "/assets/capabilities/filter.svg",
+      "type": "number",
+      "title": {
+        "en": "Days until filter cleaning",
+        "de": "Tage bis zur Filterreinigung",
+        "fr": "Jours avant nettoyage du filtre",
+        "es": "Días hasta limpiar el filtro",
+        "it": "Giorni alla pulizia del filtro"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "days",
+        "de": "Tage",
+        "fr": "jours",
+        "es": "días",
+        "it": "giorni"
+      }
+    },
+    "sf25_program": {
+      "icon": "/assets/capabilities/cleaning-mode.svg",
+      "type": "enum",
+      "title": {
+        "en": "Program",
+        "de": "Programm",
+        "fr": "Programme",
+        "es": "Programa",
+        "it": "Programma"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "idle",
+          "title": {
+            "en": "Stopped",
+            "de": "Gestoppt",
+            "fr": "Arrêté",
+            "es": "Detenido",
+            "it": "Fermo"
+          }
+        },
+        {
+          "id": "cycle",
+          "title": {
+            "en": "Processing",
+            "de": "Verarbeitung",
+            "fr": "Traitement",
+            "es": "Procesamiento",
+            "it": "Triturazione"
+          }
+        },
+        {
+          "id": "extra",
+          "title": {
+            "en": "Automatic extra drying",
+            "de": "Automatische Extratrocknung",
+            "fr": "Séchage supplémentaire automatique",
+            "es": "Secado extra automático",
+            "it": "Asciugatura extra automatica"
+          }
+        },
+        {
+          "id": "self_clean",
+          "title": {
+            "en": "Self-cleaning",
+            "de": "Selbstreinigung",
+            "fr": "Auto-nettoyage",
+            "es": "Autolimpieza",
+            "it": "Autopulizia"
+          }
+        }
+      ]
+    },
+    "sf25_remaining": {
+      "icon": "/assets/capabilities/time.svg",
+      "type": "number",
+      "title": {
+        "en": "Remaining time",
+        "de": "Restzeit",
+        "fr": "Temps restant",
+        "es": "Tiempo restante",
+        "it": "Tempo rimanente"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "min",
+        "de": "min",
+        "fr": "min",
+        "es": "min",
+        "it": "min"
+      }
+    },
+    "sf25_running": {
+      "icon": "/assets/capabilities/status.svg",
+      "type": "boolean",
+      "title": {
+        "en": "Running",
+        "de": "In Betrieb",
+        "fr": "En marche",
+        "es": "En funcionamiento",
+        "it": "In funzione"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
+    "sf25_silent": {
+      "icon": "/assets/capabilities/quiet.svg",
+      "type": "boolean",
+      "title": {
+        "en": "Silent mode",
+        "de": "Leisemodus",
+        "fr": "Mode silencieux",
+        "es": "Modo silencioso",
+        "it": "Modalità silenziosa"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle"
+    },
+    "sf25_status": {
+      "icon": "/assets/capabilities/status.svg",
+      "type": "enum",
+      "title": {
+        "en": "Status",
+        "de": "Status",
+        "fr": "État",
+        "es": "Estado",
+        "it": "Stato"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "working",
+          "title": {
+            "en": "Working",
+            "de": "In Betrieb",
+            "fr": "En marche",
+            "es": "En funcionamiento",
+            "it": "In funzione"
+          }
+        },
+        {
+          "id": "standby",
+          "title": {
+            "en": "Standby",
+            "de": "Bereitschaft",
+            "fr": "Veille",
+            "es": "En espera",
+            "it": "In attesa"
+          }
+        },
+        {
+          "id": "suspended",
+          "title": {
+            "en": "Suspended",
+            "de": "Ruhezustand",
+            "fr": "En sommeil",
+            "es": "Suspendido",
+            "it": "Sospeso"
           }
         }
       ]

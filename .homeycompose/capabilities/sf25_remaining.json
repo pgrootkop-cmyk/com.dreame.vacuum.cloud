@@ -1,0 +1,21 @@
+{
+  "icon": "/assets/capabilities/time.svg",
+  "type": "number",
+  "title": {
+    "en": "Remaining time",
+    "de": "Restzeit",
+    "fr": "Temps restant",
+    "es": "Tiempo restante",
+    "it": "Tempo rimanente"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "units": {
+    "en": "min",
+    "de": "min",
+    "fr": "min",
+    "es": "min",
+    "it": "min"
+  }
+}

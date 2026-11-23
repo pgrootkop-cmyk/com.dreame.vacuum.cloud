@@ -1,0 +1,66 @@
+{
+  "title": {
+    "en": "Set SF25 program",
+    "de": "SF25-Programm einstellen",
+    "fr": "Définir le programme SF25",
+    "es": "Establecer el programa SF25",
+    "it": "Imposta programma SF25"
+  },
+  "titleFormatted": {
+    "en": "Set SF25 program to [[program]]",
+    "de": "SF25-Programm auf [[program]] einstellen",
+    "fr": "Définir le programme SF25 sur [[program]]",
+    "es": "Establecer el programa SF25 en [[program]]",
+    "it": "Imposta programma SF25 su [[program]]"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=sf25"
+    },
+    {
+      "type": "dropdown",
+      "name": "program",
+      "title": {
+        "en": "Program",
+        "de": "Programm",
+        "fr": "Programme",
+        "es": "Programa",
+        "it": "Programma"
+      },
+      "values": [
+        {
+          "id": "idle",
+          "title": {
+            "en": "Stopped",
+            "de": "Gestoppt",
+            "fr": "Arrêté",
+            "es": "Detenido",
+            "it": "Fermo"
+          }
+        },
+        {
+          "id": "cycle",
+          "title": {
+            "en": "Processing",
+            "de": "Verarbeitung",
+            "fr": "Traitement",
+            "es": "Procesamiento",
+            "it": "Triturazione"
+          }
+        },
+        {
+          "id": "self_clean",
+          "title": {
+            "en": "Self-cleaning",
+            "de": "Selbstreinigung",
+            "fr": "Auto-nettoyage",
+            "es": "Autolimpieza",
+            "it": "Autopulizia"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "title": {
+    "en": "Resume SF25",
+    "de": "SF25 fortsetzen",
+    "fr": "Reprendre le SF25",
+    "es": "Reanudar SF25",
+    "it": "Riprendi SF25"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=sf25"
+    }
+  ]
+}

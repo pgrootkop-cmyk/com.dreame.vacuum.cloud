@@ -1,0 +1,29 @@
+{
+  "title": {
+    "en": "SF25 status changed",
+    "de": "SF25-Status hat sich geändert",
+    "fr": "L'état du SF25 a changé",
+    "es": "Cambió el estado del SF25",
+    "it": "Lo stato di SF25 è cambiato"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=sf25"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "status",
+      "type": "string",
+      "title": {
+        "en": "Status",
+        "de": "Status",
+        "fr": "État",
+        "es": "Estado",
+        "it": "Stato"
+      }
+    }
+  ]
+}

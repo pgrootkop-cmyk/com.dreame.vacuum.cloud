@@ -1,0 +1,56 @@
+{
+  "title": {
+    "en": "Set SF25 silent mode",
+    "de": "SF25-Leisemodus einstellen",
+    "fr": "Régler le mode silencieux du SF25",
+    "es": "Ajustar modo silencioso SF25",
+    "it": "Imposta modalità silenziosa SF25"
+  },
+  "titleFormatted": {
+    "en": "Set SF25 silent mode to [[enabled]]",
+    "de": "SF25-Leisemodus auf [[enabled]] einstellen",
+    "fr": "Régler le mode silencieux du SF25 sur [[enabled]]",
+    "es": "Ajustar modo silencioso SF25 a [[enabled]]",
+    "it": "Imposta modalità silenziosa SF25 su [[enabled]]"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=sf25"
+    },
+    {
+      "type": "dropdown",
+      "name": "enabled",
+      "title": {
+        "en": "Setting",
+        "de": "Einstellung",
+        "fr": "Réglage",
+        "es": "Ajuste",
+        "it": "Impostazione"
+      },
+      "values": [
+        {
+          "id": "on",
+          "title": {
+            "en": "On",
+            "de": "Ein",
+            "fr": "Activé",
+            "es": "Activado",
+            "it": "Attivo"
+          }
+        },
+        {
+          "id": "off",
+          "title": {
+            "en": "Off",
+            "de": "Aus",
+            "fr": "Désactivé",
+            "es": "Desactivado",
+            "it": "Disattivo"
+          }
+        }
+      ]
+    }
+  ]
+}

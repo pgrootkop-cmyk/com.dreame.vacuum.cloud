@@ -1,0 +1,21 @@
+{
+  "icon": "/assets/capabilities/filter.svg",
+  "type": "number",
+  "title": {
+    "en": "Days until filter cleaning",
+    "de": "Tage bis zur Filterreinigung",
+    "fr": "Jours avant nettoyage du filtre",
+    "es": "Días hasta limpiar el filtro",
+    "it": "Giorni alla pulizia del filtro"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "units": {
+    "en": "days",
+    "de": "Tage",
+    "fr": "jours",
+    "es": "días",
+    "it": "giorni"
+  }
+}

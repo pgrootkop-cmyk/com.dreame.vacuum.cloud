@@ -1,0 +1,46 @@
+{
+  "icon": "/assets/capabilities/status.svg",
+  "type": "enum",
+  "title": {
+    "en": "Status",
+    "de": "Status",
+    "fr": "État",
+    "es": "Estado",
+    "it": "Stato"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "picker",
+  "values": [
+    {
+      "id": "working",
+      "title": {
+        "en": "Working",
+        "de": "In Betrieb",
+        "fr": "En marche",
+        "es": "En funcionamiento",
+        "it": "In funzione"
+      }
+    },
+    {
+      "id": "standby",
+      "title": {
+        "en": "Standby",
+        "de": "Bereitschaft",
+        "fr": "Veille",
+        "es": "En espera",
+        "it": "In attesa"
+      }
+    },
+    {
+      "id": "suspended",
+      "title": {
+        "en": "Suspended",
+        "de": "Ruhezustand",
+        "fr": "En sommeil",
+        "es": "Suspendido",
+        "it": "Sospeso"
+      }
+    }
+  ]
+}

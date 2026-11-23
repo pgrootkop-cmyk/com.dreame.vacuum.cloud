@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head></head>
+<body>
+  <form class="homey-form">
+    <fieldset class="homey-form-fieldset">
+      <legend class="homey-form-legend" id="regionTitle">Dreame Home Region</legend>
+      <div class="homey-form-group">
+      <label class="homey-form-label" for="region" id="regionHint">Region selected during Dreame Home signup</label>
+        <select class="homey-form-select" id="region">
+        <option value="eu" selected data-i18n="pair.login.europe">Europe</option>
+        <option value="cn" data-i18n="pair.login.china">China</option>
+        <option value="de" data-i18n="pair.login.germany">Germany (EU)</option>
+        <option value="us" data-i18n="pair.login.united_states">United States</option>
+        <option value="sg" data-i18n="pair.login.singapore">Singapore</option>
+        <option value="sg" data-i18n="pair.login.australia">Australia / Oceania (Singapore server)</option>
+        <option value="kr" data-i18n="pair.login.south_korea">South Korea</option>
+        <option value="ru" data-i18n="pair.login.russia">Russia</option>
+        </select>
+      </div>
+    </fieldset>
+    <fieldset class="homey-form-fieldset">
+      <legend class="homey-form-legend" id="accountTitle">Dreame Account</legend>
+      <div class="homey-form-group">
+      <label class="homey-form-label" for="username" id="emailLabel">Email</label>
+        <input class="homey-form-input" type="text" id="username" placeholder="you@example.com" inputmode="email" autocomplete="email" />
+      </div>
+      <div class="homey-form-group">
+      <label class="homey-form-label" for="password" id="passwordLabel">Password</label>
+        <input class="homey-form-input" type="password" id="password" placeholder="Password" autocomplete="current-password" />
+      </div>
+    </fieldset>
+    <button class="homey-button-primary-full" id="submit" type="button">Log in</button>
+  </form>
+  <script>
+    var englishText = {
+      'pair.login.region_title': 'Dreame Home Region',
+      'pair.login.region_hint': 'Region selected during Dreame Home signup',
+      'pair.login.account_title': 'Dreame Account',
+      'pair.login.email': 'Email',
+      'pair.login.password': 'Password',
+      'pair.login.login_button': 'Log in',
+      'pair.login.credentials_required': 'Please enter your email and password.',
+      'pair.login.login_failed': 'Login failed',
+      'pair.login.europe': 'Europe',
+      'pair.login.china': 'China',
+      'pair.login.germany': 'Germany (EU)',
+      'pair.login.united_states': 'United States',
+      'pair.login.singapore': 'Singapore',
+      'pair.login.australia': 'Australia / Oceania (Singapore server)',
+      'pair.login.south_korea': 'South Korea',
+      'pair.login.russia': 'Russia'
+    };
+
+    function translate(key) {
+      if (typeof Homey.__ === 'function') {
+        var translated = Homey.__(key);
+        if (translated && translated !== key) return translated;
+      }
+      return englishText[key] || key;
+    }
+
+    document.getElementById('regionTitle').textContent = translate('pair.login.region_title');
+    document.getElementById('regionHint').textContent = translate('pair.login.region_hint');
+    document.getElementById('accountTitle').textContent = translate('pair.login.account_title');
+    document.getElementById('emailLabel').textContent = translate('pair.login.email');
+    document.getElementById('passwordLabel').textContent = translate('pair.login.password');
+    document.getElementById('password').placeholder = translate('pair.login.password');
+    document.getElementById('submit').textContent = translate('pair.login.login_button');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (element) {
+      element.textContent = translate(element.getAttribute('data-i18n'));
+    });
+
+    var btn = document.getElementById('submit');
+
+    btn.addEventListener('click', function () {
+      var username = document.getElementById('username').value.trim();
+      var password = document.getElementById('password').value;
+      var region = document.getElementById('region').value;
+
+      if (!username || !password) {
+        Homey.alert(translate('pair.login.credentials_required'));
+        return;
+      }
+
+      btn.classList.add('is-loading');
+      btn.disabled = true;
+
+      Homey.emit('login', { username: username, password: password, region: region })
+        .then(function () {
+          Homey.showView('list_devices');
+        })
+        .catch(function (err) {
+          btn.classList.remove('is-loading');
+          btn.disabled = false;
+          Homey.alert(err.message || translate('pair.login.login_failed'));
+        });
+    });
+  </script>
+</body>
+</html>

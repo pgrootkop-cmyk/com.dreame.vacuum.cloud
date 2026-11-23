@@ -1,0 +1,91 @@
+{
+  "name": {
+    "en": "Dreame SF25 WiFi",
+    "de": "Dreame SF25 WiFi",
+    "fr": "Dreame SF25 WiFi",
+    "es": "Dreame SF25 WiFi",
+    "it": "Dreame SF25 WiFi"
+  },
+  "class": "other",
+  "images": {
+    "small": "{{driverAssetsPath}}/small.png",
+    "large": "{{driverAssetsPath}}/large.png",
+    "xlarge": "{{driverAssetsPath}}/xlarge.png"
+  },
+  "capabilities": [
+    "sf25_status",
+    "sf25_error",
+    "sf25_program",
+    "sf25_running",
+    "sf25_remaining",
+    "measure_humidity",
+    "measure_temperature",
+    "sf25_energy",
+    "sf25_filter",
+    "sf25_filter_days",
+    "sf25_child_lock",
+    "sf25_silent",
+    "alarm_contact"
+  ],
+  "capabilitiesOptions": {
+    "alarm_contact": {
+      "title": {
+        "en": "Lid",
+        "de": "Deckel",
+        "fr": "Couvercle",
+        "es": "Tapa",
+        "it": "Coperchio"
+      },
+      "zoneActivity": false
+    }
+  },
+  "pair": [
+    {
+      "id": "login"
+    },
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "options": {
+        "title": {
+          "en": "Select SF25",
+          "de": "SF25 auswählen",
+          "fr": "Sélectionner le SF25",
+          "es": "Seleccionar SF25",
+          "it": "Seleziona SF25"
+        }
+      },
+      "navigation": {
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices",
+      "options": {
+        "title": {
+          "en": "Devices added",
+          "de": "Geräte hinzugefügt",
+          "fr": "Appareils ajoutés",
+          "es": "Dispositivos añadidos",
+          "it": "Dispositivi aggiunti"
+        }
+      }
+    }
+  ],
+  "repair": [
+    {
+      "id": "login_credentials",
+      "template": "login_credentials",
+      "options": {
+        "title": {
+          "en": "Reconnect Dreame Account",
+          "de": "Dreame-Konto erneut verbinden",
+          "fr": "Reconnecter le compte Dreame",
+          "es": "Volver a conectar la cuenta Dreame",
+          "it": "Riconnetti l'account Dreame"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "title": {
+    "en": "Pause SF25",
+    "de": "SF25 pausieren",
+    "fr": "Mettre le SF25 en pause",
+    "es": "Pausar SF25",
+    "it": "Metti in pausa SF25"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=sf25"
+    }
+  ]
+}

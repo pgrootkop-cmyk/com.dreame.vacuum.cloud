@@ -1,0 +1,14 @@
+{
+  "icon": "/assets/capabilities/status.svg",
+  "type": "boolean",
+  "title": {
+    "en": "Running",
+    "de": "In Betrieb",
+    "fr": "En marche",
+    "es": "En funcionamiento",
+    "it": "In funzione"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor"
+}

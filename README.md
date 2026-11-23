@@ -4,7 +4,7 @@
 
 # Dreame
 
-Control your Dreame robot vacuum with Homey via the Dreame Home cloud API.
+Control your Dreame robot vacuum or SF25 WiFi food waste processor with Homey via the Dreame Home cloud API.
 
 > **Have a Matter-compatible Dreame vacuum?** Try [Dreame Matter Cleaner](https://homey.app/nl-be/app/com.dreame.cleaner.pro/Dreame-Matter-Cleaner/) first — it offers local control without cloud dependency. This app is mainly intended for older or non-Matter Dreame vacuums that can only be controlled via the Dreame Home cloud API.
 
@@ -67,6 +67,18 @@ If you signed up using Google, Apple, or another third-party login, you need to 
 Custom Dreame capabilities have icons for the standard Homey device widget; availability depends on the device and widget configuration.
 
 The app's flow cards, capabilities, settings and widgets support English, Italian, French, German and Spanish. Default room names use Homey's language; custom room names are preserved.
+
+For vacuum warning code 122, the app checks the cloud's detailed fault list and reports the first specific fault. If no specific fault is available, the generic warning remains visible; lookup failures are logged. Error descriptions use community protocol mappings and may vary by model or firmware.
+
+### Dreame SF25 WiFi
+
+Add **Dreame SF25 WiFi** using the Dreame Home account already configured in this app, if any. This separate driver discovers model `dreame.fwd.u2527`; the vacuum driver and map widgets remain specific to robot vacuums. Reconnecting the account from the SF25 repair screen updates the shared credentials for all devices in the app.
+
+The device tile shows status, program, remaining time, chamber temperature and humidity, cycle energy, filter life and days until filter cleaning, error code, lid state, child lock and silent mode. Energy is reported in kWh for the current cycle and may reset; it is not a lifetime consumption counter. Error code 0 means no error and 1 indicates an open lid; other codes are shown as reported by the device.
+
+The **Start SF25 processing** Flow action starts the processing program directly. Other Flow cards can select processing or self-cleaning, stop the program, pause or resume a running program, change child lock or silent mode, check whether the device is running, and react to status changes. The status trigger's token is the protocol-independent value `working`, `standby` or `suspended`. Extra drying is started automatically by the appliance and cannot be started manually here. Remote lid opening is deliberately not supported.
+
+The SF25 is polled through the cloud every 15 seconds; changes are not instantaneous and brief transitions may be missed. If the cloud acknowledges a read without returning its result, the read is retried once. Failed responses report only their types and numeric codes, not credentials or device identifiers. Missing readings are cleared rather than treated as current values. Commands rejected while the device is suspended attempt to wake it and are retried only after the device reports that it has woken; rejected or unconfirmed commands fail. This integration is based on [community protocol observations](https://github.com/maestrea76/HA-Dreame-SF25-WiFi-Integration), not an official Dreame specification.
 
 ## Not Supported
 

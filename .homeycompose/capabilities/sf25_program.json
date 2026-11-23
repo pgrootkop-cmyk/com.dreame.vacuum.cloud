@@ -1,0 +1,56 @@
+{
+  "icon": "/assets/capabilities/cleaning-mode.svg",
+  "type": "enum",
+  "title": {
+    "en": "Program",
+    "de": "Programm",
+    "fr": "Programme",
+    "es": "Programa",
+    "it": "Programma"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "picker",
+  "values": [
+    {
+      "id": "idle",
+      "title": {
+        "en": "Stopped",
+        "de": "Gestoppt",
+        "fr": "Arrêté",
+        "es": "Detenido",
+        "it": "Fermo"
+      }
+    },
+    {
+      "id": "cycle",
+      "title": {
+        "en": "Processing",
+        "de": "Verarbeitung",
+        "fr": "Traitement",
+        "es": "Procesamiento",
+        "it": "Triturazione"
+      }
+    },
+    {
+      "id": "extra",
+      "title": {
+        "en": "Automatic extra drying",
+        "de": "Automatische Extratrocknung",
+        "fr": "Séchage supplémentaire automatique",
+        "es": "Secado extra automático",
+        "it": "Asciugatura extra automatica"
+      }
+    },
+    {
+      "id": "self_clean",
+      "title": {
+        "en": "Self-cleaning",
+        "de": "Selbstreinigung",
+        "fr": "Auto-nettoyage",
+        "es": "Autolimpieza",
+        "it": "Autopulizia"
+      }
+    }
+  ]
+}

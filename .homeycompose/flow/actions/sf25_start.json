@@ -1,0 +1,16 @@
+{
+  "title": {
+    "en": "Start SF25 processing",
+    "de": "SF25-Verarbeitung starten",
+    "fr": "Démarrer le traitement SF25",
+    "es": "Iniciar procesamiento SF25",
+    "it": "Avvia triturazione SF25"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=sf25"
+    }
+  ]
+}
