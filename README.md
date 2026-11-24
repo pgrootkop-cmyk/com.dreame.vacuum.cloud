@@ -4,7 +4,7 @@
 
 # Dreame
 
-Control your Dreame robot vacuum or SF25 WiFi food waste processor with Homey via the Dreame Home cloud API.
+Control your Dreame robot vacuum, SF25 WiFi food waste processor or FP10 air purifier with Homey via the Dreame Home cloud API.
 
 > **Have a Matter-compatible Dreame vacuum?** Try [Dreame Matter Cleaner](https://homey.app/nl-be/app/com.dreame.cleaner.pro/Dreame-Matter-Cleaner/) first — it offers local control without cloud dependency. This app is mainly intended for older or non-Matter Dreame vacuums that can only be controlled via the Dreame Home cloud API.
 
@@ -49,7 +49,7 @@ If you signed up using Google, Apple, or another third-party login, you need to 
 | **Zone Cleaning** | Draw custom zones on the map in app settings. Clean zones via flow cards with configurable repeats. Zone cleaning finished trigger with optional zone name filter |
 | **Waypoint Navigation** | Place waypoints on the map in app settings. Navigate the robot to any point via flow cards |
 | **Dreame Shortcuts** | Run shortcuts configured in the Dreame Home app directly from Homey flow cards |
-| **Cleaning Finished** | Trigger fires when the vacuum finishes cleaning and returns to the dock. Works with zone cleaning too |
+| **Cleaning Finished** | Trigger fires when the vacuum finishes cleaning and returns to the dock. Works with zone cleaning too. Mid-clean dock visits for mop washing are ignored while the robot reports an active task |
 | **Live Tracking** | Real-time robot position on map widget and settings page during cleaning (~5s updates) |
 | **Current Room** | Shows which room the robot is in — live during cleaning, dock room when charging |
 | **Dashboard Widget** | Live vacuum map with 5 color schemes (Dreame Light/Dark, Mijia Light/Dark, Grayscale), configurable label sizes, robot & charger position |
@@ -68,7 +68,7 @@ Custom Dreame capabilities have icons for the standard Homey device widget; avai
 
 The app's flow cards, capabilities, settings and widgets support English, Italian, French, German and Spanish. Default room names use Homey's language; custom room names are preserved.
 
-For vacuum warning code 122, the app checks the cloud's detailed fault list and reports the first specific fault. If no specific fault is available, the generic warning remains visible; lookup failures are logged. Error descriptions use community protocol mappings and may vary by model or firmware.
+For vacuum warning code 122, the app checks the cloud's detailed fault list and reports the first specific fault. Without a specific fault, 122 is only a notice (for example "mop pad cleaned") and is not reported as an error; lookup failures are logged. Error descriptions use community protocol mappings and may vary by model or firmware.
 
 ### Dreame SF25 WiFi
 
@@ -78,7 +78,15 @@ The device tile shows status, program, remaining time, chamber temperature and h
 
 The **Start SF25 processing** Flow action starts the processing program directly. Other Flow cards can select processing or self-cleaning, stop the program, pause or resume a running program, change child lock or silent mode, check whether the device is running, and react to status changes. The status trigger's token is the protocol-independent value `working`, `standby` or `suspended`. Extra drying is started automatically by the appliance and cannot be started manually here. Remote lid opening is deliberately not supported.
 
-The SF25 is polled through the cloud every 15 seconds; changes are not instantaneous and brief transitions may be missed. If the cloud acknowledges a read without returning its result, the read is retried once. Failed responses report only their types and numeric codes, not credentials or device identifiers. Missing readings are cleared rather than treated as current values. Commands rejected while the device is suspended attempt to wake it and are retried only after the device reports that it has woken; rejected or unconfirmed commands fail. This integration is based on [community protocol observations](https://github.com/maestrea76/HA-Dreame-SF25-WiFi-Integration), not an official Dreame specification.
+The SF25 is polled through the cloud every 15 seconds; changes are not instantaneous and brief transitions may be missed. If the cloud acknowledges a read without returning its result, the read is retried once. Failed responses report only their types and numeric codes, not credentials or device identifiers. Missing readings are cleared rather than treated as current values. If the cloud reports the SF25 as unreachable (code 80001, e.g. while its WiFi is briefly offline), the last values are kept and the device is only marked unavailable after about one minute of consecutive failures; it becomes available again on the next successful poll. Commands rejected while the device is suspended attempt to wake it and are retried only after the device reports that it has woken; rejected or unconfirmed commands fail. This integration is based on [community protocol observations](https://github.com/maestrea76/HA-Dreame-SF25-WiFi-Integration), not an official Dreame specification.
+
+### Dreame FP10 air purifier
+
+Add **Dreame FP10** from the same Dreame Home account already used by the app. The separate driver discovers `dreame.airp.u2513` and polls the cloud every 30 seconds. It offers power, Auto/Sleep/Custom/Pet modes, custom fan speed, ambient light, child lock, key sound, filter self-cleaning and Flow cards. Setting fan speed selects Custom mode; changing light brightness disables the breathing effect.
+
+**Standby is real standby, not a simulated low-speed mode.** Depending on the device and firmware it may disconnect from the cloud and require manual power-on. The power and self-cleaning commands are based on community observations and have not been tested with this app on physical hardware; a successful command response does not prove that the appliance acted on it.
+
+The driver exposes the community-mapped air quality, PM2.5, humidity, temperature, HEPA and hair-filter readings when available. Community sources disagree about some sensor addresses and filter meanings on FP10 firmware, so compare these readings with Dreame Home before relying on them. A temperature of zero is treated as unavailable, as in one community integration. Missing or invalid readings are not presented as current measurements. See the [community FP10 mapping](https://github.com/iblur01/dreame-fp10-hacs) and [independent observations](https://github.com/rchen14b/ha-dreame-fp10) for protocol limitations.
 
 ## Not Supported
 

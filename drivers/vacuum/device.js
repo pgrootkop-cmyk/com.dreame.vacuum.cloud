@@ -454,7 +454,6 @@ const ERROR_CODES = {
   119: 'Washboard water level too high',
   120: 'Mop pad not in station',
   121: 'Dust bag full',
-  122: 'Unspecified warning (122); check Dreame Home',
   123: 'Abnormal clean water discharge',
   124: 'Washboard stopped working',
   125: 'Dirty water drainage failed',
@@ -1684,10 +1683,11 @@ class DreameVacuumDevice extends Homey.Device {
             const results = await this._getApi().getPropertiesFromCloud(this._did, [PROP.FAULTS]);
             const faults = results.find(item => item.siid === PROP.FAULTS.siid
               && item.piid === PROP.FAULTS.piid && item.code === 0);
-            if (!faults || faults.value === null || faults.value === undefined) {
-              throw new Error('Dreame fault details are unavailable');
+            // Many models (e.g. X50 Master) never report 4-18; that just means no details.
+            const text = faults && faults.value != null ? String(faults.value).trim() : '';
+            if (!faults || faults.value == null) {
+              this._diag('[ERROR] Warning 122 without fault details (4-18 not reported)', null, 'debug');
             }
-            const text = String(faults.value).trim();
             if (text !== '') {
               const parts = text.split(',').map(part => part.trim());
               if (parts.some(part => !/^\d+$/.test(part) || !Number.isSafeInteger(Number(part)))) {
@@ -1704,6 +1704,9 @@ class DreameVacuumDevice extends Homey.Device {
             this.error('Could not resolve Dreame warning 122:', error);
           }
           if (sequence !== this._errorUpdateSequence) break;
+          // Without a specific fault, 122 is only a notice (e.g. "mop pad cleaned" on
+          // the X50 Master); the reference integration also treats it as no error.
+          if (!detailedFault) value = 0;
         }
         const isRealError = value !== 0 && (detailedFault || !DOCK_INFO_CODES.has(value));
         if (!isRealError) {

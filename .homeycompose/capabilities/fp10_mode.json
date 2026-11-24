@@ -1,0 +1,56 @@
+{
+  "icon": "/assets/capabilities/cleaning-mode.svg",
+  "type": "enum",
+  "title": {
+    "en": "Mode",
+    "de": "Modus",
+    "fr": "Mode",
+    "es": "Modo",
+    "it": "Modalità"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "values": [
+    {
+      "id": "auto",
+      "title": {
+        "en": "Auto",
+        "de": "Automatisch",
+        "fr": "Auto",
+        "es": "Automático",
+        "it": "Automatico"
+      }
+    },
+    {
+      "id": "sleep",
+      "title": {
+        "en": "Sleep",
+        "de": "Schlaf",
+        "fr": "Nuit",
+        "es": "Sueño",
+        "it": "Notte"
+      }
+    },
+    {
+      "id": "custom",
+      "title": {
+        "en": "Custom",
+        "de": "Benutzerdefiniert",
+        "fr": "Personnalisé",
+        "es": "Personalizado",
+        "it": "Personalizzata"
+      }
+    },
+    {
+      "id": "pet",
+      "title": {
+        "en": "Pet",
+        "de": "Haustier",
+        "fr": "Animal",
+        "es": "Mascota",
+        "it": "Animali"
+      }
+    }
+  ]
+}

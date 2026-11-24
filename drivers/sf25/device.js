@@ -3,6 +3,8 @@
 const Homey = require('homey');
 
 const POLL_INTERVAL = 15000;
+// Consecutive cloud "device unreachable" (80001) polls tolerated before marking unavailable (~1 min)
+const UNREACHABLE_LIMIT = 4;
 const PROPERTIES = [
   [2, 1, 'sf25_status'], [2, 2, 'sf25_error'], [2, 3, 'sf25_program'],
   [2, 10, 'sf25_running'], [2, 11, 'sf25_remaining'],
@@ -114,8 +116,24 @@ class DreameSF25Device extends Homey.Device {
   }
 
   async _poll() {
+    let result;
     try {
-      const result = await this._read(PROPERTIES);
+      result = await this._read(PROPERTIES);
+    } catch (error) {
+      if (error.code !== 'DEVICE_UNREACHABLE') {
+        await this.setUnavailable(error.message);
+        throw error;
+      }
+      this._unreachableCount = (this._unreachableCount || 0) + 1;
+      if (this._unreachableCount === UNREACHABLE_LIMIT) {
+        this.log(`SF25 unreachable via the Dreame cloud for ${this._unreachableCount} consecutive polls`);
+        await this.setUnavailable(error.message);
+      }
+      return;
+    }
+    if (this._unreachableCount >= UNREACHABLE_LIMIT) this.log('SF25 reachable again');
+    this._unreachableCount = 0;
+    try {
       const valid = result.filter(item => item && item.code === 0 && item.value !== undefined);
       if (valid.length === 0) throw new Error('SF25 returned no readable properties');
       for (const [siid, piid, capability] of PROPERTIES) {

@@ -1,0 +1,56 @@
+{
+  "icon": "/assets/capabilities/sensor.svg",
+  "type": "enum",
+  "title": {
+    "en": "Air quality",
+    "de": "Luftqualität",
+    "fr": "Qualité de l'air",
+    "es": "Calidad del aire",
+    "it": "Qualità dell'aria"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "picker",
+  "values": [
+    {
+      "id": "excellent",
+      "title": {
+        "en": "Excellent",
+        "de": "Ausgezeichnet",
+        "fr": "Excellente",
+        "es": "Excelente",
+        "it": "Eccellente"
+      }
+    },
+    {
+      "id": "good",
+      "title": {
+        "en": "Good",
+        "de": "Gut",
+        "fr": "Bonne",
+        "es": "Buena",
+        "it": "Buona"
+      }
+    },
+    {
+      "id": "average",
+      "title": {
+        "en": "Average",
+        "de": "Mittel",
+        "fr": "Moyenne",
+        "es": "Media",
+        "it": "Media"
+      }
+    },
+    {
+      "id": "poor",
+      "title": {
+        "en": "Poor",
+        "de": "Schlecht",
+        "fr": "Mauvaise",
+        "es": "Mala",
+        "it": "Scarsa"
+      }
+    }
+  ]
+}

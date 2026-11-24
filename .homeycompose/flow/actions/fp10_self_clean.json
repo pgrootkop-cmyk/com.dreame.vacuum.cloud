@@ -1,0 +1,16 @@
+{
+  "title": {
+    "en": "Start FP10 filter self-cleaning",
+    "de": "FP10-Filter-Selbstreinigung starten",
+    "fr": "Démarrer l'auto-nettoyage du filtre FP10",
+    "es": "Iniciar autolimpieza del filtro FP10",
+    "it": "Avvia autopulizia filtro FP10"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=fp10"
+    }
+  ]
+}

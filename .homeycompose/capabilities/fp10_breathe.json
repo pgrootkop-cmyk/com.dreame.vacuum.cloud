@@ -1,0 +1,14 @@
+{
+  "icon": "/assets/capabilities/status.svg",
+  "type": "boolean",
+  "title": {
+    "en": "Breathing light",
+    "de": "Pulsierendes Licht",
+    "fr": "Lumière pulsée",
+    "es": "Luz pulsante",
+    "it": "Luce pulsante"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "toggle"
+}

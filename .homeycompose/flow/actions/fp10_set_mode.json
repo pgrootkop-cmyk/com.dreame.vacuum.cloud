@@ -1,0 +1,76 @@
+{
+  "title": {
+    "en": "Set FP10 mode",
+    "de": "FP10-Modus einstellen",
+    "fr": "Définir le mode FP10",
+    "es": "Establecer modo FP10",
+    "it": "Imposta modalità FP10"
+  },
+  "titleFormatted": {
+    "en": "Set FP10 mode to [[mode]]",
+    "de": "FP10-Modus auf [[mode]] einstellen",
+    "fr": "Définir le mode FP10 sur [[mode]]",
+    "es": "Establecer modo FP10 en [[mode]]",
+    "it": "Imposta modalità FP10 su [[mode]]"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=fp10"
+    },
+    {
+      "type": "dropdown",
+      "name": "mode",
+      "title": {
+        "en": "Mode",
+        "de": "Modus",
+        "fr": "Mode",
+        "es": "Modo",
+        "it": "Modalità"
+      },
+      "values": [
+        {
+          "id": "auto",
+          "title": {
+            "en": "Auto",
+            "de": "Automatisch",
+            "fr": "Auto",
+            "es": "Automático",
+            "it": "Automatico"
+          }
+        },
+        {
+          "id": "sleep",
+          "title": {
+            "en": "Sleep",
+            "de": "Schlaf",
+            "fr": "Nuit",
+            "es": "Sueño",
+            "it": "Notte"
+          }
+        },
+        {
+          "id": "custom",
+          "title": {
+            "en": "Custom",
+            "de": "Benutzerdefiniert",
+            "fr": "Personnalisé",
+            "es": "Personalizado",
+            "it": "Personalizzata"
+          }
+        },
+        {
+          "id": "pet",
+          "title": {
+            "en": "Pet",
+            "de": "Haustier",
+            "fr": "Animal",
+            "es": "Mascota",
+            "it": "Animali"
+          }
+        }
+      ]
+    }
+  ]
+}

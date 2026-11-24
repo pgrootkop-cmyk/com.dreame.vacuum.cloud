@@ -57,8 +57,37 @@ function makeDevice() {
   device.setAvailable = async () => { online = true; };
   device.setUnavailable = async () => { online = false; };
   device.error = () => {};
+  device.log = () => {};
   return { device, caps, calls, triggers, api, isOnline: () => online };
 }
+
+test('an unreachable SF25 is tolerated briefly, then marked unavailable until it responds again', async () => {
+  const api = new DreameApi({ username: '', password: '' });
+  let requests = 0;
+  api._request = async () => { requests++; return { success: false, code: 80001, data: null }; };
+  await assert.rejects(api.sendSF25Command('device-id', '', 'get_properties', []),
+    error => error.code === 'DEVICE_UNREACHABLE' && /unreachable/.test(error.message));
+  assert.equal(requests, 1);
+
+  const { device, api: deviceApi, caps, isOnline } = makeDevice();
+  await device.onInit();
+  const working = deviceApi.sendSF25Command;
+  deviceApi.sendSF25Command = async () => {
+    throw Object.assign(new Error('SF25 is unreachable via the Dreame cloud (code=80001)'), { code: 'DEVICE_UNREACHABLE' });
+  };
+  for (let i = 0; i < 3; i++) await device._refresh();
+  assert.equal(isOnline(), true);
+  assert.equal(caps.get('sf25_status'), 'working');
+  await device._refresh();
+  assert.equal(isOnline(), false);
+  await device._refresh();
+  deviceApi.sendSF25Command = working;
+  await device._refresh();
+  assert.equal(isOnline(), true);
+  deviceApi.sendSF25Command = async () => { throw new Error('other failure'); };
+  await assert.rejects(device._refresh(), /other failure/);
+  assert.equal(isOnline(), false);
+});
 
 test('SF25 RPC uses its shard and property identifiers without changing vacuum RPC', async () => {
   const api = new DreameApi({ username: '', password: '' });
@@ -99,10 +128,10 @@ test('SF25 reports sanitized response details and does not retry rejected or unc
   let requests = 0;
   api._request = async () => {
     requests++;
-    return { success: false, code: 80001, data: { code: 99, result: { code: 7 }, token: 'private-token' }, did: 'private-device' };
+    return { success: false, code: 10007, data: { code: 99, result: { code: 7 }, token: 'private-token' }, did: 'private-device' };
   };
   await assert.rejects(api.sendSF25Command('device-id', '', 'get_properties', []), error => {
-    assert.match(error.message, /code=80001, success=false, data=object, result=object, dataCode=99, resultCode=7/);
+    assert.match(error.message, /code=10007, success=false, data=object, result=object, dataCode=99, resultCode=7/);
     assert.doesNotMatch(error.message, /private-token|private-device/);
     return true;
   });

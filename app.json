@@ -2269,6 +2269,23 @@
       },
       {
         "title": {
+          "en": "FP10 !{{is|is not}} on",
+          "de": "FP10 !{{ist|ist nicht}} eingeschaltet",
+          "fr": "Le FP10 !{{est|n’est pas}} allumé",
+          "es": "FP10 !{{está|no está}} encendido",
+          "it": "FP10 !{{è|non è}} acceso"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=fp10"
+          }
+        ],
+        "id": "fp10_is_on"
+      },
+      {
+        "title": {
           "en": "Vacuum !{{has|has no}} error",
           "de": "Saugroboter !{{hat|hat keinen}} Fehler",
           "fr": "L’aspirateur !{{a|n’a pas}} d’erreur",
@@ -2810,6 +2827,349 @@
           }
         ],
         "id": "clear_warning"
+      },
+      {
+        "title": {
+          "en": "Put FP10 in standby",
+          "de": "FP10 in Standby schalten",
+          "fr": "Mettre le FP10 en veille",
+          "es": "Poner FP10 en espera",
+          "it": "Metti FP10 in standby"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=fp10"
+          }
+        ],
+        "id": "fp10_power_off"
+      },
+      {
+        "title": {
+          "en": "Turn on FP10",
+          "de": "FP10 einschalten",
+          "fr": "Allumer le FP10",
+          "es": "Encender FP10",
+          "it": "Accendi FP10"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=fp10"
+          }
+        ],
+        "id": "fp10_power_on"
+      },
+      {
+        "title": {
+          "en": "Start FP10 filter self-cleaning",
+          "de": "FP10-Filter-Selbstreinigung starten",
+          "fr": "Démarrer l'auto-nettoyage du filtre FP10",
+          "es": "Iniciar autolimpieza del filtro FP10",
+          "it": "Avvia autopulizia filtro FP10"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=fp10"
+          }
+        ],
+        "id": "fp10_self_clean"
+      },
+      {
+        "title": {
+          "en": "Set FP10 ambient light",
+          "de": "FP10-Umgebungslicht einstellen",
+          "fr": "Régler la lumière ambiante FP10",
+          "es": "Ajustar luz ambiental FP10",
+          "it": "Imposta luce ambientale FP10"
+        },
+        "titleFormatted": {
+          "en": "Set FP10 ambient light to [[brightness]]",
+          "de": "FP10-Umgebungslicht auf [[brightness]] einstellen",
+          "fr": "Régler la lumière ambiante FP10 sur [[brightness]]",
+          "es": "Ajustar luz ambiental FP10 a [[brightness]]",
+          "it": "Imposta luce ambientale FP10 su [[brightness]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=fp10"
+          },
+          {
+            "name": "brightness",
+            "type": "dropdown",
+            "title": {
+              "en": "Brightness",
+              "de": "Helligkeit",
+              "fr": "Luminosité",
+              "es": "Brillo",
+              "it": "Luminosità"
+            },
+            "values": [
+              {
+                "id": "off",
+                "title": {
+                  "en": "Off",
+                  "de": "Aus",
+                  "fr": "Éteint",
+                  "es": "Apagado",
+                  "it": "Spenta"
+                }
+              },
+              {
+                "id": "low",
+                "title": {
+                  "en": "Low",
+                  "de": "Niedrig",
+                  "fr": "Faible",
+                  "es": "Baja",
+                  "it": "Bassa"
+                }
+              },
+              {
+                "id": "natural",
+                "title": {
+                  "en": "Natural",
+                  "de": "Natürlich",
+                  "fr": "Naturel",
+                  "es": "Natural",
+                  "it": "Naturale"
+                }
+              },
+              {
+                "id": "bright",
+                "title": {
+                  "en": "Bright",
+                  "de": "Hell",
+                  "fr": "Lumineux",
+                  "es": "Brillante",
+                  "it": "Luminosa"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "fp10_set_brightness"
+      },
+      {
+        "title": {
+          "en": "Set FP10 mode",
+          "de": "FP10-Modus einstellen",
+          "fr": "Définir le mode FP10",
+          "es": "Establecer modo FP10",
+          "it": "Imposta modalità FP10"
+        },
+        "titleFormatted": {
+          "en": "Set FP10 mode to [[mode]]",
+          "de": "FP10-Modus auf [[mode]] einstellen",
+          "fr": "Définir le mode FP10 sur [[mode]]",
+          "es": "Establecer modo FP10 en [[mode]]",
+          "it": "Imposta modalità FP10 su [[mode]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=fp10"
+          },
+          {
+            "type": "dropdown",
+            "name": "mode",
+            "title": {
+              "en": "Mode",
+              "de": "Modus",
+              "fr": "Mode",
+              "es": "Modo",
+              "it": "Modalità"
+            },
+            "values": [
+              {
+                "id": "auto",
+                "title": {
+                  "en": "Auto",
+                  "de": "Automatisch",
+                  "fr": "Auto",
+                  "es": "Automático",
+                  "it": "Automatico"
+                }
+              },
+              {
+                "id": "sleep",
+                "title": {
+                  "en": "Sleep",
+                  "de": "Schlaf",
+                  "fr": "Nuit",
+                  "es": "Sueño",
+                  "it": "Notte"
+                }
+              },
+              {
+                "id": "custom",
+                "title": {
+                  "en": "Custom",
+                  "de": "Benutzerdefiniert",
+                  "fr": "Personnalisé",
+                  "es": "Personalizado",
+                  "it": "Personalizzata"
+                }
+              },
+              {
+                "id": "pet",
+                "title": {
+                  "en": "Pet",
+                  "de": "Haustier",
+                  "fr": "Animal",
+                  "es": "Mascota",
+                  "it": "Animali"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "fp10_set_mode"
+      },
+      {
+        "title": {
+          "en": "Change FP10 setting",
+          "de": "FP10-Einstellung ändern",
+          "fr": "Modifier le réglage FP10",
+          "es": "Cambiar ajuste FP10",
+          "it": "Modifica impostazione FP10"
+        },
+        "titleFormatted": {
+          "en": "Set FP10 [[setting]] to [[enabled]]",
+          "de": "FP10 [[setting]] auf [[enabled]] stellen",
+          "fr": "Régler [[setting]] du FP10 sur [[enabled]]",
+          "es": "Establecer [[setting]] de FP10 en [[enabled]]",
+          "it": "Imposta [[setting]] FP10 su [[enabled]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=fp10"
+          },
+          {
+            "name": "setting",
+            "type": "dropdown",
+            "title": {
+              "en": "Setting",
+              "de": "Einstellung",
+              "fr": "Réglage",
+              "es": "Ajuste",
+              "it": "Impostazione"
+            },
+            "values": [
+              {
+                "id": "child_lock",
+                "title": {
+                  "en": "Child lock",
+                  "de": "Kindersicherung",
+                  "fr": "Sécurité enfants",
+                  "es": "Bloqueo infantil",
+                  "it": "Blocco bambini"
+                }
+              },
+              {
+                "id": "breathe",
+                "title": {
+                  "en": "Breathing light",
+                  "de": "Pulsierendes Licht",
+                  "fr": "Lumière pulsée",
+                  "es": "Luz pulsante",
+                  "it": "Luce pulsante"
+                }
+              },
+              {
+                "id": "sound",
+                "title": {
+                  "en": "Key sound",
+                  "de": "Tastenton",
+                  "fr": "Son des touches",
+                  "es": "Sonido de teclas",
+                  "it": "Suono tasti"
+                }
+              }
+            ]
+          },
+          {
+            "name": "enabled",
+            "type": "dropdown",
+            "title": {
+              "en": "State",
+              "de": "Zustand",
+              "fr": "État",
+              "es": "Estado",
+              "it": "Stato"
+            },
+            "values": [
+              {
+                "id": "on",
+                "title": {
+                  "en": "On",
+                  "de": "Ein",
+                  "fr": "Activé",
+                  "es": "Activado",
+                  "it": "Attivo"
+                }
+              },
+              {
+                "id": "off",
+                "title": {
+                  "en": "Off",
+                  "de": "Aus",
+                  "fr": "Désactivé",
+                  "es": "Desactivado",
+                  "it": "Disattivo"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "fp10_set_setting"
+      },
+      {
+        "title": {
+          "en": "Set FP10 fan speed",
+          "de": "FP10-Lüfterstufe einstellen",
+          "fr": "Définir la vitesse FP10",
+          "es": "Establecer velocidad FP10",
+          "it": "Imposta velocità FP10"
+        },
+        "titleFormatted": {
+          "en": "Set FP10 speed to [[speed]]",
+          "de": "FP10-Lüfterstufe auf [[speed]] einstellen",
+          "fr": "Définir la vitesse FP10 sur [[speed]]",
+          "es": "Establecer velocidad FP10 en [[speed]]",
+          "it": "Imposta velocità FP10 su [[speed]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=fp10"
+          },
+          {
+            "type": "number",
+            "name": "speed",
+            "title": {
+              "en": "Speed (1–10)",
+              "de": "Stufe (1–10)",
+              "fr": "Vitesse (1–10)",
+              "es": "Velocidad (1–10)",
+              "it": "Velocità (1–10)"
+            },
+            "min": 1,
+            "max": 10,
+            "step": 1
+          }
+        ],
+        "id": "fp10_set_speed"
       },
       {
         "title": {
@@ -6144,6 +6504,89 @@
   "drivers": [
     {
       "name": {
+        "en": "Dreame FP10",
+        "de": "Dreame FP10",
+        "fr": "Dreame FP10",
+        "es": "Dreame FP10",
+        "it": "Dreame FP10"
+      },
+      "class": "airpurifier",
+      "images": {
+        "small": "/drivers/fp10/assets/small.png",
+        "large": "/drivers/fp10/assets/large.png",
+        "xlarge": "/drivers/fp10/assets/xlarge.png"
+      },
+      "capabilities": [
+        "onoff",
+        "fan_speed",
+        "fp10_mode",
+        "measure_pm25",
+        "measure_humidity",
+        "measure_temperature",
+        "fp10_air_quality",
+        "fp10_hepa_filter",
+        "fp10_hepa_days",
+        "fp10_hair_filter",
+        "fp10_hair_days",
+        "fp10_brightness",
+        "fp10_child_lock",
+        "fp10_breathe",
+        "fp10_sound",
+        "fp10_self_clean_status"
+      ],
+      "pair": [
+        {
+          "id": "login"
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "options": {
+            "title": {
+              "en": "Select FP10",
+              "de": "FP10 auswählen",
+              "fr": "Sélectionner le FP10",
+              "es": "Seleccionar FP10",
+              "it": "Seleziona FP10"
+            }
+          },
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices",
+          "options": {
+            "title": {
+              "en": "Devices added",
+              "de": "Geräte hinzugefügt",
+              "fr": "Appareils ajoutés",
+              "es": "Dispositivos añadidos",
+              "it": "Dispositivi aggiunti"
+            }
+          }
+        }
+      ],
+      "repair": [
+        {
+          "id": "login_credentials",
+          "template": "login_credentials",
+          "options": {
+            "title": {
+              "en": "Reconnect Dreame Account",
+              "de": "Dreame-Konto erneut verbinden",
+              "fr": "Reconnecter le compte Dreame",
+              "es": "Volver a conectar la cuenta Dreame",
+              "it": "Riconnetti l'account Dreame"
+            }
+          }
+        }
+      ],
+      "id": "fp10"
+    },
+    {
+      "name": {
         "en": "Dreame SF25 WiFi",
         "de": "Dreame SF25 WiFi",
         "fr": "Dreame SF25 WiFi",
@@ -8359,6 +8802,350 @@
           }
         }
       ]
+    },
+    "fp10_air_quality": {
+      "icon": "/assets/capabilities/sensor.svg",
+      "type": "enum",
+      "title": {
+        "en": "Air quality",
+        "de": "Luftqualität",
+        "fr": "Qualité de l'air",
+        "es": "Calidad del aire",
+        "it": "Qualità dell'aria"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "excellent",
+          "title": {
+            "en": "Excellent",
+            "de": "Ausgezeichnet",
+            "fr": "Excellente",
+            "es": "Excelente",
+            "it": "Eccellente"
+          }
+        },
+        {
+          "id": "good",
+          "title": {
+            "en": "Good",
+            "de": "Gut",
+            "fr": "Bonne",
+            "es": "Buena",
+            "it": "Buona"
+          }
+        },
+        {
+          "id": "average",
+          "title": {
+            "en": "Average",
+            "de": "Mittel",
+            "fr": "Moyenne",
+            "es": "Media",
+            "it": "Media"
+          }
+        },
+        {
+          "id": "poor",
+          "title": {
+            "en": "Poor",
+            "de": "Schlecht",
+            "fr": "Mauvaise",
+            "es": "Mala",
+            "it": "Scarsa"
+          }
+        }
+      ]
+    },
+    "fp10_breathe": {
+      "icon": "/assets/capabilities/status.svg",
+      "type": "boolean",
+      "title": {
+        "en": "Breathing light",
+        "de": "Pulsierendes Licht",
+        "fr": "Lumière pulsée",
+        "es": "Luz pulsante",
+        "it": "Luce pulsante"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle"
+    },
+    "fp10_brightness": {
+      "icon": "/assets/capabilities/status.svg",
+      "type": "enum",
+      "title": {
+        "en": "Ambient light",
+        "de": "Umgebungslicht",
+        "fr": "Lumière ambiante",
+        "es": "Luz ambiental",
+        "it": "Luce ambientale"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "off",
+          "title": {
+            "en": "Off",
+            "de": "Aus",
+            "fr": "Éteint",
+            "es": "Apagado",
+            "it": "Spenta"
+          }
+        },
+        {
+          "id": "low",
+          "title": {
+            "en": "Low",
+            "de": "Niedrig",
+            "fr": "Faible",
+            "es": "Baja",
+            "it": "Bassa"
+          }
+        },
+        {
+          "id": "natural",
+          "title": {
+            "en": "Natural",
+            "de": "Natürlich",
+            "fr": "Naturel",
+            "es": "Natural",
+            "it": "Naturale"
+          }
+        },
+        {
+          "id": "bright",
+          "title": {
+            "en": "Bright",
+            "de": "Hell",
+            "fr": "Lumineux",
+            "es": "Brillante",
+            "it": "Luminosa"
+          }
+        }
+      ]
+    },
+    "fp10_child_lock": {
+      "icon": "/assets/capabilities/lock.svg",
+      "type": "boolean",
+      "title": {
+        "en": "Child lock",
+        "de": "Kindersicherung",
+        "fr": "Sécurité enfants",
+        "es": "Bloqueo infantil",
+        "it": "Blocco bambini"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle"
+    },
+    "fp10_hair_days": {
+      "icon": "/assets/capabilities/filter.svg",
+      "type": "number",
+      "title": {
+        "en": "Hair filter days",
+        "de": "Haarfiltertage",
+        "fr": "Jours filtre à poils",
+        "es": "Días filtro de pelo",
+        "it": "Giorni filtro peli"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "days",
+        "de": "Tage",
+        "fr": "jours",
+        "es": "días",
+        "it": "giorni"
+      }
+    },
+    "fp10_hair_filter": {
+      "icon": "/assets/capabilities/filter.svg",
+      "type": "number",
+      "title": {
+        "en": "Hair filter life",
+        "de": "Haarfilterlebensdauer",
+        "fr": "Durée du filtre à poils",
+        "es": "Vida del filtro de pelo",
+        "it": "Durata filtro peli"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "%",
+        "de": "%",
+        "fr": "%",
+        "es": "%",
+        "it": "%"
+      },
+      "min": 0,
+      "max": 100
+    },
+    "fp10_hepa_days": {
+      "icon": "/assets/capabilities/filter.svg",
+      "type": "number",
+      "title": {
+        "en": "HEPA filter days",
+        "de": "HEPA-Filtertage",
+        "fr": "Jours filtre HEPA",
+        "es": "Días filtro HEPA",
+        "it": "Giorni filtro HEPA"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "days",
+        "de": "Tage",
+        "fr": "jours",
+        "es": "días",
+        "it": "giorni"
+      }
+    },
+    "fp10_hepa_filter": {
+      "icon": "/assets/capabilities/filter.svg",
+      "type": "number",
+      "title": {
+        "en": "HEPA filter life",
+        "de": "HEPA-Filterlebensdauer",
+        "fr": "Durée du filtre HEPA",
+        "es": "Vida del filtro HEPA",
+        "it": "Durata filtro HEPA"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "%",
+        "de": "%",
+        "fr": "%",
+        "es": "%",
+        "it": "%"
+      },
+      "min": 0,
+      "max": 100
+    },
+    "fp10_mode": {
+      "icon": "/assets/capabilities/cleaning-mode.svg",
+      "type": "enum",
+      "title": {
+        "en": "Mode",
+        "de": "Modus",
+        "fr": "Mode",
+        "es": "Modo",
+        "it": "Modalità"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "auto",
+          "title": {
+            "en": "Auto",
+            "de": "Automatisch",
+            "fr": "Auto",
+            "es": "Automático",
+            "it": "Automatico"
+          }
+        },
+        {
+          "id": "sleep",
+          "title": {
+            "en": "Sleep",
+            "de": "Schlaf",
+            "fr": "Nuit",
+            "es": "Sueño",
+            "it": "Notte"
+          }
+        },
+        {
+          "id": "custom",
+          "title": {
+            "en": "Custom",
+            "de": "Benutzerdefiniert",
+            "fr": "Personnalisé",
+            "es": "Personalizado",
+            "it": "Personalizzata"
+          }
+        },
+        {
+          "id": "pet",
+          "title": {
+            "en": "Pet",
+            "de": "Haustier",
+            "fr": "Animal",
+            "es": "Mascota",
+            "it": "Animali"
+          }
+        }
+      ]
+    },
+    "fp10_self_clean_status": {
+      "icon": "/assets/capabilities/wash.svg",
+      "type": "enum",
+      "title": {
+        "en": "Filter self-cleaning",
+        "de": "Filter-Selbstreinigung",
+        "fr": "Auto-nettoyage du filtre",
+        "es": "Autolimpieza del filtro",
+        "it": "Autopulizia filtro"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "running",
+          "title": {
+            "en": "Running",
+            "de": "Läuft",
+            "fr": "En cours",
+            "es": "En curso",
+            "it": "In corso"
+          }
+        },
+        {
+          "id": "success",
+          "title": {
+            "en": "Completed",
+            "de": "Abgeschlossen",
+            "fr": "Terminée",
+            "es": "Completada",
+            "it": "Completata"
+          }
+        },
+        {
+          "id": "anomaly",
+          "title": {
+            "en": "Error",
+            "de": "Fehler",
+            "fr": "Erreur",
+            "es": "Error",
+            "it": "Errore"
+          }
+        }
+      ]
+    },
+    "fp10_sound": {
+      "icon": "/assets/capabilities/volume.svg",
+      "type": "boolean",
+      "title": {
+        "en": "Key sound",
+        "de": "Tastenton",
+        "fr": "Son des touches",
+        "es": "Sonido de teclas",
+        "it": "Suono tasti"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle"
     },
     "sf25_child_lock": {
       "icon": "/assets/capabilities/lock.svg",

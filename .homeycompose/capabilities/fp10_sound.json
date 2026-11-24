@@ -1,0 +1,14 @@
+{
+  "icon": "/assets/capabilities/volume.svg",
+  "type": "boolean",
+  "title": {
+    "en": "Key sound",
+    "de": "Tastenton",
+    "fr": "Son des touches",
+    "es": "Sonido de teclas",
+    "it": "Suono tasti"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "toggle"
+}

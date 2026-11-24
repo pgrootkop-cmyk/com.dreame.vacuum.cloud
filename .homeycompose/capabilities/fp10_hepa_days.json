@@ -1,0 +1,21 @@
+{
+  "icon": "/assets/capabilities/filter.svg",
+  "type": "number",
+  "title": {
+    "en": "HEPA filter days",
+    "de": "HEPA-Filtertage",
+    "fr": "Jours filtre HEPA",
+    "es": "Días filtro HEPA",
+    "it": "Giorni filtro HEPA"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "units": {
+    "en": "days",
+    "de": "Tage",
+    "fr": "jours",
+    "es": "días",
+    "it": "giorni"
+  }
+}

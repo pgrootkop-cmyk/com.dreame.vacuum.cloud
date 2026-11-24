@@ -1,0 +1,23 @@
+{
+  "icon": "/assets/capabilities/filter.svg",
+  "type": "number",
+  "title": {
+    "en": "Hair filter life",
+    "de": "Haarfilterlebensdauer",
+    "fr": "Durée du filtre à poils",
+    "es": "Vida del filtro de pelo",
+    "it": "Durata filtro peli"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "units": {
+    "en": "%",
+    "de": "%",
+    "fr": "%",
+    "es": "%",
+    "it": "%"
+  },
+  "min": 0,
+  "max": 100
+}

@@ -58,7 +58,7 @@ test('preserves unknown codes and clears and re-triggers errors correctly', asyn
   assert.equal(triggers.length, 2);
 });
 
-test('resolves warning 122 using detailed faults while retaining the generic warning for an empty list', async () => {
+test('resolves warning 122 using detailed faults and ignores it as a notice without one', async () => {
   const { device, values, triggers } = createDevice();
   device._did = 'device';
   let faultValue = '0';
@@ -70,32 +70,39 @@ test('resolves warning 122 using detailed faults while retaining the generic war
     },
   });
   await device._applyProperty('2-2', 122);
-  assert.equal(values.dreame_error, 'Unspecified warning (122); check Dreame Home');
-  assert.equal(triggers.length, 1);
+  assert.equal(values.dreame_error, 'None');
+  assert.equal(triggers.length, 0);
   faultValue = '122,114';
   await device._applyProperty('2-2', 122);
   assert.equal(values.dreame_error, 'Cleaning complete; clean the mop washboard');
-  assert.equal(triggers[1].tokens.error, values.dreame_error);
+  assert.equal(triggers[0].tokens.error, values.dreame_error);
   faultValue = '30';
   await device._applyProperty('2-2', 122);
   assert.equal(values.dreame_error, 'Fan speed error');
-  assert.equal(triggers[2].tokens.error, 'Fan speed error');
+  assert.equal(triggers[1].tokens.error, 'Fan speed error');
+  faultValue = '';
+  await device._applyProperty('2-2', 122);
+  assert.equal(values.dreame_error, 'None');
+  assert.equal(triggers.length, 2);
 });
 
-test('keeps warning 122 visible when fault details cannot be read or parsed', async () => {
+test('ignores missing fault details for warning 122 and logs only unreadable ones', async () => {
   const { device, values, triggers } = createDevice();
   const errors = [];
+  const diagnostics = [];
   device.error = (...args) => errors.push(args);
+  device._diag = message => diagnostics.push(message);
   await device._applyProperty('2-2', 122);
-  assert.equal(values.dreame_error, 'Unspecified warning (122); check Dreame Home');
-  assert.equal(triggers.length, 1);
-  assert.equal(errors.length, 1);
+  assert.equal(values.dreame_error, 'None');
+  assert.equal(triggers.length, 0);
+  assert.equal(errors.length, 0);
+  assert.equal(diagnostics.length, 1);
   device.homey.app.getApi = () => ({
     getPropertiesFromCloud: async () => [{ siid: 4, piid: 18, code: 0, value: 'garbled' }],
   });
   await device._applyProperty('2-2', 122);
-  assert.equal(values.dreame_error, 'Unspecified warning (122); check Dreame Home');
-  assert.equal(errors.length, 2);
+  assert.equal(values.dreame_error, 'None');
+  assert.equal(errors.length, 1);
 });
 
 test('a late warning lookup cannot overwrite a newer error update', async () => {

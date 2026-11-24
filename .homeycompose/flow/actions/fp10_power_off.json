@@ -1,0 +1,16 @@
+{
+  "title": {
+    "en": "Put FP10 in standby",
+    "de": "FP10 in Standby schalten",
+    "fr": "Mettre le FP10 en veille",
+    "es": "Poner FP10 en espera",
+    "it": "Metti FP10 in standby"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=fp10"
+    }
+  ]
+}

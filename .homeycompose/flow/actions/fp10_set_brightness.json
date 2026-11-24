@@ -1,0 +1,17 @@
+{
+  "title": { "en": "Set FP10 ambient light", "de": "FP10-Umgebungslicht einstellen", "fr": "Régler la lumière ambiante FP10", "es": "Ajustar luz ambiental FP10", "it": "Imposta luce ambientale FP10" },
+  "titleFormatted": { "en": "Set FP10 ambient light to [[brightness]]", "de": "FP10-Umgebungslicht auf [[brightness]] einstellen", "fr": "Régler la lumière ambiante FP10 sur [[brightness]]", "es": "Ajustar luz ambiental FP10 a [[brightness]]", "it": "Imposta luce ambientale FP10 su [[brightness]]" },
+  "args": [
+    { "name": "device", "type": "device", "filter": "driver_id=fp10" },
+    {
+      "name": "brightness", "type": "dropdown",
+      "title": { "en": "Brightness", "de": "Helligkeit", "fr": "Luminosité", "es": "Brillo", "it": "Luminosità" },
+      "values": [
+        { "id": "off", "title": { "en": "Off", "de": "Aus", "fr": "Éteint", "es": "Apagado", "it": "Spenta" } },
+        { "id": "low", "title": { "en": "Low", "de": "Niedrig", "fr": "Faible", "es": "Baja", "it": "Bassa" } },
+        { "id": "natural", "title": { "en": "Natural", "de": "Natürlich", "fr": "Naturel", "es": "Natural", "it": "Naturale" } },
+        { "id": "bright", "title": { "en": "Bright", "de": "Hell", "fr": "Lumineux", "es": "Brillante", "it": "Luminosa" } }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "icon": "/assets/capabilities/filter.svg",
+  "type": "number",
+  "title": {
+    "en": "Hair filter days",
+    "de": "Haarfiltertage",
+    "fr": "Jours filtre à poils",
+    "es": "Días filtro de pelo",
+    "it": "Giorni filtro peli"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "units": {
+    "en": "days",
+    "de": "Tage",
+    "fr": "jours",
+    "es": "días",
+    "it": "giorni"
+  }
+}

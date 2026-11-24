@@ -1,0 +1,16 @@
+{
+  "title": {
+    "en": "Turn on FP10",
+    "de": "FP10 einschalten",
+    "fr": "Allumer le FP10",
+    "es": "Encender FP10",
+    "it": "Accendi FP10"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=fp10"
+    }
+  ]
+}

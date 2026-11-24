@@ -1,0 +1,56 @@
+{
+  "icon": "/assets/capabilities/status.svg",
+  "type": "enum",
+  "title": {
+    "en": "Ambient light",
+    "de": "Umgebungslicht",
+    "fr": "Lumière ambiante",
+    "es": "Luz ambiental",
+    "it": "Luce ambientale"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "values": [
+    {
+      "id": "off",
+      "title": {
+        "en": "Off",
+        "de": "Aus",
+        "fr": "Éteint",
+        "es": "Apagado",
+        "it": "Spenta"
+      }
+    },
+    {
+      "id": "low",
+      "title": {
+        "en": "Low",
+        "de": "Niedrig",
+        "fr": "Faible",
+        "es": "Baja",
+        "it": "Bassa"
+      }
+    },
+    {
+      "id": "natural",
+      "title": {
+        "en": "Natural",
+        "de": "Natürlich",
+        "fr": "Naturel",
+        "es": "Natural",
+        "it": "Naturale"
+      }
+    },
+    {
+      "id": "bright",
+      "title": {
+        "en": "Bright",
+        "de": "Hell",
+        "fr": "Lumineux",
+        "es": "Brillante",
+        "it": "Luminosa"
+      }
+    }
+  ]
+}

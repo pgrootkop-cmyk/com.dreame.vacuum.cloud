@@ -1,0 +1,46 @@
+{
+  "icon": "/assets/capabilities/wash.svg",
+  "type": "enum",
+  "title": {
+    "en": "Filter self-cleaning",
+    "de": "Filter-Selbstreinigung",
+    "fr": "Auto-nettoyage du filtre",
+    "es": "Autolimpieza del filtro",
+    "it": "Autopulizia filtro"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "picker",
+  "values": [
+    {
+      "id": "running",
+      "title": {
+        "en": "Running",
+        "de": "Läuft",
+        "fr": "En cours",
+        "es": "En curso",
+        "it": "In corso"
+      }
+    },
+    {
+      "id": "success",
+      "title": {
+        "en": "Completed",
+        "de": "Abgeschlossen",
+        "fr": "Terminée",
+        "es": "Completada",
+        "it": "Completata"
+      }
+    },
+    {
+      "id": "anomaly",
+      "title": {
+        "en": "Error",
+        "de": "Fehler",
+        "fr": "Erreur",
+        "es": "Error",
+        "it": "Errore"
+      }
+    }
+  ]
+}

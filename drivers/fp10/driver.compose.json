@@ -1,0 +1,82 @@
+{
+  "name": {
+    "en": "Dreame FP10",
+    "de": "Dreame FP10",
+    "fr": "Dreame FP10",
+    "es": "Dreame FP10",
+    "it": "Dreame FP10"
+  },
+  "class": "airpurifier",
+  "images": {
+    "small": "{{driverAssetsPath}}/small.png",
+    "large": "{{driverAssetsPath}}/large.png",
+    "xlarge": "{{driverAssetsPath}}/xlarge.png"
+  },
+  "capabilities": [
+    "onoff",
+    "fan_speed",
+    "fp10_mode",
+    "measure_pm25",
+    "measure_humidity",
+    "measure_temperature",
+    "fp10_air_quality",
+    "fp10_hepa_filter",
+    "fp10_hepa_days",
+    "fp10_hair_filter",
+    "fp10_hair_days",
+    "fp10_brightness",
+    "fp10_child_lock",
+    "fp10_breathe",
+    "fp10_sound",
+    "fp10_self_clean_status"
+  ],
+  "pair": [
+    {
+      "id": "login"
+    },
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "options": {
+        "title": {
+          "en": "Select FP10",
+          "de": "FP10 auswählen",
+          "fr": "Sélectionner le FP10",
+          "es": "Seleccionar FP10",
+          "it": "Seleziona FP10"
+        }
+      },
+      "navigation": {
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices",
+      "options": {
+        "title": {
+          "en": "Devices added",
+          "de": "Geräte hinzugefügt",
+          "fr": "Appareils ajoutés",
+          "es": "Dispositivos añadidos",
+          "it": "Dispositivi aggiunti"
+        }
+      }
+    }
+  ],
+  "repair": [
+    {
+      "id": "login_credentials",
+      "template": "login_credentials",
+      "options": {
+        "title": {
+          "en": "Reconnect Dreame Account",
+          "de": "Dreame-Konto erneut verbinden",
+          "fr": "Reconnecter le compte Dreame",
+          "es": "Volver a conectar la cuenta Dreame",
+          "it": "Riconnetti l'account Dreame"
+        }
+      }
+    }
+  ]
+}
