@@ -928,6 +928,7 @@ class DreameVacuumDevice extends Homey.Device {
     this._lastWaypointId = null;      // waypoint id for trigger matching
     this._lastDreameState = null;     // raw dreame state value for transition detection
     this._lastDreameStatus = null;    // raw STATUS (4-1) value for zone completion detection
+    this._lastTaskStatus = null;      // raw TASK_STATUS (4-7); non-zero while a task (incl. mop washes) is active
     this._stopAfterZone = false;      // stop in place after zone cleaning (set by flow card)
     this._stopAfterWaypoint = false;  // stop in place after waypoint arrival (set by flow card)
 
@@ -1556,6 +1557,40 @@ class DreameVacuumDevice extends Homey.Device {
     this._adjustPolling();
   }
 
+  // Unknown task status (models that never report 4-7) is treated as not active.
+  _isTaskActive() {
+    return Number.isFinite(this._lastTaskStatus) && this._lastTaskStatus !== 0;
+  }
+
+  _fireCleaningFinished() {
+    this._wasCleaningSession = false;
+    // Fallback for room-finished if the STATUS 18→3 transition was missed
+    if (this._cleaningRoomIds.length > 0) this._fireRoomFinishedTriggers();
+    const area = this.getCapabilityValue('dreame_cleaned_area') || 0;
+    const time = this.getCapabilityValue('dreame_cleaning_time') || 0;
+
+    const finishedCard = this.homey.flow.getDeviceTriggerCard('cleaning_finished');
+    finishedCard.trigger(this, { cleaned_area: area, cleaning_time: time })
+      .catch(e => this.error('Cleaning finished trigger:', e));
+
+    if (this._wasZoneCleaning) {
+      const zoneName = this._lastZoneName || '';
+      const zoneId = this._lastZoneId || '';
+      const zoneFinishedCard = this.homey.flow.getDeviceTriggerCard('zone_cleaning_finished');
+      zoneFinishedCard.trigger(this,
+        { cleaned_area: area, cleaning_time: time, zone_name: zoneName },
+        { zone_name: zoneName, zone_id: zoneId }
+      ).catch(e => this.error('Zone cleaning finished trigger:', e));
+      this._wasZoneCleaning = false;
+      this._lastZoneName = null;
+      this._lastZoneId = null;
+    }
+
+    if (this._wasCruisingPoint) {
+      this._fireWaypointArrivedTrigger();
+    }
+  }
+
   /**
    * Apply a single property update to capabilities.
    * Shared between MQTT push and HTTP poll — single source of truth.
@@ -1591,33 +1626,14 @@ class DreameVacuumDevice extends Homey.Device {
             this._robotPositionRaw = null;
           }
 
-          // Fire cleaning_finished + zone_cleaning_finished when robot reaches CHARGING
+          // Fire cleaning_finished + zone_cleaning_finished when robot reaches CHARGING.
+          // Combo docks (e.g. X50 Master) also charge during mid-clean mop washes; the
+          // task status stays active then, so wait until it reports completion.
           if (homeyState === 'charging' && this._wasCleaningSession) {
-            this._wasCleaningSession = false;
-            // Fallback for room-finished if the STATUS 18→3 transition was missed
-            if (this._cleaningRoomIds.length > 0) this._fireRoomFinishedTriggers();
-            const area = this.getCapabilityValue('dreame_cleaned_area') || 0;
-            const time = this.getCapabilityValue('dreame_cleaning_time') || 0;
-
-            const finishedCard = this.homey.flow.getDeviceTriggerCard('cleaning_finished');
-            finishedCard.trigger(this, { cleaned_area: area, cleaning_time: time })
-              .catch(e => this.error('Cleaning finished trigger:', e));
-
-            if (this._wasZoneCleaning) {
-              const zoneName = this._lastZoneName || '';
-              const zoneId = this._lastZoneId || '';
-              const zoneFinishedCard = this.homey.flow.getDeviceTriggerCard('zone_cleaning_finished');
-              zoneFinishedCard.trigger(this,
-                { cleaned_area: area, cleaning_time: time, zone_name: zoneName },
-                { zone_name: zoneName, zone_id: zoneId }
-              ).catch(e => this.error('Zone cleaning finished trigger:', e));
-              this._wasZoneCleaning = false;
-              this._lastZoneName = null;
-              this._lastZoneId = null;
-            }
-
-            if (this._wasCruisingPoint) {
-              this._fireWaypointArrivedTrigger();
+            if (this._isTaskActive()) {
+              this._diag(`[STATE] Charging during active task ${this._lastTaskStatus} — mid-clean dock visit, finish deferred`, null, 'info');
+            } else {
+              this._fireCleaningFinished();
             }
           }
 
@@ -2130,6 +2146,16 @@ class DreameVacuumDevice extends Homey.Device {
       }
 
       case '4-7': // TASK_STATUS
+        if (typeof value === 'string' && /^\d+$/.test(value.trim())) value = Number(value.trim());
+        if (Number.isFinite(value)) {
+          this._lastTaskStatus = value;
+          // Deferred finish: the robot was already charging when the task completed
+          if (value === 0 && this._wasCleaningSession
+            && this.getCapabilityValue('vacuumcleaner_state') === 'charging') {
+            this._diag('[TASK] Task completed while charging — firing cleaning finished', null, 'info');
+            this._fireCleaningFinished();
+          }
+        }
         if (TASK_STATUS_REVERSE[value] !== undefined) {
           await this.setCapabilityValue('dreame_task_status', TASK_STATUS_REVERSE[value]).catch(this.error);
         }
