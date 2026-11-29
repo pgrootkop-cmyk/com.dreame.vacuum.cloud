@@ -69,6 +69,34 @@
     "switchFloor": {
       "method": "GET",
       "path": "/switchFloor"
+    },
+    "getDevice": {
+      "method": "GET",
+      "path": "/device"
+    },
+    "clean": {
+      "method": "POST",
+      "path": "/clean"
+    },
+    "cleanHome": {
+      "method": "POST",
+      "path": "/cleanHome"
+    },
+    "command": {
+      "method": "POST",
+      "path": "/command"
+    },
+    "resetConsumable": {
+      "method": "POST",
+      "path": "/resetConsumable"
+    },
+    "refreshMap": {
+      "method": "POST",
+      "path": "/refreshMap"
+    },
+    "setRoomSettings": {
+      "method": "PUT",
+      "path": "/roomSettings"
     }
   },
   "tags": {
