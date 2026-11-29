@@ -1,0 +1,56 @@
+{
+  "title": {
+    "en": "Vacuum rooms without mopping"
+  },
+  "titleFormatted": {
+    "en": "Vacuum [[rooms]] without mopping, suction [[suction]], [[repeats]]"
+  },
+  "hint": {
+    "en": "Vacuum only, without mopping. Pick a room, a room pair, or type several room names separated by commas (for example: Kitchen, Hall) and pick that combination."
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=vacuum"
+    },
+    {
+      "type": "autocomplete",
+      "name": "rooms",
+      "title": {
+        "en": "Rooms"
+      },
+      "placeholder": {
+        "en": "Search rooms..."
+      }
+    },
+    {
+      "type": "dropdown",
+      "name": "suction",
+      "title": {
+        "en": "Suction"
+      },
+      "values": [
+        { "id": "room_default", "title": { "en": "Each room's default" } },
+        { "id": "current", "title": { "en": "Current setting" } },
+        { "id": "quiet", "title": { "en": "Quiet" } },
+        { "id": "standard", "title": { "en": "Standard" } },
+        { "id": "strong", "title": { "en": "Strong" } },
+        { "id": "turbo", "title": { "en": "Turbo" } }
+      ]
+    },
+    {
+      "type": "dropdown",
+      "name": "repeats",
+      "title": {
+        "en": "Passes"
+      },
+      "values": [
+        { "id": "room_default", "title": { "en": "Each room's default" } },
+        { "id": "1", "title": { "en": "1 pass" } },
+        { "id": "2", "title": { "en": "2 passes" } },
+        { "id": "3", "title": { "en": "3 passes" } }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "title": {
+    "en": "Clean rooms by name"
+  },
+  "titleFormatted": {
+    "en": "Clean rooms named [[names]]: [[mode]], suction [[suction]], water [[water]]"
+  },
+  "hint": {
+    "en": "Room names separated by commas. Works with tags and variables."
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=vacuum"
+    },
+    {
+      "type": "text",
+      "name": "names",
+      "title": {
+        "en": "Room names"
+      },
+      "placeholder": {
+        "en": "Kitchen, Hall"
+      }
+    },
+    {
+      "type": "dropdown",
+      "name": "mode",
+      "title": {
+        "en": "Cleaning mode"
+      },
+      "values": [
+        { "id": "room_default", "title": { "en": "Each room's default" } },
+        { "id": "current", "title": { "en": "Current setting" } },
+        { "id": "sweeping", "title": { "en": "Vacuum" } },
+        { "id": "sweeping_and_mopping", "title": { "en": "Vacuum and mop" } },
+        { "id": "mopping", "title": { "en": "Mop" } },
+        { "id": "mopping_after_sweeping", "title": { "en": "Vacuum, then mop" } }
+      ]
+    },
+    {
+      "type": "dropdown",
+      "name": "suction",
+      "title": {
+        "en": "Suction"
+      },
+      "values": [
+        { "id": "room_default", "title": { "en": "Each room's default" } },
+        { "id": "current", "title": { "en": "Current setting" } },
+        { "id": "quiet", "title": { "en": "Quiet" } },
+        { "id": "standard", "title": { "en": "Standard" } },
+        { "id": "strong", "title": { "en": "Strong" } },
+        { "id": "turbo", "title": { "en": "Turbo" } }
+      ]
+    },
+    {
+      "type": "dropdown",
+      "name": "water",
+      "title": {
+        "en": "Water volume"
+      },
+      "values": [
+        { "id": "room_default", "title": { "en": "Each room's default" } },
+        { "id": "current", "title": { "en": "Current setting" } },
+        { "id": "low", "title": { "en": "Low" } },
+        { "id": "medium", "title": { "en": "Medium" } },
+        { "id": "high", "title": { "en": "High" } }
+      ]
+    }
+  ]
+}
