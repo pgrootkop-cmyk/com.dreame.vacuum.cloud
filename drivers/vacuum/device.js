@@ -25,6 +25,7 @@ const POLL_OVERRIDE_GRACE_MS = 15 * 60 * 1000; // cloud cache never overrides fr
 const MAP_REFRESH_INTERVAL = 10 * 60 * 1000; // map refresh while MQTT is down
 const MAP_IDLE_REFRESH_MS = 6 * 60 * 60 * 1000; // periodic map refresh while idle
 const MAP_AFTER_CLEAN_DELAY_MS = 90 * 1000; // re-read map/rooms after a finished clean
+const MAP_LIST_REFRESH_MIN_MS = 10 * 60 * 1000; // throttle map-list refreshes for unknown floors
 const MQTT_RESTART_DELAY = 30 * 60 * 1000; // full MQTT restart after giving up
 const KEEP_ALIVE_MS = 60 * 1000; // dock sensor heartbeat on DOCK_STATUS models
 const SESSION_TICK_MS = 30 * 1000;
@@ -87,6 +88,16 @@ const PROBE_PROPS = (() => {
     return { siid, piid };
   });
 })();
+
+/** OBJECT_NAME (6-3) as "path[,key]": MQTT sends that string, the cloud cache may send a list. */
+function objectNameFromValue(value) {
+  let v = value;
+  if (typeof v === 'string' && v.trim().startsWith('[')) {
+    try { v = JSON.parse(v); } catch (_) { /* keep the string */ }
+  }
+  if (Array.isArray(v)) return v.length ? String(v[0]) : null;
+  return v ? String(v) : null;
+}
 
 const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
 const key = (p) => `${p.siid}-${p.piid}`;
@@ -700,7 +711,7 @@ class DreameVacuumDevice extends Homey.Device {
   }
 
   async _applyConsumable(def, field, v) {
-    if (v === null) return;
+    if (v === null || !this._consumableSupported(def)) return;
     const entry = this._consumables[def.key] || {};
     entry[field] = v;
     this._consumables[def.key] = entry;
@@ -1010,7 +1021,7 @@ class DreameVacuumDevice extends Homey.Device {
         PROP.DIRTY_WATER_TANK_STATUS, PROP.DUST_BAG_STATUS, PROP.DETERGENT_STATUS, PROP.HOT_WATER_STATUS,
         PROP.MOP_PAD_INSTALLED, PROP.DUST_COLLECTION, PROP.TOTAL_CLEANED_AREA, PROP.OFF_PEAK_CHARGING,
         PROP.AUTO_DUST_COLLECTING, PROP.AUTO_EMPTY_FREQUENCY, PROP.DND_TASK, PROP.AUTO_WATER_REFILLING,
-        ...C.CONSUMABLES.flatMap(c => [c.percent, c.hours]),
+        ...C.CONSUMABLES.filter(c => this._consumableSupported(c)).flatMap(c => [c.percent, c.hours]),
       ].filter(ok));
     }
     return props;
@@ -1029,6 +1040,12 @@ class DreameVacuumDevice extends Homey.Device {
       const props = this._pollProps();
       const requestedAt = Date.now();
       const results = await api.getPropertiesFromCloud(this._did, props);
+      if (this._pollCycle === 1 && !this._loggedOnce.has('poll-coverage')) {
+        // Once per start: which slow-cycle properties the cloud cache could not answer
+        const ok = new Set((results || []).filter(r => r && r.code === 0).map(r => key(r)));
+        const missing = props.map(key).filter(k => !ok.has(k));
+        this._warnOnce('poll-coverage', `[POLL] Cloud cache answered ${ok.size}/${props.length} properties${missing.length ? `; no value for ${missing.join(', ')}` : ''}`);
+      }
       this._noteCacheMisses(results);
       await this._ingest(results, 'poll', requestedAt);
       await this._watchdog(api);
@@ -1345,7 +1362,7 @@ class DreameVacuumDevice extends Homey.Device {
       // Fall back to the object name in the cloud cache (Tasshack map.py) or the last known one
       try {
         const [r] = await api.getPropertiesFromCloud(this._did, [PROP.OBJECT_NAME]);
-        if (r && r.code === 0 && r.value) objectName = String(r.value);
+        if (r && r.code === 0 && r.value) objectName = objectNameFromValue(r.value);
       } catch (_) { /* ignore */ }
     }
     if (!objectName) objectName = this.getStoreValue('mapObjectName');
@@ -1394,9 +1411,14 @@ class DreameVacuumDevice extends Homey.Device {
     const lang = this._getLanguage();
     let rooms = MapCodec.extractRooms(base, { lang });
     if (!rooms.length && saved) rooms = MapCodec.extractRooms(decoded, { lang });
-    // Version-3 maps identify their saved map (floor) by saveMapId (Tasshack map.py:5023-5024)
-    const saveMapId = decoded.version === 3 && decoded.json && decoded.json.saveMapId != null ? Number(decoded.json.saveMapId) : null;
-    const mapId = Number.isFinite(saveMapId) ? saveMapId : (MapCodec.extractMapId(decoded) ?? MapCodec.extractMapId(base));
+    // Floor = saved map id, like Tasshack: saveMapId on version-3 maps (map.py:5023), otherwise
+    // the id of the embedded saved map (rism, map.py:4784). The live frame's own header id
+    // changes between uploads and must never be used as a floor id (it created phantom floors).
+    let mapId = null;
+    if (decoded.version === 3 && decoded.json && decoded.json.saveMapId != null) mapId = Number(decoded.json.saveMapId);
+    else if (saved) mapId = MapCodec.extractMapId(saved);
+    if (!Number.isFinite(mapId)) mapId = null;
+    const frameMapId = MapCodec.extractMapId(decoded);
     this._mapCache = { decoded, base, mapId };
     if (rooms.length) {
       this._rooms = rooms;
@@ -1406,7 +1428,7 @@ class DreameVacuumDevice extends Homey.Device {
     this._chargerRoomId = charger ? MapCodec.segmentAtWorld(base, charger.x, charger.y, { radius: 10 }) : null;
     const active = MapCodec.activeSegments(decoded);
     if (active && active.length) this._activeSegments = active;
-    if (source === 'download') this.log(`[MAP] Map decoded: ${base.width}x${base.height}, ${rooms.length} rooms${mapId != null ? `, map ${mapId}` : ''}`);
+    if (source === 'download') this.log(`[MAP] Map decoded: ${base.width}x${base.height}, ${rooms.length} rooms, saved map ${mapId ?? '-'} (frame ${frameMapId ?? '-'})`);
     return true;
   }
 
@@ -2197,10 +2219,24 @@ class DreameVacuumDevice extends Homey.Device {
   // Consumables
   // ════════════════════════════════════════════════════════════════════════
 
+  /**
+   * Parts this model has (Tasshack capabilities): optional parts need their capability, sensors
+   * and mop pads can be disabled per model. Unsupported parts often still answer 0 %.
+   */
+  _consumableSupported(def) {
+    if (!def) return false;
+    if (this._unsupportedProps.has(key(def.percent))) return false;
+    const optional = this._model.consumables || {};
+    if (Object.prototype.hasOwnProperty.call(optional, def.key)) return !!optional[def.key];
+    if (def.key === 'sensor') return this._model.sensorConsumable !== false;
+    if (def.key === 'mop_pad') return this._model.mopConsumable !== false;
+    return true;
+  }
+
   getConsumables() {
     const threshold = this.getSetting('consumable_threshold') || 10;
     return C.CONSUMABLES
-      .filter(c => this._consumables[c.key] && this._consumables[c.key].percent != null)
+      .filter(c => this._consumableSupported(c) && this._consumables[c.key] && this._consumables[c.key].percent != null)
       .map((c) => {
         const v = this._consumables[c.key];
         return {
@@ -2307,8 +2343,13 @@ class DreameVacuumDevice extends Homey.Device {
     await this._syncProbeCapabilities();
   }
 
-  async _migrateToMultiFloor() {
-    const mapId = this._currentMapId ?? (this._mapCache ? this._mapCache.mapId : null) ?? 0;
+  /**
+   * First switch to multi-floor: the single-floor zones and waypoints belong to the current saved
+   * map. Deferred until that id is known (map list curr_id or the saved map in the current map).
+   */
+  async _migrateToMultiFloor(currentId = null) {
+    const mapId = currentId ?? (this._mapCache ? this._mapCache.mapId : null);
+    if (mapId == null) return;
     if (!this._floorMaps[mapId]) {
       this._floorMaps[mapId] = {
         mapId, name: 'Floor 1', rooms: this._rooms || [], mapObjectName: this.getStoreValue('mapObjectName') || '',
@@ -2334,9 +2375,13 @@ class DreameVacuumDevice extends Homey.Device {
 
   async _updateFloorFromMap(mapId, objectName, full) {
     if (!this._floorMaps[mapId]) {
-      this._floorMaps[mapId] = {
-        mapId, name: `Floor ${Object.keys(this._floorMaps).length + 1}`, rooms: [], mapObjectName: '',
-      };
+      // Only the robot's saved-map list defines floors: refresh it instead of inventing one
+      if (Date.now() - (this._lastMapListRefresh || 0) > MAP_LIST_REFRESH_MIN_MS) {
+        this._lastMapListRefresh = Date.now();
+        this.log(`[FLOOR] Saved map ${mapId} is not a known floor; refreshing the map list`);
+        this._probeMultiFloor().catch(e => this._warn(`[FLOOR] Map list refresh failed: ${e.message}`));
+      }
+      return;
     }
     if (this._rooms.length) this._floorMaps[mapId].rooms = this._rooms;
     this._floorMaps[mapId].mapObjectName = objectName;
@@ -2385,6 +2430,9 @@ class DreameVacuumDevice extends Homey.Device {
     if (discovered.size === 0) {
       this._warn(`[FLOOR] Map list had ${saved.length} entries but none could be decoded; keeping the known floors`);
       return;
+    }
+    if (!this.getStoreValue('floorMigrated') && json.curr_id != null && discovered.has(Number(json.curr_id))) {
+      await this._migrateToMultiFloor(Number(json.curr_id));
     }
     let changed = false;
     for (const [mapId, d] of discovered) {
@@ -2446,7 +2494,7 @@ class DreameVacuumDevice extends Homey.Device {
       cleanedArea: this.getCapabilityValue('dreame_cleaned_area'),
       cleaningTime: this.getCapabilityValue('dreame_cleaning_time'),
       progress: this.hasCapability('dreame_cleaning_progress') ? this.getCapabilityValue('dreame_cleaning_progress') : null,
-      paused: p.paused,
+      paused: p.paused || p.washingPaused,
     };
   }
 
