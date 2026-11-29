@@ -40,6 +40,12 @@
           }
         },
         {
+          "id": "adaptation_without_route",
+          "title": {
+            "en": "Adaptation without Route"
+          }
+        },
+        {
           "id": "vacuum_and_mop",
           "title": {
             "en": "Vacuum and Mop"
@@ -49,6 +55,12 @@
           "id": "ignore",
           "title": {
             "en": "Ignore"
+          }
+        },
+        {
+          "id": "cross",
+          "title": {
+            "en": "Cross"
           }
         }
       ]
