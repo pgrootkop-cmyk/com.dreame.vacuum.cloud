@@ -88,5 +88,8 @@
   },
   "1.0.4": {
     "en": "App Store review feedback\n\n- Removed the Homey API permission: widgets now resolve their device natively, with no extra permissions.\n- Rewrote the App Store readme and description."
+  },
+  "1.1.0": {
+    "en": "A big reliability update with new ways to clean\n\n- More reliable connection: every vacuum gets its own live connection, logging in no longer risks locking your Dreame account, and the server region is detected automatically when you add a vacuum.\n- The vacuum state is now accurate on all models, including the newest ones: cleaning, paused, returning, docked, charging and errors.\n- Cleaning rooms is easier: type any combination of rooms (\"Kitchen, Hall\"), give rooms their own suction, water and passes, or use the new \"Vacuum rooms\" and \"Mop rooms\" cards.\n- New flow cards: clean the whole home, clean rooms by name, pause, resume, stop, stop drying, off-peak charging, auto-drying, max suction, refresh the map, reset any part and \"part needs replacing\".\n- Triggers for rooms, zones, waypoints and \"Cleaning finished\" now fire once per clean, also for cleans started from the Dreame app.\n- Maps work on more models, including the encrypted maps of the newest robots, and multi-floor homes switch to the right floor before cleaning.\n- New Rooms widget; the map and consumables widgets show more.\n- Now also in Dutch and German."
   }
 }
