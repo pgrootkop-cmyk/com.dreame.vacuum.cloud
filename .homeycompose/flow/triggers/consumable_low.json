@@ -6,7 +6,7 @@
     "en": "A consumable is running low"
   },
   "hint": {
-    "en": "Triggers when a consumable drops below the alert threshold"
+    "en": "Triggers when a consumable's remaining life drops to the alert threshold or below. Set the threshold in the device settings."
   },
   "tokens": [
     {

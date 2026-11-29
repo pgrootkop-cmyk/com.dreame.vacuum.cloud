@@ -6,8 +6,9 @@
     "en": "[[room]] cleaning finished"
   },
   "hint": {
-    "en": "Triggers when the vacuum finishes cleaning a specific room (returns to dock, pauses, or moves to next room)"
+    "en": "Triggers when the vacuum finishes cleaning a room. Choose 'Any room' to trigger for every room."
   },
+  "highlight": true,
   "tokens": [
     {
       "name": "room_name",

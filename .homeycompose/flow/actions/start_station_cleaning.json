@@ -6,7 +6,7 @@
     "en": "Clean the base station (washboard)"
   },
   "hint": {
-    "en": "Starts cleaning the wash board of the base station. Only works on docks with a self-wash base."
+    "en": "Start cleaning the washboard of the base station. Only works on docks with a self-wash base."
   },
   "args": [
     {

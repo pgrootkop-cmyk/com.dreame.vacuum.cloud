@@ -8,6 +8,7 @@
   "hint": {
     "en": "Pause the current cleaning task. The vacuum stays in place and can be resumed."
   },
+  "highlight": true,
   "args": [
     {
       "name": "device",
