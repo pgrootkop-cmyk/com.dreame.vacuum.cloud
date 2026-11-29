@@ -32,7 +32,7 @@ const MAP_LIST_REFRESH_MIN_MS = 10 * 60 * 1000; // throttle map-list refreshes f
 const MQTT_RESTART_DELAY = 30 * 60 * 1000; // full MQTT restart after giving up
 const KEEP_ALIVE_MS = 60 * 1000; // dock sensor heartbeat on DOCK_STATUS models
 const SESSION_TICK_MS = 30 * 1000;
-const PROBE_VERSION = 7; // v7: robust relay probe + model data (re-probe on upgrade)
+const PROBE_VERSION = 8; // v7: robust relay probe + model data; v8: MAP_SAVING 13-1 (map version 0)
 
 // Props read via the relay when MQTT is silent or the cloud cache misses them
 const CORE_PROPS = [PROP.STATE, PROP.ERROR, PROP.BATTERY, PROP.CHARGING_STATUS, PROP.STATUS, PROP.TASK_STATUS, PROP.FAULTS];
@@ -83,7 +83,7 @@ const PROBE_PROPS = (() => {
   const keys = new Set([
     ...Object.keys(PROBE_CAPABILITIES), '4-50', '28-5', '4-58', '4-48', '15-1', '15-2', '27-1', '4-6',
     '4-61', '4-41', '4-26', '4-45', '4-18', '14-4', '2-1', '3-1', '4-63', '4-23', '4-33', '5-1', '5-4',
-    '4-51', '4-52', '28-1', '4-105', '28-22', '27-27', '4-5',
+    '4-51', '4-52', '28-1', '4-105', '28-22', '27-27', '4-5', '13-1',
     ...C.CONSUMABLES.flatMap(c => [`${c.percent.siid}-${c.percent.piid}`, `${c.hours.siid}-${c.hours.piid}`]),
   ]);
   return [...keys].map((k) => {
@@ -1199,6 +1199,7 @@ class DreameVacuumDevice extends Homey.Device {
       return;
     }
     const unsupported = PROBE_PROPS.map(key).filter(k => !byKey.has(k) || byKey.get(k).code !== 0);
+    const mapVersionBefore = this.getMapOptions().mapVersion;
     this._unsupportedProps = new Set(unsupported);
     this._probeComplete = true;
     await this.setStoreValue('unsupportedProps', unsupported);
@@ -1206,7 +1207,9 @@ class DreameVacuumDevice extends Homey.Device {
     await this._ingest(results, 'relay');
     await this._syncProbeCapabilities();
     this._registerCapabilityListeners();
-    this._warn(`[PROBE] Done: ${PROBE_PROPS.length - unsupported.length}/${PROBE_PROPS.length} properties supported; mopPadLifting=${this._mopPadLifting()}, selfWash=${this._hasSelfWashBase()}, customizedCleaning=${!this._unsupportedProps.has('4-26')}`);
+    // A robot without lidar turned out to need map version 0: decode the cached map again
+    if (this.getMapOptions().mapVersion !== mapVersionBefore) this._loadCachedMap();
+    this._warn(`[PROBE] Done: ${PROBE_PROPS.length - unsupported.length}/${PROBE_PROPS.length} properties supported; mopPadLifting=${this._mopPadLifting()}, selfWash=${this._hasSelfWashBase()}, customizedCleaning=${!this._unsupportedProps.has('4-26')}, mapVersion=${this.getMapOptions().mapVersion}`);
   }
 
   /** Dock sensors only report while a client keeps 14-4 alive (Tasshack DOCK_STATUS models). */
@@ -1436,8 +1439,15 @@ class DreameVacuumDevice extends Homey.Device {
   // Map
   // ════════════════════════════════════════════════════════════════════════
 
-  _mapOptions() {
-    return { iv: this._model.mapIv, mapVersion: this._model.mapVersion || undefined };
+  /**
+   * Map decoding options (also used by app.getRenderedMap). The version is Tasshack's map_version
+   * (map.py:1847-1858): 0 on robots without lidar, which are the ones that report MAP_SAVING 13-1
+   * (types.py lidar_navigation), else the model's version; null for an unknown model, so MapCodec
+   * detects it. Version 0 must reach MapCodec as 0 (`|| undefined` turned it into "unknown").
+   */
+  getMapOptions() {
+    const mapVersion = this._probeSupports(key(PROP.MAP_SAVING)) ? 0 : this._model.mapVersion;
+    return { iv: this._model.mapIv, mapVersion };
   }
 
   _getLanguage() {
@@ -1528,12 +1538,12 @@ class DreameVacuumDevice extends Homey.Device {
   _processMap(full, { source }) {
     let decoded;
     try {
-      decoded = MapCodec.decode(full, this._mapOptions());
+      decoded = MapCodec.decode(full, this.getMapOptions());
     } catch (e) {
       decoded = null;
     }
     if (!decoded) return false;
-    const saved = MapCodec.decodeSaved(decoded, this._mapOptions());
+    const saved = MapCodec.decodeSaved(decoded, this.getMapOptions());
     const base = saved || decoded;
     const lang = this._getLanguage();
     let rooms = MapCodec.extractRooms(base, { lang });
@@ -1583,7 +1593,7 @@ class DreameVacuumDevice extends Homey.Device {
   _handleMapFrame(value) {
     let frame;
     try {
-      frame = MapCodec.decode(String(value), this._mapOptions());
+      frame = MapCodec.decode(String(value), this.getMapOptions());
     } catch (_) {
       frame = null;
     }
@@ -2829,12 +2839,12 @@ class DreameVacuumDevice extends Homey.Device {
         if (entry.rismobj) incomplete = true;
         continue;
       }
-      const decoded = MapCodec.decode(entry.map, this._mapOptions());
+      const decoded = MapCodec.decode(entry.map, this.getMapOptions());
       if (!decoded) {
         incomplete = true;
         continue;
       }
-      const base = MapCodec.decodeSaved(decoded, this._mapOptions()) || decoded;
+      const base = MapCodec.decodeSaved(decoded, this.getMapOptions()) || decoded;
       const mapId = MapCodec.extractMapId(decoded) ?? MapCodec.extractMapId(base);
       if (mapId == null) {
         incomplete = true;

@@ -300,3 +300,31 @@ test('vacuum data for the settings page and widgets does not contain the map key
   assert.ok(!JSON.stringify(data).includes('FeOBSpy0kY8vEQOz'));
   await app.onUninit();
 });
+
+test('the rendered map is decoded with the device map options (map version 0 stays 0)', async (t) => {
+  const MapCodec = require('../lib/MapCodec');
+  const B = require('./fixtures/map/builder');
+  const decode = MapCodec.decode;
+  const seen = [];
+  MapCodec.decode = (raw, opts) => {
+    seen.push(opts);
+    return decode(raw, opts);
+  };
+  t.after(() => { MapCodec.decode = decode; });
+  const app = await startApp(makeHomey({ settings: {} }));
+  const store = { model: 'dreame.vacuum.r2449a', mapRawBase64: B.encodeMap(B.legacyHouse()) };
+  const device = {
+    getData: () => ({ id: '790067509' }),
+    getCurrentMapId: () => null,
+    isMultiFloor: () => false,
+    getStoreValue: k => store[k],
+    getMapOptions: () => ({ iv: 'NRwnBj5FsNPgBNbT', mapVersion: 0 }), // a robot without lidar
+    getRooms: () => [],
+    getRobotPosition: () => null,
+  };
+  app._getDevices = () => [device];
+  const map = await app.getRenderedMap('790067509', 'dreame_light', null);
+  assert.ok(map && map.width > 0);
+  assert.deepStrictEqual(seen, [{ iv: 'NRwnBj5FsNPgBNbT', mapVersion: 0 }]);
+  await app.onUninit();
+});

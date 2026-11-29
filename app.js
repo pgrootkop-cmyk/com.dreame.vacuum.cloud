@@ -5,7 +5,6 @@ const DreameApi = require('./lib/DreameApi');
 const DreameMqtt = require('./lib/DreameMqtt');
 const MapCodec = require('./lib/MapCodec');
 const MapRenderer = require('./lib/MapRenderer');
-const Models = require('./lib/models');
 
 // Rejected sign-in, kept across app restarts: { kind, at, credentials (SHA-256), message, ... }.
 // Never contains the password or a token (DreameApi.exportAuthLatch).
@@ -398,8 +397,8 @@ class DreameApp extends Homey.App {
     const viewOther = mapId != null && device.isMultiFloor() && mapId !== active;
     const raw = viewOther ? device.getStoreValue(`floorMapRaw_${mapId}`) : device.getStoreValue('mapRawBase64');
     if (!raw) return null;
-    const model = Models.getModelInfo(device.getStoreValue('model') || '', device.getStoreValue('firmwareVersion'));
-    const decoded = MapCodec.decode(raw, { iv: model.mapIv, mapVersion: model.mapVersion || undefined });
+    // The device's own options: model IV, and map version 0 for robots without lidar
+    const decoded = MapCodec.decode(raw, device.getMapOptions());
     if (!decoded) return null;
     const rooms = viewOther ? device.getFloorRooms(mapId) : device.getRooms();
     const result = MapRenderer.render(decoded, { rooms, palette: colorScheme || 'dreame_light' });

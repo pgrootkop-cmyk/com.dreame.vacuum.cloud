@@ -4,6 +4,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const MapCodec = require('../lib/MapCodec');
+const Models = require('../lib/models');
+const B = require('./fixtures/map/builder');
 const {
   boot, settle, DOCKED, sets,
 } = require('./device-harness');
@@ -218,4 +220,37 @@ test('current-floor downloads are stored once; a floor change keeps the old map 
   assert.equal(dev.getStoreValue('floorMapRaw_2'), 'MAP2 LIVE');
   assert.equal(dev.getStoreValue('floorMapRaw_1'), undefined);
   assert.equal(dev.getCurrentMapId(), 1);
+});
+
+test('map version: 0 for robots that report MAP_SAVING 13-1 (no lidar), else the model version; 0 stays 0', async () => {
+  const mapRawBase64 = B.encodeMap(B.legacyHouse());
+  const modelVersion = Models.getModelInfo('dreame.vacuum.r2253w', '4.3.9_1881').mapVersion;
+  assert.ok(modelVersion >= 1);
+
+  const lidar = await boot({ store: { mapRawBase64 } }); // probe: 13-1 unsupported
+  assert.strictEqual(lidar.dev.getMapOptions().mapVersion, modelVersion);
+  assert.strictEqual(lidar.dev._mapCache.decoded.version, modelVersion);
+
+  const noLidar = await boot({ store: { mapRawBase64, unsupportedProps: [] } }); // 13-1 answered
+  assert.strictEqual(noLidar.dev.getMapOptions().mapVersion, 0);
+  assert.strictEqual(noLidar.dev._mapCache.decoded.version, 0); // not "unknown" (was `|| undefined`)
+
+  const unknown = await boot({ store: { model: 'dreame.vacuum.zz999z' } });
+  assert.strictEqual(unknown.dev.getMapOptions().mapVersion, null); // MapCodec detects it
+});
+
+test('the probe that finds MAP_SAVING decodes the cached map again as version 0', async () => {
+  const store = { probeComplete: false, unsupportedProps: [], mapRawBase64: B.encodeMap(B.legacyHouse()) };
+  // First start: the robot does not answer, so the probe stays pending (lidar assumed)
+  const first = await boot({ store });
+  assert.notStrictEqual(first.dev._mapCache.decoded.version, 0);
+  const probeCall = first.api.calls.find(c => c[0] === 'relay');
+  assert.ok(probeCall && probeCall[1].split(',').includes('13-1'), 'the probe asks for 13-1');
+  // Next start: the robot answers every property, 13-1 included
+  const relay = Object.fromEntries(probeCall[1].split(',').map(k => [k, 0]));
+  Object.assign(relay, { '2-1': 13, '3-1': 100 });
+  const { dev } = await boot({ store, relay });
+  assert.strictEqual(dev._probeComplete, true);
+  assert.strictEqual(dev.getMapOptions().mapVersion, 0);
+  assert.strictEqual(dev._mapCache.decoded.version, 0);
 });

@@ -188,9 +188,9 @@ const BASE_STORE = {
   firmwareVersion: '4.3.9_1881',
   bindDomain: 'bd',
   masterUid: 'm',
-  probeVersion: 7,
+  probeVersion: 8,
   probeComplete: true,
-  unsupportedProps: [],
+  unsupportedProps: ['13-1'], // a lidar robot: no MAP_SAVING
 };
 
 // Docked and charged, CleanGenius on, grouped 4-23: sweeping & mopping (lifting swap), 20 m², water 2
