@@ -266,3 +266,13 @@ test('the cloud-cache coverage line is a warning only when properties are missin
   const full = await boot({ cloud: { ...Object.fromEntries(requested.map(k => [k, 0])), ...DOCKED } });
   assert.deepEqual(coverage(full.dev), [`[POLL] Cloud cache answered all ${requested.length} properties`]);
 });
+
+test('the [INIT] line shows the multi-floor state Homey uses, not only the robot flag', async () => {
+  const init = dev => dev.logs.find(l => l.startsWith('[INIT]'));
+  const off = await boot({ store: { ...FLOORS }, settings: { multi_floor_enabled: false } });
+  assert.match(init(off.dev), /multiFloor=false \(robot: on, off in device settings\),/);
+  const on = await boot({ store: { ...FLOORS } });
+  assert.match(init(on.dev), /multiFloor=true,/);
+  const single = await boot();
+  assert.match(init(single.dev), /multiFloor=false,/);
+});

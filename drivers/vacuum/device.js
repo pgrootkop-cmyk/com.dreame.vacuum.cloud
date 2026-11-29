@@ -180,7 +180,9 @@ class DreameVacuumDevice extends Homey.Device {
     this._session = new SessionTracker();
 
     this._loadModelInfo();
-    this.log(`[INIT] ${this.getStoreValue('model') || 'unknown model'}, multiFloor=${this._multiFloor}, floors=${Object.keys(this._floorMaps).length}, rooms=${this._rooms.length}, probe=${this._probeComplete ? 'done' : 'pending'}`);
+    // What Homey uses: the robot's multi-floor flag only counts while the device setting allows it
+    const multiFloor = `${this.isMultiFloor()}${this._multiFloor && !this.isMultiFloor() ? ' (robot: on, off in device settings)' : ''}`;
+    this.log(`[INIT] ${this.getStoreValue('model') || 'unknown model'}, multiFloor=${multiFloor}, floors=${Object.keys(this._floorMaps).length}, rooms=${this._rooms.length}, probe=${this._probeComplete ? 'done' : 'pending'}`);
 
     if (this.getStoreValue('probeVersion') !== PROBE_VERSION) {
       // Earlier probes could complete on an empty relay answer and wrongly mark properties
