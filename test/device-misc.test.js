@@ -94,11 +94,16 @@ test('custom-mopping-route robots get wetness 100 / 200 / 400 (review #21)', asy
 });
 
 test('vacuum-then-mop is hidden and refused on models without it (review #26)', async () => {
-  const { dev } = await boot();
-  assert.ok(dev.getSupports().cleaningModes.includes('mopping_after_sweeping')); // unknown flag: allowed
-  dev._model = { ...dev._model, moppingAfterSweeping: false };
-  assert.ok(!dev.getSupports().cleaningModes.includes('mopping_after_sweeping'));
-  await assert.rejects(dev.setCleaningMode('mopping_after_sweeping'), { message: 'Vacuum, then mop is not available on your vacuum.' });
+  const withIt = await boot(); // r2253w has MOPPING_AFTER_SWEEPING
+  assert.ok(withIt.dev.getSupports().cleaningModes.includes('mopping_after_sweeping'));
+  const without = await boot({ store: { model: 'dreame.vacuum.r2438a', firmwareVersion: '4.3.9_2000' } });
+  assert.deepEqual(without.dev.getSupports().cleaningModes, ['sweeping', 'mopping', 'sweeping_and_mopping']);
+  without.api.calls.length = 0;
+  await assert.rejects(without.dev.setCleaningMode('mopping_after_sweeping'), { message: 'Vacuum, then mop is not available on your vacuum.' });
+  assert.deepEqual(sets(without.api), []);
+  // Before the model data had the flag (undefined): still offered
+  without.dev._model = { ...without.dev._model, moppingAfterSweeping: undefined };
+  assert.ok(without.dev.getSupports().cleaningModes.includes('mopping_after_sweeping'));
 });
 
 test('no MQTT client is created for a device removed while connecting (review #19)', async () => {
