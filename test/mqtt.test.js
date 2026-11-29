@@ -72,7 +72,9 @@ test('stable client id per device instance', () => {
 
 test('connect subscribes with a topic list mqtt.js accepts, and retries when subscribing fails', async () => {
   const EventEmitter = require('events');
-  const { validateTopics } = require('../node_modules/mqtt/build/lib/validations.js');
+  // mqtt.js's own topic validation, resolved through the package ("./*" export -> build/*.js),
+  // so it also works in a git worktree that has no node_modules of its own
+  const { validateTopics } = require('mqtt/lib/validations');
   const seen = [];
   let failNext = false;
   const connectAsync = async () => {
