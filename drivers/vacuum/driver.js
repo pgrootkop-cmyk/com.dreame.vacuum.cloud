@@ -2,503 +2,465 @@
 
 const Homey = require('homey');
 const DreameApi = require('../../lib/DreameApi');
+const Rooms = require('../../lib/rooms');
+
+const NONE = '_none';
+const FLOOR_SWITCH_SETTLE_MS = 5000; // the robot needs ~5 s after a floor switch (Tasshack)
+
+/** Capability value, or null when this robot does not have the capability. */
+function cap(device, id) {
+  return device.hasCapability(id) ? device.getCapabilityValue(id) : null;
+}
+
+/** Actions without card-specific logic: card id → (device, args) => Promise. */
+const SIMPLE_ACTIONS = {
+  set_dreame_suction_level: (d, a) => d.setSuctionLevel(a.level),
+  set_dreame_cleaning_mode: (d, a) => d.setCleaningMode(a.mode),
+  set_dreame_water_volume: (d, a) => d.setWaterVolume(a.volume),
+  set_dreame_mopping_type: (d, a) => d.setMoppingType(a.mopping_type),
+  set_cleangenius: (d, a) => d.setCleanGenius(a.level),
+  set_cleangenius_mode: (d, a) => d.setCleanGeniusMode(a.method),
+  set_cleaning_route: (d, a) => d.setCleaningRoute(a.route),
+  set_mop_wash_frequency: (d, a) => d.setMopWashFrequency(a.frequency),
+  set_carpet_sensitivity: (d, a) => d.setCarpetSensitivity(a.sensitivity),
+  set_carpet_cleaning: (d, a) => d.setCarpetCleaning(a.mode),
+  set_mop_wash_level: (d, a) => d.setMopWashLevel(a.level),
+  set_water_temperature: (d, a) => d.setWaterTemperature(a.temperature),
+  set_auto_empty_frequency: (d, a) => d.setAutoEmptyFrequency(a.frequency),
+  set_mop_pressure: (d, a) => d.setMopPressure(a.pressure),
+  set_drying_time: (d, a) => d.setDryingTime(a.hours),
+  set_volume: (d, a) => d.setVolume(a.volume),
+  set_auto_drying: (d, a) => d.setAutoDrying(a.state === 'on'),
+  set_max_suction: (d, a) => d.setMaxSuction(a.state === 'on'),
+  set_off_peak_charging: (d, a) => d.setOffPeakCharging(a.state === 'on'),
+  set_off_peak_charging_window: (d, a) => d.setOffPeakChargingWindow(a.start, a.end, true),
+  vacuum_locate: d => d.locate(),
+  pause_vacuum: d => d.pauseCleaning(),
+  resume_cleaning: d => d.resumeCleaning(),
+  stop_vacuum: d => d.stopCleaning(),
+  start_self_clean: d => d.startSelfClean(),
+  start_drying: d => d.startDrying(),
+  stop_drying: d => d.stopDrying(),
+  start_auto_empty: d => d.startAutoEmpty(),
+  start_draining: d => d.startDraining(),
+  start_station_cleaning: d => d.startStationCleaning(),
+  clear_warning: d => d.clearWarning(),
+  refresh_map: d => d.refreshMap(),
+  clean_whole_home: (d, a) => d.cleanWholeHome({ mode: a.mode, suction: a.suction, water: a.water }),
+  reset_consumable: (d, a) => d.resetConsumableByKey(a.consumable),
+  // Deprecated single-part reset cards
+  reset_main_brush: d => d.resetConsumableByKey('main_brush'),
+  reset_side_brush: d => d.resetConsumableByKey('side_brush'),
+  reset_filter: d => d.resetConsumableByKey('filter'),
+  reset_mop_pad: d => d.resetConsumableByKey('mop_pad'),
+  reset_sensor: d => d.resetConsumableByKey('sensor'),
+};
+
+/** Conditions without card-specific logic: card id → (device, args) => boolean. */
+const SIMPLE_CONDITIONS = {
+  dreame_suction_level_is: (d, a) => cap(d, 'dreame_suction_level') === a.level,
+  dreame_cleaning_mode_is: (d, a) => cap(d, 'dreame_cleaning_mode') === a.mode,
+  dreame_water_volume_is: (d, a) => cap(d, 'dreame_water_volume') === a.volume,
+  dreame_cleangenius_is: (d, a) => cap(d, 'dreame_cleangenius') === a.level,
+  dreame_cleaning_route_is: (d, a) => cap(d, 'dreame_cleaning_route') === a.route,
+  dreame_mop_wash_frequency_is: (d, a) => cap(d, 'dreame_mop_wash_frequency') === a.frequency,
+  carpet_boost_is_on: d => cap(d, 'dreame_carpet_boost') === true,
+  dnd_is_on: d => cap(d, 'dreame_dnd') === true,
+  is_cleaning: d => ['cleaning', 'spot_cleaning'].includes(cap(d, 'vacuumcleaner_state')),
+  is_docked: d => ['docked', 'charging'].includes(cap(d, 'vacuumcleaner_state')),
+  is_charging: d => cap(d, 'vacuumcleaner_state') === 'charging',
+  battery_level_above: (d, a) => (cap(d, 'measure_battery') || 0) > a.percentage,
+  has_error: d => d.hasError(),
+  is_stuck: d => d.isStuck(),
+  // A low or empty tank is still installed
+  water_tank_installed: d => ['installed', 'low_water', 'no_water'].includes(cap(d, 'dreame_water_tank')),
+  dust_bag_full: d => ['full', 'check'].includes(cap(d, 'dreame_dust_bag')) || cap(d, 'alarm_bin_full') === true,
+  dock_state_is: (d, a) => cap(d, 'dreame_dock_cleaning_status') === a.state,
+  operational_state_is: (d, a) => d.getOperationalState() === a.state,
+  consumable_needs_replacing: (d, a) => d.consumableNeedsReplacing(a.consumable),
+};
+
+/** Multi-room cards: card id → cleaning options taken from the card's arguments. */
+const ROOM_SELECTION_ACTIONS = {
+  clean_rooms: a => ({
+    mode: a.mode, suction: a.suction, water: a.water, repeats: a.repeats,
+  }),
+  vacuum_rooms: a => ({
+    mode: 'sweeping', suction: a.suction, water: 'current', repeats: a.repeats,
+  }),
+  mop_rooms: a => ({
+    mode: 'mopping', suction: 'current', water: a.water, repeats: a.repeats,
+  }),
+  start_multi_room_cleaning_simple: () => ({}),
+  // Deprecated: fixed suction/water and a numeric repeat count
+  start_multi_room_cleaning: a => ({
+    mode: a.mode || 'current', suction: a.suction, water: a.water, repeats: a.repeats || 1,
+  }),
+};
 
 class DreameVacuumDriver extends Homey.Driver {
 
   async onInit() {
-    // Register flow card actions
-    this.homey.flow.getActionCard('set_dreame_suction_level')
-      .registerRunListener(async (args) => {
-        await args.device.setSuctionLevel(args.level);
-      });
+    this._registerActions();
+    this._registerConditions();
+    this._registerTriggers();
+  }
 
-    this.homey.flow.getActionCard('set_dreame_cleaning_mode')
-      .registerRunListener(async (args) => {
-        await args.device.setCleaningMode(args.mode);
-      });
+  // ════════════════════════════════════════════════════════════════════════
+  // Flow cards
+  // ════════════════════════════════════════════════════════════════════════
 
-    this.homey.flow.getActionCard('set_dreame_water_volume')
-      .registerRunListener(async (args) => {
-        await args.device.setWaterVolume(args.volume);
+  _registerActions() {
+    const flow = this.homey.flow;
+    const action = (id, fn) => {
+      const card = flow.getActionCard(id);
+      card.registerRunListener(async (args) => {
+        await fn(args.device, args);
       });
+      return card;
+    };
 
-    this.homey.flow.getActionCard('set_dreame_mopping_type')
-      .registerRunListener(async (args) => {
-        await args.device.setMoppingType(args.mopping_type);
+    for (const [id, fn] of Object.entries(SIMPLE_ACTIONS)) action(id, fn);
+
+    // Rooms picked from suggestions (typed combinations such as "Kitchen, Hall" work too)
+    for (const [id, options] of Object.entries(ROOM_SELECTION_ACTIONS)) {
+      action(id, (d, a) => this._cleanSelection(d, a.rooms, options(a)))
+        .registerArgumentAutocompleteListener('rooms', (q, a) => this._multiRoomAutocomplete(q, a));
+    }
+
+    // Single room from suggestions
+    action('start_room_cleaning_simple', (d, a) => this._cleanSelection(d, a.room, {}))
+      .registerArgumentAutocompleteListener('room', (q, a) => this._roomAutocomplete(q, a));
+    action('start_room_cleaning', (d, a) => this._cleanSelection(d, a.room, { // deprecated
+      mode: a.mode || 'current', suction: a.suction, water: a.water, repeats: a.repeats || 1,
+    })).registerArgumentAutocompleteListener('room', (q, a) => this._roomAutocomplete(q, a));
+
+    // Rooms by name or id (text arguments, so they accept tags)
+    action('clean_rooms_by_name', async (d, a) => {
+      const { rooms, mapId } = this._resolveRoomNames(d, a.names);
+      await d.cleanRooms({
+        roomIds: rooms.map(r => r.id), mapId, mode: a.mode, suction: a.suction, water: a.water, repeats: 'room_default',
       });
-
-    this.homey.flow.getActionCard('vacuum_locate')
-      .registerRunListener(async (args) => {
-        await args.device.locate();
-      });
-
-    // Register flow card conditions
-    this.homey.flow.getConditionCard('dreame_suction_level_is')
-      .registerRunListener(async (args) => {
-        return args.device.getCapabilityValue('dreame_suction_level') === args.level;
-      });
-
-    this.homey.flow.getConditionCard('dreame_cleaning_mode_is')
-      .registerRunListener(async (args) => {
-        return args.device.getCapabilityValue('dreame_cleaning_mode') === args.mode;
-      });
-
-    // New action cards
-    this.homey.flow.getActionCard('reset_main_brush')
-      .registerRunListener(async (args) => {
-        await args.device.resetConsumable(9, 1);
-      });
-
-    this.homey.flow.getActionCard('reset_side_brush')
-      .registerRunListener(async (args) => {
-        await args.device.resetConsumable(10, 1);
-      });
-
-    this.homey.flow.getActionCard('reset_filter')
-      .registerRunListener(async (args) => {
-        await args.device.resetConsumable(11, 1);
-      });
-
-    this.homey.flow.getActionCard('reset_mop_pad')
-      .registerRunListener(async (args) => {
-        await args.device.resetConsumable(18, 1);
-      });
-
-    this.homey.flow.getActionCard('reset_sensor')
-      .registerRunListener(async (args) => {
-        await args.device.resetConsumable(16, 1);
-      });
-
-    this.homey.flow.getActionCard('start_self_clean')
-      .registerRunListener(async (args) => {
-        await args.device.startSelfClean();
-      });
-
-    this.homey.flow.getActionCard('start_drying')
-      .registerRunListener(async (args) => {
-        await args.device.startDrying();
-      });
-
-    this.homey.flow.getActionCard('start_auto_empty')
-      .registerRunListener(async (args) => {
-        await args.device.startAutoEmpty();
-      });
-
-    // New condition cards
-    this.homey.flow.getConditionCard('carpet_boost_is_on')
-      .registerRunListener(async (args) => {
-        return args.device.getCapabilityValue('dreame_carpet_boost') === true;
-      });
-
-    this.homey.flow.getConditionCard('dnd_is_on')
-      .registerRunListener(async (args) => {
-        return args.device.getCapabilityValue('dreame_dnd') === true;
-      });
-
-    // State conditions
-    this.homey.flow.getConditionCard('is_cleaning')
-      .registerRunListener(async (args) => {
-        return args.device.getCapabilityValue('vacuumcleaner_state') === 'cleaning';
-      });
-
-    this.homey.flow.getConditionCard('is_docked')
-      .registerRunListener(async (args) => {
-        const state = args.device.getCapabilityValue('vacuumcleaner_state');
-        return state === 'docked' || state === 'charging';
-      });
-
-    this.homey.flow.getConditionCard('is_charging')
-      .registerRunListener(async (args) => {
-        return args.device.getCapabilityValue('vacuumcleaner_state') === 'charging';
-      });
-
-    this.homey.flow.getConditionCard('dreame_water_volume_is')
-      .registerRunListener(async (args) => {
-        return args.device.getCapabilityValue('dreame_water_volume') === args.volume;
-      });
-
-    this.homey.flow.getConditionCard('dreame_cleangenius_is')
-      .registerRunListener(async (args) => {
-        return args.device.getCapabilityValue('dreame_cleangenius') === args.level;
-      });
-
-    this.homey.flow.getConditionCard('dreame_cleaning_route_is')
-      .registerRunListener(async (args) => {
-        return args.device.getCapabilityValue('dreame_cleaning_route') === args.route;
-      });
-
-    this.homey.flow.getConditionCard('dreame_mop_wash_frequency_is')
-      .registerRunListener(async (args) => {
-        return args.device.getCapabilityValue('dreame_mop_wash_frequency') === args.frequency;
-      });
-
-    this.homey.flow.getConditionCard('battery_level_above')
-      .registerRunListener(async (args) => {
-        return (args.device.getCapabilityValue('measure_battery') || 0) > args.percentage;
-      });
-
-    this.homey.flow.getConditionCard('has_error')
-      .registerRunListener(async (args) => {
-        const error = args.device.getCapabilityValue('dreame_error');
-        return !!error && error !== 'None';
-      });
-
-    this.homey.flow.getConditionCard('water_tank_installed')
-      .registerRunListener(async (args) => {
-        return args.device.getCapabilityValue('dreame_water_tank') === 'installed';
-      });
-
-    this.homey.flow.getConditionCard('dust_bag_full')
-      .registerRunListener(async (args) => {
-        return args.device.getCapabilityValue('dreame_dust_bag') === 'full';
-      });
-
-    this.homey.flow.getConditionCard('dock_state_is')
-      .registerRunListener(async (args) => {
-        return args.device.getCapabilityValue('dreame_dock_cleaning_status') === args.state;
-      });
-
-    // CleanGenius flow cards
-    this.homey.flow.getActionCard('set_cleangenius')
-      .registerRunListener(async (args) => {
-        await args.device.setCleanGenius(args.level);
-      });
-
-    this.homey.flow.getActionCard('set_cleangenius_mode')
-      .registerRunListener(async (args) => {
-        await args.device.setCleanGeniusMode(args.method);
-      });
-
-    this.homey.flow.getActionCard('set_cleaning_route')
-      .registerRunListener(async (args) => {
-        await args.device.setCleaningRoute(args.route);
-      });
-
-    this.homey.flow.getActionCard('set_mop_wash_frequency')
-      .registerRunListener(async (args) => {
-        await args.device.setMopWashFrequency(args.frequency);
-      });
-
-    const roomCleaningCard = this.homey.flow.getActionCard('start_room_cleaning');
-    roomCleaningCard.registerRunListener(async (args) => {
-      const { roomId, floorMapId } = this._parseRoomArg(args.room.id);
-      if (isNaN(roomId) || roomId <= 0) throw new Error('Invalid room selected');
-      await this._ensureFloor(args.device, floorMapId);
-      const mode = args.mode && args.mode !== 'current' ? args.mode : null;
-      await args.device.startRoomCleaning(roomId, args.repeats, args.suction, args.water, mode);
     });
-    roomCleaningCard.registerArgumentAutocompleteListener('room', async (query, args) => {
-      return this._getRoomAutocomplete(query, args);
-    });
+    action('start_multi_room_cleaning_by_id_simple', (d, a) => d.cleanRooms({ roomIds: this._parseRoomIdText(a.room_ids) }));
+    action('start_multi_room_cleaning_by_id', (d, a) => d.cleanRooms({
+      roomIds: this._parseRoomIdText(a.room_ids), mode: a.mode || 'current', suction: a.suction, water: a.water, repeats: a.repeats || 1,
+    }));
+    action('start_room_cleaning_by_id', (d, a) => d.cleanRooms({
+      roomIds: this._parseRoomIdText(a.room_id).slice(0, 1), mode: a.mode || 'current', suction: a.suction, water: a.water, repeats: a.repeats || 1,
+    }));
 
-    this.homey.flow.getActionCard('set_carpet_sensitivity')
+    action('start_shortcut', async (d, a) => {
+      if (!a.shortcut || !a.shortcut.id || a.shortcut.id === NONE) throw new Error(this.homey.__('flow.err_no_shortcut'));
+      await d.startShortcut(a.shortcut.id);
+    }).registerArgumentAutocompleteListener('shortcut', (q, a) => this._shortcutAutocomplete(q, a));
+
+    action('start_zone_cleaning', async (d, a) => {
+      if (!a.zone || !a.zone.id || a.zone.id === NONE) throw new Error(this.homey.__('flow.err_no_zone'));
+      const { itemId, floorMapId } = this._parseFloorItemArg(a.zone.id);
+      await this._ensureFloor(d, floorMapId);
+      const zones = d.getZones();
+      const coords = String(itemId).split(',')
+        .map(zid => zones.find(z => z.id === zid))
+        .filter(z => z && z.coords)
+        .map(z => z.coords);
+      if (coords.length === 0) throw new Error(this.homey.__('flow.err_zone_missing'));
+      await d.startZoneCleaning(coords, a.repeats, null, null, a.zone.name, itemId, a.after_clean === 'stop');
+    }).registerArgumentAutocompleteListener('zone', (q, a) => this._floorItemAutocomplete(q, a.device, 'zone'));
+
+    action('navigate_to_waypoint', async (d, a) => {
+      if (!a.waypoint || !a.waypoint.id || a.waypoint.id === NONE) throw new Error(this.homey.__('flow.err_no_waypoint'));
+      const { itemId, floorMapId } = this._parseFloorItemArg(a.waypoint.id);
+      await this._ensureFloor(d, floorMapId);
+      const wp = d.getWaypoints().find(w => w.id === itemId);
+      if (!wp || !wp.coords) throw new Error(this.homey.__('flow.err_waypoint_missing'));
+      await d.navigateToWaypoint(wp.coords[0], wp.coords[1], a.waypoint.name, itemId, a.after_arrival === 'stop');
+    }).registerArgumentAutocompleteListener('waypoint', (q, a) => this._floorItemAutocomplete(q, a.device, 'waypoint'));
+
+    action('switch_floor', async (d, a) => {
+      if (!a.floor || !a.floor.id || a.floor.id === NONE) throw new Error(this.homey.__('flow.err_no_floor'));
+      await d.switchFloor(parseInt(a.floor.id, 10));
+    }).registerArgumentAutocompleteListener('floor', (q, a) => this._floorAutocomplete(q, a));
+  }
+
+  _registerConditions() {
+    const flow = this.homey.flow;
+    for (const [id, fn] of Object.entries(SIMPLE_CONDITIONS)) {
+      flow.getConditionCard(id).registerRunListener(async args => fn(args.device, args));
+    }
+
+    flow.getConditionCard('is_cleaning_room')
       .registerRunListener(async (args) => {
-        await args.device.setCarpetSensitivity(args.sensitivity);
-      });
+        if (!args.room || !args.room.id || args.room.id === NONE) return false;
+        const { roomId, floorMapId } = this._parseRoomArg(args.room.id);
+        return args.device.isCleaningRoom(roomId, floorMapId);
+      })
+      .registerArgumentAutocompleteListener('room', (q, a) => this._roomAutocomplete(q, a));
 
-    this.homey.flow.getActionCard('set_carpet_cleaning')
+    flow.getConditionCard('is_cleaning_room_by_id')
       .registerRunListener(async (args) => {
-        await args.device.setCarpetCleaning(args.mode);
-      });
-
-    this.homey.flow.getActionCard('set_mop_wash_level')
-      .registerRunListener(async (args) => {
-        await args.device.setMopWashLevel(args.level);
-      });
-
-    this.homey.flow.getActionCard('set_water_temperature')
-      .registerRunListener(async (args) => {
-        await args.device.setWaterTemperature(args.temperature);
-      });
-
-    this.homey.flow.getActionCard('set_auto_empty_frequency')
-      .registerRunListener(async (args) => {
-        await args.device.setAutoEmptyFrequency(args.frequency);
-      });
-
-    this.homey.flow.getActionCard('set_mop_pressure')
-      .registerRunListener(async (args) => {
-        await args.device.setMopPressure(args.pressure);
-      });
-
-    this.homey.flow.getActionCard('set_drying_time')
-      .registerRunListener(async (args) => {
-        await args.device.setDryingTime(args.hours);
-      });
-
-    this.homey.flow.getActionCard('set_volume')
-      .registerRunListener(async (args) => {
-        await args.device.setVolume(args.volume);
-      });
-
-    const multiRoomCard = this.homey.flow.getActionCard('start_multi_room_cleaning');
-    multiRoomCard.registerRunListener(async (args) => {
-      const parsed = this._parseMultiRoomArg(args.rooms.id);
-      if (parsed.roomIds.length === 0) throw new Error('No valid rooms selected');
-      await this._ensureFloor(args.device, parsed.floorMapId);
-      const mode = args.mode && args.mode !== 'current' ? args.mode : null;
-      await args.device.startMultiRoomCleaning(parsed.roomIds, args.repeats, args.suction, args.water, { mode });
-    });
-    multiRoomCard.registerArgumentAutocompleteListener('rooms', async (query, args) => {
-      return this._getMultiRoomAutocomplete(query, args);
-    });
-
-    this.homey.flow.getActionCard('start_draining')
-      .registerRunListener(async (args) => {
-        await args.device.startDraining();
-      });
-
-    this.homey.flow.getActionCard('start_station_cleaning')
-      .registerRunListener(async (args) => {
-        await args.device.startStationCleaning();
-      });
-
-    this.homey.flow.getActionCard('clear_warning')
-      .registerRunListener(async (args) => {
-        await args.device.clearWarning();
-      });
-
-    // Room condition card
-    const isCleaningRoomCard = this.homey.flow.getConditionCard('is_cleaning_room');
-    isCleaningRoomCard.registerRunListener(async (args) => {
-      const { roomId } = this._parseRoomArg(args.room.id);
-      return args.device.isCleaningRoom(roomId);
-    });
-    isCleaningRoomCard.registerArgumentAutocompleteListener('room', async (query, args) => {
-      return this._getRoomAutocomplete(query, args);
-    });
-
-    // Room trigger cards with autocomplete filtering
-    const roomStartedCard = this.homey.flow.getDeviceTriggerCard('room_cleaning_started');
-    roomStartedCard.registerRunListener(async (args, state) => {
-      if (!args.room || !args.room.id) return true;
-      const { roomId } = this._parseRoomArg(args.room.id);
-      return String(state.room_id) === String(roomId);
-    });
-    roomStartedCard.registerArgumentAutocompleteListener('room', async (query, args) => {
-      return this._getRoomAutocompleteWithAny(query, args);
-    });
-
-    const roomFinishedCard = this.homey.flow.getDeviceTriggerCard('room_cleaning_finished');
-    roomFinishedCard.registerRunListener(async (args, state) => {
-      if (!args.room || !args.room.id) return true;
-      const { roomId } = this._parseRoomArg(args.room.id);
-      return String(state.room_id) === String(roomId);
-    });
-    roomFinishedCard.registerArgumentAutocompleteListener('room', async (query, args) => {
-      return this._getRoomAutocompleteWithAny(query, args);
-    });
-
-    // --- Manual room ID cards (text input, no autocomplete) ---
-
-    this.homey.flow.getActionCard('start_room_cleaning_by_id')
-      .registerRunListener(async (args) => {
-        const roomId = parseInt(args.room_id, 10);
-        if (isNaN(roomId) || roomId <= 0) throw new Error('Invalid room ID');
-        const mode = args.mode && args.mode !== 'current' ? args.mode : null;
-        await args.device.startRoomCleaning(roomId, args.repeats, args.suction, args.water, mode);
-      });
-
-    this.homey.flow.getActionCard('start_multi_room_cleaning_by_id')
-      .registerRunListener(async (args) => {
-        const roomIds = String(args.room_ids).split(',').map(id => parseInt(id.trim(), 10)).filter(id => !isNaN(id) && id > 0);
-        if (roomIds.length === 0) throw new Error('No valid room IDs provided');
-        const mode = args.mode && args.mode !== 'current' ? args.mode : null;
-        await args.device.startMultiRoomCleaning(roomIds, args.repeats, args.suction, args.water, { mode });
-      });
-
-    this.homey.flow.getConditionCard('is_cleaning_room_by_id')
-      .registerRunListener(async (args) => {
-        const roomId = parseInt(args.room_id, 10);
-        if (isNaN(roomId) || roomId <= 0) throw new Error('Invalid room ID');
+        const [roomId] = this._parseRoomIdText(args.room_id);
         return args.device.isCleaningRoom(roomId);
       });
-
-    // --- Operational state trigger ---
-    const stateChangedCard = this.homey.flow.getDeviceTriggerCard('operational_state_changed');
-    stateChangedCard.registerRunListener(async (args, state) => {
-      if (args.state === 'any') return true;
-      return state.state === args.state;
-    });
-
-    // --- Stuck triggers (no run listener needed — no args to filter) ---
-
-    // --- Dust bin full trigger (no args to filter) ---
-
-    // --- Dock state changed trigger ---
-    const dockStateChangedCard = this.homey.flow.getDeviceTriggerCard('dock_state_changed');
-    dockStateChangedCard.registerRunListener(async (args, state) => {
-      if (args.state === 'any') return true;
-      return state.state === args.state;
-    });
-
-    // --- Water tank changed trigger ---
-    const waterTankChangedCard = this.homey.flow.getDeviceTriggerCard('water_tank_changed');
-    waterTankChangedCard.registerRunListener(async (args, state) => {
-      if (args.action === 'any') return true;
-      return state.action === args.action;
-    });
-
-    // --- New condition cards ---
-    this.homey.flow.getConditionCard('is_stuck')
-      .registerRunListener(async (args) => {
-        return args.device.isStuck();
-      });
-
-    this.homey.flow.getConditionCard('operational_state_is')
-      .registerRunListener(async (args) => {
-        return args.device.getOperationalState() === args.state;
-      });
-
-    const roomStartedByIdCard = this.homey.flow.getDeviceTriggerCard('room_cleaning_started_by_id');
-    roomStartedByIdCard.registerRunListener(async (args, state) => {
-      if (!args.room_id || args.room_id.trim() === '') return true;
-      return String(state.room_id) === String(args.room_id).trim();
-    });
-
-    const roomFinishedByIdCard = this.homey.flow.getDeviceTriggerCard('room_cleaning_finished_by_id');
-    roomFinishedByIdCard.registerRunListener(async (args, state) => {
-      if (!args.room_id || args.room_id.trim() === '') return true;
-      return String(state.room_id) === String(args.room_id).trim();
-    });
-
-    // --- Simple room cleaning cards (use current device settings) ---
-    const simpleRoomCard = this.homey.flow.getActionCard('start_room_cleaning_simple');
-    simpleRoomCard.registerRunListener(async (args) => {
-      const { roomId, floorMapId } = this._parseRoomArg(args.room.id);
-      if (isNaN(roomId) || roomId <= 0) throw new Error('Invalid room selected');
-      await this._ensureFloor(args.device, floorMapId);
-      await args.device.startRoomCleaningSimple(roomId);
-    });
-    simpleRoomCard.registerArgumentAutocompleteListener('room', async (query, args) => {
-      return this._getRoomAutocomplete(query, args);
-    });
-
-    const simpleMultiRoomCard = this.homey.flow.getActionCard('start_multi_room_cleaning_simple');
-    simpleMultiRoomCard.registerRunListener(async (args) => {
-      const parsed = this._parseMultiRoomArg(args.rooms.id);
-      if (parsed.roomIds.length === 0) throw new Error('No valid rooms selected');
-      await this._ensureFloor(args.device, parsed.floorMapId);
-      await args.device.startMultiRoomCleaningSimple(parsed.roomIds);
-    });
-    simpleMultiRoomCard.registerArgumentAutocompleteListener('rooms', async (query, args) => {
-      return this._getMultiRoomAutocomplete(query, args);
-    });
-
-    // --- Shortcut card ---
-    const shortcutCard = this.homey.flow.getActionCard('start_shortcut');
-    shortcutCard.registerRunListener(async (args) => {
-      const shortcutData = args.shortcut;
-      if (!shortcutData || !shortcutData.id || shortcutData.id === '_none') throw new Error('No shortcut selected');
-      await args.device.startShortcut(shortcutData.id);
-    });
-    shortcutCard.registerArgumentAutocompleteListener('shortcut', async (query, args) => {
-      return this._getShortcutAutocomplete(query, args);
-    });
-
-    // --- Zone cleaning card ---
-    const zoneCleanCard = this.homey.flow.getActionCard('start_zone_cleaning');
-    zoneCleanCard.registerRunListener(async (args) => {
-      const zoneData = args.zone;
-      if (!zoneData || !zoneData.id || zoneData.id === '_none') throw new Error('No zone selected');
-      const { itemId, floorMapId } = this._parseFloorItemArg(zoneData.id);
-      await this._ensureFloor(args.device, floorMapId);
-      const zones = args.device.getZones();
-      const zoneIds = String(itemId).split(',');
-      const coords = [];
-      for (const zid of zoneIds) {
-        const zone = zones.find(z => z.id === zid);
-        if (zone && zone.coords) coords.push(zone.coords);
-      }
-      if (coords.length === 0) throw new Error('Zone not found. Reconfigure zones in app settings.');
-      const stopAfter = args.after_clean === 'stop';
-      await args.device.startZoneCleaning(coords, args.repeats, null, null, zoneData.name, itemId, stopAfter);
-    });
-    zoneCleanCard.registerArgumentAutocompleteListener('zone', async (query, args) => {
-      return this._getZoneAutocomplete(query, args);
-    });
-
-    // --- Zone cleaning finished trigger (with optional zone filter) ---
-    const zoneFinishedCard = this.homey.flow.getDeviceTriggerCard('zone_cleaning_finished');
-    zoneFinishedCard.registerRunListener(async (args, state) => {
-      if (!args.zone || !args.zone.id || args.zone.id === '') return true;
-      // Match by zone ID (stable) with name fallback (for older saved flows)
-      if (state.zone_id) return state.zone_id === args.zone.id;
-      return state.zone_name === args.zone.name;
-    });
-    zoneFinishedCard.registerArgumentAutocompleteListener('zone', async (query, args) => {
-      const device = args.device;
-      const results = [{ name: 'Any zone', description: 'Triggers for all zones', id: '' }];
-      if (device && device.isMultiFloor()) {
-        for (const floor of device.getFloorList()) {
-          for (const z of device.getFloorZones(floor.mapId)) {
-            results.push({ name: `${z.name} (${floor.name})`, description: 'Custom zone', id: z.id });
-          }
-        }
-      } else {
-        const zones = device ? device.getZones() : [];
-        for (const z of zones) results.push({ name: z.name, description: 'Custom zone', id: z.id });
-      }
-      if (!query) return results;
-      const q = query.toLowerCase();
-      return results.filter(r => r.name.toLowerCase().includes(q));
-    });
-
-    // --- Waypoint navigation card ---
-    const waypointCard = this.homey.flow.getActionCard('navigate_to_waypoint');
-    waypointCard.registerRunListener(async (args) => {
-      const wpData = args.waypoint;
-      if (!wpData || !wpData.id || wpData.id === '_none') throw new Error('No waypoint selected');
-      const { itemId, floorMapId } = this._parseFloorItemArg(wpData.id);
-      await this._ensureFloor(args.device, floorMapId);
-      const waypoints = args.device.getWaypoints();
-      const wp = waypoints.find(w => w.id === itemId);
-      if (!wp || !wp.coords) throw new Error('Waypoint not found. Reconfigure waypoints in app settings.');
-      const stopAfter = args.after_arrival === 'stop';
-      await args.device.navigateToWaypoint(wp.coords[0], wp.coords[1], wpData.name, itemId, stopAfter);
-    });
-    waypointCard.registerArgumentAutocompleteListener('waypoint', async (query, args) => {
-      return this._getWaypointAutocomplete(query, args);
-    });
-
-    // --- Waypoint arrived trigger (with optional waypoint filter) ---
-    const waypointArrivedCard = this.homey.flow.getDeviceTriggerCard('waypoint_arrived');
-    waypointArrivedCard.registerRunListener(async (args, state) => {
-      if (!args.waypoint || !args.waypoint.id || args.waypoint.id === '') return true;
-      if (state.waypoint_id) return state.waypoint_id === args.waypoint.id;
-      return state.waypoint_name === args.waypoint.name;
-    });
-    waypointArrivedCard.registerArgumentAutocompleteListener('waypoint', async (query, args) => {
-      const device = args.device;
-      const results = [{ name: 'Any waypoint', description: 'Triggers for all waypoints', id: '' }];
-      if (device && device.isMultiFloor()) {
-        for (const floor of device.getFloorList()) {
-          for (const w of device.getFloorWaypoints(floor.mapId)) {
-            results.push({ name: `${w.name} (${floor.name})`, description: 'Custom waypoint', id: w.id });
-          }
-        }
-      } else {
-        const waypoints = device ? device.getWaypoints() : [];
-        for (const w of waypoints) results.push({ name: w.name, description: 'Custom waypoint', id: w.id });
-      }
-      if (!query) return results;
-      const q = query.toLowerCase();
-      return results.filter(r => r.name.toLowerCase().includes(q));
-    });
-
-    // --- Switch floor card ---
-    const switchFloorCard = this.homey.flow.getActionCard('switch_floor');
-    switchFloorCard.registerRunListener(async (args) => {
-      const floorData = args.floor;
-      if (!floorData || !floorData.id || floorData.id === '_none') throw new Error('No floor selected');
-      await args.device.switchFloor(parseInt(floorData.id, 10));
-    });
-    switchFloorCard.registerArgumentAutocompleteListener('floor', async (query, args) => {
-      return this._getFloorAutocomplete(query, args);
-    });
-
-    // --- Cleaning finished trigger (no args to filter) ---
   }
+
+  _registerTriggers() {
+    const flow = this.homey.flow;
+    const trigger = (id, fn) => {
+      const card = flow.getDeviceTriggerCard(id);
+      card.registerRunListener(async (args, state) => fn(args, state || {}));
+      return card;
+    };
+    const dropdownMatches = (value, wanted) => !wanted || wanted === 'any' || value === wanted;
+
+    trigger('operational_state_changed', (a, s) => dropdownMatches(s.state, a.state));
+    trigger('dock_state_changed', (a, s) => dropdownMatches(s.state, a.state));
+    trigger('water_tank_changed', (a, s) => dropdownMatches(s.action, a.action));
+
+    // Rooms: an empty choice ("Any room") matches every room; a floor-specific choice also
+    // checks the floor
+    const roomMatches = (a, s) => {
+      if (!a.room || !a.room.id) return true;
+      const { roomId, floorMapId } = this._parseRoomArg(a.room.id);
+      if (String(s.room_id) !== String(roomId)) return false;
+      return floorMapId == null || s.map_id == null || Number(s.map_id) === floorMapId;
+    };
+    for (const id of ['room_cleaning_started', 'room_cleaning_finished']) {
+      trigger(id, roomMatches)
+        .registerArgumentAutocompleteListener('room', (q, a) => this._roomAutocomplete(q, a, { any: true }));
+    }
+    const roomIdMatches = (a, s) => {
+      const wanted = String(a.room_id || '').trim();
+      return wanted === '' || String(s.room_id) === wanted;
+    };
+    trigger('room_cleaning_started_by_id', roomIdMatches);
+    trigger('room_cleaning_finished_by_id', roomIdMatches);
+
+    // Zones and waypoints match on their stable id, with the name for flows saved by old versions
+    trigger('zone_cleaning_finished', (a, s) => {
+      if (!a.zone || !a.zone.id) return true;
+      return s.zone_id ? s.zone_id === a.zone.id : s.zone_name === a.zone.name;
+    }).registerArgumentAutocompleteListener('zone', (q, a) => this._floorItemAutocomplete(q, a.device, 'zone', { any: true }));
+
+    trigger('waypoint_arrived', (a, s) => {
+      if (!a.waypoint || !a.waypoint.id) return true;
+      return s.waypoint_id ? s.waypoint_id === a.waypoint.id : s.waypoint_name === a.waypoint.name;
+    }).registerArgumentAutocompleteListener('waypoint', (q, a) => this._floorItemAutocomplete(q, a.device, 'waypoint', { any: true }));
+
+    trigger('shortcut_finished', (a, s) => !a.shortcut || !a.shortcut.id || String(s.shortcut_id) === String(a.shortcut.id))
+      .registerArgumentAutocompleteListener('shortcut', (q, a) => this._shortcutAutocomplete(q, a, { any: true }));
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // Room selection helpers
+  // ════════════════════════════════════════════════════════════════════════
+
+  /** Clean the rooms of an autocomplete choice ("5", "1,2,3" or floor-encoded). */
+  async _cleanSelection(device, choice, options) {
+    if (!choice || !choice.id || choice.id === NONE) throw new Error(this.homey.__('flow.err_no_rooms'));
+    const { roomIds, floorMapId } = this._parseMultiRoomArg(choice.id);
+    if (roomIds.length === 0) throw new Error(this.homey.__('flow.err_no_rooms'));
+    await device.cleanRooms({ roomIds, mapId: floorMapId, ...options });
+  }
+
+  /** Room ids from a text argument ("3" or "1, 4, 7"). */
+  _parseRoomIdText(text) {
+    const ids = String(text == null ? '' : text).split(/[\s,;+]+/)
+      .filter(Boolean)
+      .map(t => parseInt(t, 10));
+    if (ids.length === 0 || ids.some(id => !Number.isFinite(id) || id <= 0)) {
+      throw new Error(this.homey.__('flow.err_room_ids', { value: String(text == null ? '' : text) }));
+    }
+    return [...new Set(ids)];
+  }
+
+  /**
+   * Resolve typed room names. On multi-floor robots the active floor is tried first, then the
+   * other floors; every name must match on one floor.
+   * @returns {{ rooms: object[], mapId: number|null }}
+   */
+  _resolveRoomNames(device, text) {
+    let best = null;
+    for (const group of this._roomGroups(device, { activeFirst: true })) {
+      const result = Rooms.resolveRoomNames(text, group.rooms);
+      if (result.rooms.length > 0 && result.unmatched.length === 0) return { rooms: result.rooms, mapId: group.mapId };
+      if (!best || result.rooms.length > best.rooms.length) best = { ...result, group };
+    }
+    const known = best ? best.group.rooms.filter(r => !r.hidden).map(r => r.name).join(', ') : '';
+    const missing = best && best.unmatched.length ? best.unmatched.join(', ') : String(text || '').trim();
+    throw new Error(this.homey.__('flow.err_rooms_not_found', { names: missing, known: known || '-' }));
+  }
+
+  /**
+   * Rooms per floor: [{ mapId, label, rooms }]. Single-floor robots have one group without
+   * a map id or label.
+   */
+  _roomGroups(device, { activeFirst = false } = {}) {
+    if (!device) return [];
+    if (!device.isMultiFloor()) return [{ mapId: null, label: '', rooms: device.getRooms() }];
+    const floors = device.getFloorList();
+    if (activeFirst) {
+      const current = device.getCurrentMapId();
+      floors.sort((x, y) => (y.mapId === current) - (x.mapId === current));
+    }
+    return floors.map(f => ({ mapId: f.mapId, label: f.name, rooms: device.getFloorRooms(f.mapId) }));
+  }
+
+  // ── Autocomplete id encoding: plain ids, or floor-encoded on multi-floor robots ──
+
+  /** "5" or "floor:1234:room:5" */
+  _parseRoomArg(idStr) {
+    const s = String(idStr);
+    if (s.startsWith('floor:')) {
+      const parts = s.split(':');
+      return { roomId: parseInt(parts[3], 10), floorMapId: parseInt(parts[1], 10) };
+    }
+    return { roomId: parseInt(s, 10), floorMapId: null };
+  }
+
+  /** "1,2,3", "floor:1234:rooms:1,2,3" or a single-room id in either format */
+  _parseMultiRoomArg(idStr) {
+    const s = String(idStr);
+    let list = s;
+    let floorMapId = null;
+    if (s.startsWith('floor:')) {
+      const parts = s.split(':');
+      floorMapId = parseInt(parts[1], 10);
+      list = parts.slice(3).join(':');
+      if (!Number.isFinite(floorMapId)) floorMapId = null;
+    }
+    const roomIds = list.split(',').map(id => parseInt(id.trim(), 10)).filter(id => Number.isFinite(id) && id > 0);
+    return { roomIds, floorMapId };
+  }
+
+  /** "zone_xxx" or "floor:1234:item:zone_xxx" */
+  _parseFloorItemArg(idStr) {
+    const s = String(idStr);
+    if (s.startsWith('floor:')) {
+      const parts = s.split(':');
+      return { itemId: parts.slice(3).join(':'), floorMapId: parseInt(parts[1], 10) };
+    }
+    return { itemId: s, floorMapId: null };
+  }
+
+  /** Switch floor first when a zone or waypoint belongs to another floor. */
+  async _ensureFloor(device, floorMapId) {
+    if (floorMapId != null && Number.isFinite(floorMapId) && device.isMultiFloor() && device.getCurrentMapId() !== floorMapId) {
+      await device.switchFloor(floorMapId);
+      await new Promise(r => setTimeout(r, FLOOR_SWITCH_SETTLE_MS));
+    }
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // Autocomplete
+  // ════════════════════════════════════════════════════════════════════════
+
+  _filter(results, query, { matchId = false } = {}) {
+    const q = Rooms.normalize(query);
+    if (!q) return results;
+    return results.filter(r => Rooms.normalize(r.name).includes(q) || (matchId && r.id === String(query).trim()));
+  }
+
+  _placeholder(key) {
+    return [{ name: this.homey.__(`flow.${key}`), description: this.homey.__(`flow.${key}_hint`), id: NONE }];
+  }
+
+  _roomLabels() {
+    return {
+      allRooms: this.homey.__('flow.all_rooms'),
+      roomId: id => this.homey.__('flow.room_id', { id }),
+      roomIds: ids => this.homey.__('flow.room_ids', { ids: ids.join(', ') }),
+      notFound: names => this.homey.__('flow.not_found', { names: names.join(', ') }),
+    };
+  }
+
+  /** Single room; with any: true an empty "Any room" choice comes first (trigger filters). */
+  _roomAutocomplete(query, args, { any = false } = {}) {
+    const groups = this._roomGroups(args.device);
+    const results = [];
+    for (const g of groups) {
+      for (const r of g.rooms.filter(x => !x.hidden)) {
+        results.push({
+          name: g.label ? `${r.name} (${g.label})` : r.name,
+          description: this.homey.__('flow.room_id', { id: r.id }),
+          id: g.mapId != null ? `floor:${g.mapId}:room:${r.id}` : String(r.id),
+        });
+      }
+    }
+    if (results.length === 0 && !any) return this._placeholder('no_rooms');
+    const filtered = this._filter(results, query, { matchId: true });
+    return any ? [{ name: this.homey.__('flow.any_room'), description: this.homey.__('flow.any_room_hint'), id: '' }, ...filtered] : filtered;
+  }
+
+  /** Several rooms: typed combination, "All rooms", single rooms and (small homes) pairs. */
+  _multiRoomAutocomplete(query, args) {
+    const groups = this._roomGroups(args.device);
+    if (!groups.some(g => g.rooms.length > 0)) return this._placeholder('no_rooms');
+    const labels = this._roomLabels();
+    const results = [];
+    for (const g of groups) {
+      const encode = ids => (g.mapId != null ? `floor:${g.mapId}:rooms:${ids.join(',')}` : ids.join(','));
+      results.push(...Rooms.multiRoomSuggestions(query || '', g.rooms, encode, g.label ? ` (${g.label})` : '', labels));
+    }
+    return results;
+  }
+
+  /**
+   * Zones or waypoints. Actions get floor-encoded ids (so the robot can switch floor first);
+   * trigger filters (any: true) use the plain item id that the trigger state carries.
+   */
+  _floorItemAutocomplete(query, device, kind, { any = false } = {}) {
+    const zone = kind === 'zone';
+    const description = this.homey.__(zone ? 'flow.custom_zone' : 'flow.custom_waypoint');
+    const results = [];
+    if (device && device.isMultiFloor()) {
+      for (const floor of device.getFloorList()) {
+        const items = zone ? device.getFloorZones(floor.mapId) : device.getFloorWaypoints(floor.mapId);
+        for (const it of items) {
+          results.push({ name: `${it.name} (${floor.name})`, description, id: any ? it.id : `floor:${floor.mapId}:item:${it.id}` });
+        }
+      }
+    } else if (device) {
+      for (const it of (zone ? device.getZones() : device.getWaypoints())) results.push({ name: it.name, description, id: it.id });
+    }
+    if (any) {
+      const key = zone ? 'any_zone' : 'any_waypoint';
+      return [{ name: this.homey.__(`flow.${key}`), description: this.homey.__(`flow.${key}_hint`), id: '' }, ...this._filter(results, query)];
+    }
+    if (results.length === 0) return this._placeholder(zone ? 'no_zones' : 'no_waypoints');
+    return this._filter(results, query);
+  }
+
+  _shortcutAutocomplete(query, args, { any = false } = {}) {
+    const shortcuts = args.device ? args.device.getShortcuts() : [];
+    const results = shortcuts.map(s => ({
+      name: s.name,
+      description: this.homey.__('flow.shortcut_n', { n: s.index != null ? s.index : s.id }),
+      id: String(s.id),
+    }));
+    if (any) {
+      return [{ name: this.homey.__('flow.any_shortcut'), description: this.homey.__('flow.any_shortcut_hint'), id: '' }, ...this._filter(results, query)];
+    }
+    if (results.length === 0) return this._placeholder('no_shortcuts');
+    return this._filter(results, query);
+  }
+
+  _floorAutocomplete(query, args) {
+    const device = args.device;
+    if (!device || !device.isMultiFloor()) return this._placeholder('not_multi_floor');
+    const floors = device.getFloorList();
+    if (floors.length === 0) return this._placeholder('no_floors');
+    const results = floors.map(f => ({
+      name: f.name,
+      description: this.homey.__('flow.map_id', { id: f.mapId }),
+      id: String(f.mapId),
+    }));
+    return this._filter(results, query);
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // Pairing and repair
+  // ════════════════════════════════════════════════════════════════════════
 
   /**
    * Log in, detecting the server region when asked. Only an "unknown e-mail" answer moves on to
@@ -588,299 +550,6 @@ class DreameVacuumDriver extends Homey.Driver {
           settings: { country: region },
         }));
     });
-  }
-
-  // ── Multi-floor ID encoding/decoding ──
-
-  /**
-   * Parse a room autocomplete ID: either plain "5" or floor-encoded "floor:1234:room:5"
-   */
-  _parseRoomArg(idStr) {
-    const s = String(idStr);
-    if (s.startsWith('floor:')) {
-      const parts = s.split(':');
-      return { roomId: parseInt(parts[3], 10), floorMapId: parseInt(parts[1], 10) };
-    }
-    return { roomId: parseInt(s, 10), floorMapId: null };
-  }
-
-  /**
-   * Parse multi-room IDs: either "1,2,3" or "floor:1234:rooms:1,2,3"
-   */
-  _parseMultiRoomArg(idStr) {
-    const s = String(idStr);
-    if (s.startsWith('floor:')) {
-      const parts = s.split(':');
-      const floorMapId = parseInt(parts[1], 10);
-      const roomIds = parts[3].split(',').map(id => parseInt(id.trim(), 10)).filter(id => !isNaN(id) && id > 0);
-      return { roomIds, floorMapId };
-    }
-    const roomIds = s.split(',').map(id => parseInt(id.trim(), 10)).filter(id => !isNaN(id) && id > 0);
-    return { roomIds, floorMapId: null };
-  }
-
-  /**
-   * Parse a zone/waypoint autocomplete ID: either plain "zone_xxx" or "floor:1234:item:zone_xxx"
-   */
-  _parseFloorItemArg(idStr) {
-    const s = String(idStr);
-    if (s.startsWith('floor:')) {
-      const parts = s.split(':');
-      return { itemId: parts.slice(3).join(':'), floorMapId: parseInt(parts[1], 10) };
-    }
-    return { itemId: s, floorMapId: null };
-  }
-
-  /**
-   * Switch floor if needed before executing a command.
-   */
-  async _ensureFloor(device, floorMapId) {
-    if (floorMapId != null && device.isMultiFloor() && device.getCurrentMapId() !== floorMapId) {
-      await device.switchFloor(floorMapId);
-      await new Promise(r => setTimeout(r, 2000)); // settle time for floor switch
-    }
-  }
-
-  // ── Room autocomplete ──
-
-  _getRoomAutocompleteWithAny(query, args) {
-    const device = args.device;
-    const results = [{ name: 'Any room', description: 'Triggers for all rooms', id: '' }];
-
-    if (device && device.isMultiFloor()) {
-      for (const floor of device.getFloorList()) {
-        for (const r of device.getFloorRooms(floor.mapId)) {
-          results.push({
-            name: `${r.name} (${floor.name})`,
-            description: `Room ID: ${r.id}`,
-            id: `floor:${floor.mapId}:room:${r.id}`,
-          });
-        }
-      }
-    } else {
-      const rooms = device ? device.getRooms() : [];
-      for (const r of rooms) {
-        results.push({ name: r.name, description: `Room ID: ${r.id}`, id: String(r.id) });
-      }
-    }
-
-    if (!query) return results;
-    const q = query.toLowerCase();
-    return results.filter(r => r.name.toLowerCase().includes(q));
-  }
-
-  _getRoomAutocomplete(query, args) {
-    const device = args.device;
-
-    if (device && device.isMultiFloor()) {
-      const results = [];
-      for (const floor of device.getFloorList()) {
-        for (const r of device.getFloorRooms(floor.mapId)) {
-          results.push({
-            name: `${r.name} (${floor.name})`,
-            description: r.customName && r.customName !== r.name ? r.customName : `Room ID: ${r.id}`,
-            id: `floor:${floor.mapId}:room:${r.id}`,
-          });
-        }
-      }
-      if (results.length === 0) {
-        return [{ name: 'No rooms discovered yet', description: 'Rooms appear after the vacuum maps your home', id: '_none' }];
-      }
-      if (!query) return results;
-      const q = query.toLowerCase();
-      return results.filter(r => r.name.toLowerCase().includes(q));
-    }
-
-    // Single-floor path (unchanged)
-    const rooms = device ? device.getRooms() : [];
-    if (rooms.length === 0) {
-      return [{ name: 'No rooms discovered yet', description: 'Rooms appear after the vacuum maps your home', id: '_none' }];
-    }
-    const results = rooms.map(r => ({
-      name: `${r.name} (ID: ${r.id})`,
-      description: r.customName && r.customName !== r.name ? r.customName : '',
-      id: String(r.id),
-    }));
-    if (!query) return results;
-    const q = query.toLowerCase();
-    return results.filter(r => r.name.toLowerCase().includes(q) || r.id === query);
-  }
-
-  _getMultiRoomAutocomplete(query, args) {
-    const device = args.device;
-
-    if (device && device.isMultiFloor()) {
-      const results = [];
-      for (const floor of device.getFloorList()) {
-        const floorRooms = device.getFloorRooms(floor.mapId);
-        if (floorRooms.length === 0) continue;
-        // "All rooms" per floor
-        const allIds = floorRooms.map(r => r.id).join(',');
-        results.push({
-          name: `All rooms (${floor.name})`,
-          description: floorRooms.map(r => r.name).join(', '),
-          id: `floor:${floor.mapId}:rooms:${allIds}`,
-        });
-        for (const r of floorRooms) {
-          results.push({
-            name: `${r.name} (${floor.name})`,
-            description: `Room ID: ${r.id}`,
-            id: `floor:${floor.mapId}:rooms:${r.id}`,
-          });
-        }
-        // Same-floor room pairs — Homey autocomplete is single-select, so combinations
-        // are the only way to pick multiple rooms by name (forum #79). Larger sets: use
-        // the room-IDs card.
-        if (floorRooms.length > 2 && floorRooms.length <= 8) {
-          for (let i = 0; i < floorRooms.length; i++) {
-            for (let j = i + 1; j < floorRooms.length; j++) {
-              results.push({
-                name: `${floorRooms[i].name} + ${floorRooms[j].name} (${floor.name})`,
-                description: `Room IDs: ${floorRooms[i].id}, ${floorRooms[j].id}`,
-                id: `floor:${floor.mapId}:rooms:${floorRooms[i].id},${floorRooms[j].id}`,
-              });
-            }
-          }
-        }
-      }
-      if (results.length === 0) {
-        return [{ name: 'No rooms discovered yet', description: 'Rooms appear after the vacuum maps your home', id: '_none' }];
-      }
-      if (!query) return results;
-      const q = query.toLowerCase();
-      return results.filter(r => r.name.toLowerCase().includes(q));
-    }
-
-    // Single-floor path (unchanged)
-    const rooms = device ? device.getRooms() : [];
-    if (rooms.length === 0) {
-      return [{ name: 'No rooms discovered yet', description: 'Rooms appear after the vacuum maps your home', id: '_none' }];
-    }
-
-    const results = [];
-    const allIds = rooms.map(r => r.id).join(',');
-    const allNames = rooms.map(r => r.name).join(', ');
-    results.push({ name: 'All rooms', description: allNames, id: allIds });
-
-    for (const r of rooms) {
-      results.push({ name: r.name, description: `Room ID: ${r.id}`, id: String(r.id) });
-    }
-
-    if (rooms.length > 2 && rooms.length <= 8) {
-      for (let i = 0; i < rooms.length; i++) {
-        for (let j = i + 1; j < rooms.length; j++) {
-          results.push({
-            name: `${rooms[i].name} + ${rooms[j].name}`,
-            description: `Room IDs: ${rooms[i].id}, ${rooms[j].id}`,
-            id: `${rooms[i].id},${rooms[j].id}`,
-          });
-        }
-      }
-    }
-
-    if (!query) return results;
-    const q = query.toLowerCase();
-    return results.filter(r => r.name.toLowerCase().includes(q));
-  }
-
-  _getShortcutAutocomplete(query, args) {
-    const shortcuts = args.device ? args.device.getShortcuts() : [];
-    if (shortcuts.length === 0) {
-      return [{ name: 'No shortcuts configured', description: 'Create shortcuts in the Dreame Home app', id: '_none' }];
-    }
-    const results = shortcuts.map(s => ({
-      name: s.name,
-      description: `Shortcut #${s.index}`,
-      id: String(s.id),
-    }));
-    if (!query) return results;
-    const q = query.toLowerCase();
-    return results.filter(r => r.name.toLowerCase().includes(q));
-  }
-
-  _getZoneAutocomplete(query, args) {
-    const device = args.device;
-
-    if (device && device.isMultiFloor()) {
-      const results = [];
-      for (const floor of device.getFloorList()) {
-        for (const z of device.getFloorZones(floor.mapId)) {
-          results.push({
-            name: `${z.name} (${floor.name})`,
-            description: 'Custom zone',
-            id: `floor:${floor.mapId}:item:${z.id}`,
-          });
-        }
-      }
-      if (results.length === 0) {
-        return [{ name: 'No zones configured', description: 'Draw zones on the map in app settings', id: '_none' }];
-      }
-      if (!query) return results;
-      const q = query.toLowerCase();
-      return results.filter(r => r.name.toLowerCase().includes(q));
-    }
-
-    // Single-floor path (unchanged)
-    const zones = device ? device.getZones() : [];
-    if (zones.length === 0) {
-      return [{ name: 'No zones configured', description: 'Draw zones on the map in app settings', id: '_none' }];
-    }
-    const results = zones.map(z => ({ name: z.name, description: 'Custom zone', id: z.id }));
-    if (!query) return results;
-    const q = query.toLowerCase();
-    return results.filter(r => r.name.toLowerCase().includes(q));
-  }
-
-  _getWaypointAutocomplete(query, args) {
-    const device = args.device;
-
-    if (device && device.isMultiFloor()) {
-      const results = [];
-      for (const floor of device.getFloorList()) {
-        for (const w of device.getFloorWaypoints(floor.mapId)) {
-          results.push({
-            name: `${w.name} (${floor.name})`,
-            description: 'Custom waypoint',
-            id: `floor:${floor.mapId}:item:${w.id}`,
-          });
-        }
-      }
-      if (results.length === 0) {
-        return [{ name: 'No waypoints configured', description: 'Click on the map in app settings to add waypoints', id: '_none' }];
-      }
-      if (!query) return results;
-      const q = query.toLowerCase();
-      return results.filter(r => r.name.toLowerCase().includes(q));
-    }
-
-    // Single-floor path (unchanged)
-    const waypoints = device ? device.getWaypoints() : [];
-    if (waypoints.length === 0) {
-      return [{ name: 'No waypoints configured', description: 'Click on the map in app settings to add waypoints', id: '_none' }];
-    }
-    const results = waypoints.map(w => ({ name: w.name, description: 'Custom waypoint', id: w.id }));
-    if (!query) return results;
-    const q = query.toLowerCase();
-    return results.filter(r => r.name.toLowerCase().includes(q));
-  }
-
-  _getFloorAutocomplete(query, args) {
-    const device = args.device;
-    if (!device || !device.isMultiFloor()) {
-      return [{ name: 'Multi-floor not supported', description: 'This device does not support multi-floor', id: '_none' }];
-    }
-    const floors = device.getFloorList();
-    if (floors.length === 0) {
-      return [{ name: 'No floors discovered yet', description: 'Floors appear after the vacuum maps multiple levels', id: '_none' }];
-    }
-    const results = floors.map(f => ({
-      name: f.name,
-      description: `Map ID: ${f.mapId}`,
-      id: String(f.mapId),
-    }));
-    if (!query) return results;
-    const q = query.toLowerCase();
-    return results.filter(r => r.name.toLowerCase().includes(q));
   }
 
   async onRepair(session, device) {

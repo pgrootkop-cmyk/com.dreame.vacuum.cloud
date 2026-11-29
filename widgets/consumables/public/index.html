@@ -1,70 +1,292 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="/homey-widget.css">
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 12px; }
-    .cons-row { margin-bottom: 8px; }
-    .cons-header { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; color: var(--homey-text-color, #333); }
-    .cons-label { font-weight: 500; }
-    .cons-value { font-weight: 600; }
-    .cons-bar { height: 5px; background: var(--homey-background-color-dark, #eee); border-radius: 3px; overflow: hidden; }
-    .cons-fill { height: 100%; border-radius: 3px; transition: width 0.3s ease; }
-    .no-data { color: var(--homey-text-color-light, #999); font-size: var(--homey-font-size-small, 13px); text-align: center; padding: 24px 0; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; }
+    body { color: var(--homey-text-color, #1b1b1f); }
+    .summary {
+      display: flex; align-items: center; gap: 8px;
+      font-size: var(--homey-font-size-small, 14px);
+      line-height: var(--homey-line-height-small, 20px);
+      font-weight: var(--homey-font-weight-medium, 500);
+      margin-bottom: 8px;
+    }
+    .summary-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--homey-color-green, #34c759); }
+    .summary.warn .summary-dot { background: var(--homey-color-orange, #ff9500); }
+    .summary.bad .summary-dot { background: var(--homey-color-red, #ff3b30); }
+    .row { padding: 7px 0; }
+    .row + .row { border-top: var(--homey-line-light, 1px solid rgba(0, 0, 0, 0.06)); }
+    .row-head { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; margin-bottom: 5px; }
+    .name {
+      flex: 1 1 auto; min-width: 0;
+      font-size: var(--homey-font-size-small, 14px);
+      line-height: var(--homey-line-height-small, 20px);
+      font-weight: var(--homey-font-weight-medium, 500);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .value { font-size: 12px; line-height: 18px; color: var(--homey-text-color-light, #85858c); white-space: nowrap; }
+    .value.warn { color: var(--homey-text-color-orange, #c76c00); }
+    .value.bad { color: var(--homey-text-color-red, #d70015); }
+    .bar-line { display: flex; align-items: center; gap: 10px; }
+    .bar { flex: 1; height: 6px; border-radius: 3px; overflow: hidden; background: var(--homey-color-mono-100, #ececf0); }
+    .fill { height: 100%; border-radius: 3px; transition: width 0.3s ease; background: var(--homey-color-green, #34c759); }
+    .fill.warn { background: var(--homey-color-orange, #ff9500); }
+    .fill.bad { background: var(--homey-color-red, #ff3b30); }
+    .reset {
+      flex-shrink: 0;
+      min-width: 64px; min-height: 30px; padding: 0 10px;
+      border: 0; border-radius: 15px;
+      font: inherit; font-size: 12px; font-weight: var(--homey-font-weight-medium, 500);
+      color: var(--homey-text-color, #1b1b1f);
+      background: var(--homey-color-mono-100, #ececf0);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .reset.armed { background: var(--homey-color-red, #ff3b30); color: #fff; }
+    .reset:disabled { opacity: 0.5; cursor: default; }
+    .message {
+      color: var(--homey-text-color-light, #85858c);
+      font-size: var(--homey-font-size-small, 14px);
+      text-align: center;
+      padding: 16px 0;
+    }
+    .message:empty { display: none; }
+    .error { margin-top: 6px; font-size: 12px; color: var(--homey-text-color-red, #d70015); }
+    .error:empty { display: none; }
   </style>
 </head>
-<body>
-  <div id="content"></div>
-  <div class="no-data" id="loading">Loading...</div>
+<body class="homey-widget">
+  <div id="app">
+    <div class="summary" id="summary" hidden><span class="summary-dot"></span><span id="summaryText"></span></div>
+    <div id="list"></div>
+    <div class="message" id="message"></div>
+    <div class="error" id="error" role="alert"></div>
+  </div>
 
 <script>
-function onHomeyReady(Homey) {
-  var deviceId = '';
-  try {
-    var deviceIds = Homey.getDeviceIds();
-    if (deviceIds && deviceIds.length > 0) deviceId = deviceIds[0];
-  } catch(e) {}
-  var didParam = deviceId ? '?did=' + encodeURIComponent(deviceId) : '';
-  Homey.api('GET', '/data' + didParam).then(function(dev) {
-    document.getElementById('loading').style.display = 'none';
-    if (!dev) {
-      document.getElementById('loading').style.display = 'block';
-      document.getElementById('loading').textContent = 'No device found';
-      Homey.ready();
-      return;
-    }
-    render(dev.capabilities || {});
-    Homey.ready();
-  }).catch(function() {
-    document.getElementById('loading').textContent = 'Could not load data';
-    Homey.ready();
+var REFRESH_MS = 5 * 60 * 1000; // L8
+var RESET_CONFIRM_MS = 4000;
+
+var C = {
+  homey: null,
+  did: '',
+  allowReset: false,
+  device: null,
+  timer: null,
+  lastFetch: 0,
+  armed: null,
+  armTimer: null,
+  resetting: null,
+  height: 0,
+  readyCalled: false,
+};
+
+function t(key, tokens) {
+  var s = C.homey ? C.homey.__(key, tokens) : null;
+  return (typeof s === 'string' && s && s !== key) ? s : key;
+}
+function tOr(key, fallback) {
+  var s = C.homey ? C.homey.__(key) : null;
+  return (typeof s === 'string' && s && s !== key) ? s : fallback;
+}
+
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined && text !== null) n.textContent = String(text);
+  return n;
+}
+
+function logError(what, err) {
+  console.error('[Vacuum consumables] ' + what + ':', err && err.message ? err.message : err);
+}
+
+function hoursLeftText(hours) {
+  if (typeof hours !== 'number' || !isFinite(hours)) return '';
+  var h = Math.max(0, hours);
+  return h < 48 ? t('common.hoursLeft', { count: Math.round(h) }) : t('common.daysLeft', { count: Math.round(h / 24) });
+}
+
+function level(c) {
+  if (typeof c.percent !== 'number') return 'good';
+  if (c.low || c.percent <= 10) return 'bad';
+  if (c.percent <= 30) return 'warn';
+  return 'good';
+}
+
+// Most urgent first: lowest percentage, then fewest hours left.
+function sorted(list) {
+  return (list || []).slice().sort(function (a, b) {
+    var pa = typeof a.percent === 'number' ? a.percent : 1000;
+    var pb = typeof b.percent === 'number' ? b.percent : 1000;
+    if (pa !== pb) return pa - pb;
+    var ha = typeof a.hoursLeft === 'number' ? a.hoursLeft : Infinity;
+    var hb = typeof b.hoursLeft === 'number' ? b.hoursLeft : Infinity;
+    return ha - hb;
   });
 }
 
-function render(c) {
-  var items = [
-    ['Main Brush', c.dreame_main_brush_left],
-    ['Side Brush', c.dreame_side_brush_left],
-    ['Filter', c.dreame_filter_left],
-    ['Mop Pad', c.dreame_mop_pad_left],
-    ['Sensor', c.dreame_sensor_dirty_left],
-  ].filter(function(i) { return i[1] != null; });
+function onHomeyReady(Homey) {
+  C.homey = Homey;
+  var settings = Homey.getSettings() || {};
+  C.allowReset = settings.allowReset === true;
+  try {
+    var ids = Homey.getDeviceIds();
+    if (ids && ids.length) C.did = ids[0];
+  } catch (err) {
+    logError('Could not read the selected device', err);
+  }
+  document.getElementById('message').textContent = t('common.loading');
+  refresh().then(schedule);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { stop(); return; }
+    if (Date.now() - C.lastFetch > 60000) refresh();
+    schedule();
+  });
+}
 
-  var el = document.getElementById('content');
+function schedule() {
+  if (document.hidden || C.timer) return;
+  C.timer = setInterval(refresh, REFRESH_MS);
+}
+function stop() {
+  if (C.timer) clearInterval(C.timer);
+  C.timer = null;
+}
+
+function refresh() {
+  C.lastFetch = Date.now();
+  var path = C.did ? '/data?did=' + encodeURIComponent(C.did) : '/data';
+  return C.homey.api('GET', path).then(function (dev) {
+    C.device = dev || null;
+    if (!dev) document.getElementById('message').textContent = t('common.deviceNotFound');
+    render();
+  }).catch(function (err) {
+    logError('Refresh failed', err);
+    if (!C.device) {
+      document.getElementById('message').textContent = (err && err.message) || t('common.loadFailed');
+      render();
+    }
+  });
+}
+
+function render() {
+  var list = document.getElementById('list');
+  while (list.firstChild) list.removeChild(list.firstChild);
+  var items = C.device ? sorted(C.device.consumables) : [];
+  var summary = document.getElementById('summary');
+  if (!C.device) {
+    summary.hidden = true;
+    return done();
+  }
   if (!items.length) {
-    el.innerHTML = '<div class="no-data">No consumable data</div>';
+    summary.hidden = true;
+    document.getElementById('message').textContent = t('widgets.consumables.empty');
+    return done();
+  }
+  document.getElementById('message').textContent = '';
+
+  var needs = items.filter(function (c) { return level(c) === 'bad'; }).length;
+  var soon = items.filter(function (c) { return level(c) === 'warn'; }).length;
+  summary.hidden = false;
+  summary.className = 'summary' + (needs ? ' bad' : soon ? ' warn' : '');
+  document.getElementById('summaryText').textContent = needs === 0
+    ? t('widgets.consumables.allGood')
+    : needs === 1 ? t('widgets.consumables.needsOne') : t('widgets.consumables.needsMany', { count: needs });
+
+  items.forEach(function (c) { list.appendChild(row(c)); });
+  done();
+}
+
+function row(c) {
+  var name = tOr('consumables.' + c.key, c.name || c.key);
+  var lv = level(c);
+  var hasPercent = typeof c.percent === 'number';
+  var value = hasPercent ? t('common.percent', { value: Math.round(c.percent) }) : t('common.unknown');
+  var left = hoursLeftText(c.hoursLeft);
+  if (left) value += ' · ' + left;
+
+  var r = el('div', 'row');
+  var head = el('div', 'row-head');
+  var nameEl = el('span', 'name', name);
+  nameEl.title = name;
+  head.appendChild(nameEl);
+  head.appendChild(el('span', 'value' + (lv === 'good' ? '' : ' ' + lv), value));
+  r.appendChild(head);
+
+  var line = el('div', 'bar-line');
+  var bar = el('div', 'bar');
+  var fill = el('div', 'fill' + (lv === 'good' ? '' : ' ' + lv));
+  fill.style.width = (hasPercent ? Math.max(0, Math.min(100, c.percent)) : 0) + '%';
+  bar.appendChild(fill);
+  line.appendChild(bar);
+
+  if (C.allowReset) {
+    var armed = C.armed === c.key;
+    var btn = el('button', 'reset' + (armed ? ' armed' : ''), t(armed ? 'common.confirmReset' : 'common.reset'));
+    btn.type = 'button';
+    btn.setAttribute('aria-label', t(armed ? 'common.confirmResetLabel' : 'common.resetLabel', { name: name }));
+    btn.disabled = !!C.resetting;
+    btn.addEventListener('click', function () { onReset(c, name); });
+    line.appendChild(btn);
+  }
+  r.appendChild(line);
+  return r;
+}
+
+// Two-step reset: the first tap arms the button, a second tap within 4 s resets.
+function onReset(c, name) {
+  if (C.resetting) return;
+  try { C.homey.hapticFeedback(); } catch (err) { /* only works right after a touch */ }
+  showError('');
+  if (C.armed !== c.key) {
+    C.armed = c.key;
+    clearTimeout(C.armTimer);
+    C.armTimer = setTimeout(function () { C.armed = null; render(); }, RESET_CONFIRM_MS);
+    render();
     return;
   }
+  clearTimeout(C.armTimer);
+  C.armed = null;
+  C.resetting = c.key;
+  render();
+  C.homey.api('POST', '/resetConsumable', { did: C.did, key: c.key }).then(function () {
+    C.resetting = null;
+    return refresh();
+  }).catch(function (err) {
+    C.resetting = null;
+    logError('Reset failed', err);
+    showError(t('common.resetFailed', { name: name, message: (err && err.message) || '' }));
+    render();
+  });
+}
 
-  el.innerHTML = items.map(function(i) {
-    var col = i[1] > 30 ? '#34c759' : i[1] > 10 ? '#ff9500' : '#ff3b30';
-    return '<div class="cons-row">'
-      + '<div class="cons-header"><span class="cons-label">' + i[0] + '</span><span class="cons-value">' + i[1] + '%</span></div>'
-      + '<div class="cons-bar"><div class="cons-fill" style="width:' + i[1] + '%;background:' + col + '"></div></div>'
-      + '</div>';
-  }).join('');
+var errorTimer = null;
+function showError(text) {
+  document.getElementById('error').textContent = text;
+  clearTimeout(errorTimer);
+  if (text) errorTimer = setTimeout(function () { showError(''); }, 6000);
+  done();
+}
+
+// Height follows the content (the number of parts differs per model).
+function done() {
+  var cs = window.getComputedStyle(document.body);
+  var h = Math.ceil(document.getElementById('app').getBoundingClientRect().height
+    + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0));
+  if (!C.readyCalled) {
+    C.readyCalled = true;
+    C.height = h;
+    C.homey.ready({ height: h });
+  } else if (Math.abs(h - C.height) > 2) {
+    C.height = h;
+    Promise.resolve(C.homey.setHeight(h)).catch(function (err) { logError('Resize failed', err); });
+  }
 }
 </script>
 </body>

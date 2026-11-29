@@ -1,0 +1,40 @@
+{
+  "name": {
+    "en": "Vacuum Rooms"
+  },
+  "settings": [
+    {
+      "id": "showHidden",
+      "type": "checkbox",
+      "title": { "en": "Show hidden rooms" },
+      "hint": { "en": "Also show the rooms you hid in the app settings." },
+      "value": false
+    }
+  ],
+  "api": {
+    "getDeviceData": {
+      "method": "GET",
+      "path": "/data"
+    },
+    "clean": {
+      "method": "POST",
+      "path": "/clean"
+    },
+    "cleanHome": {
+      "method": "POST",
+      "path": "/cleanHome"
+    },
+    "command": {
+      "method": "POST",
+      "path": "/command"
+    }
+  },
+  "devices": {
+    "singular": true,
+    "type": "app",
+    "filter": {
+      "class": "vacuumcleaner",
+      "capabilities": "vacuumcleaner_state"
+    }
+  }
+}

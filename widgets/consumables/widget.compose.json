@@ -2,12 +2,23 @@
   "name": {
     "en": "Vacuum Consumables"
   },
-  "settings": [],
-  "height": "50%",
+  "settings": [
+    {
+      "id": "allowReset",
+      "type": "checkbox",
+      "title": { "en": "Allow resetting parts" },
+      "hint": { "en": "Shows a Reset button for each part. A reset needs two taps." },
+      "value": false
+    }
+  ],
   "api": {
     "getDeviceData": {
       "method": "GET",
       "path": "/data"
+    },
+    "resetConsumable": {
+      "method": "POST",
+      "path": "/resetConsumable"
     }
   },
   "devices": {

@@ -24,19 +24,19 @@
         {
           "id": "standard",
           "title": {
-            "en": "Standard"
+            "en": "Daily"
+          }
+        },
+        {
+          "id": "quick",
+          "title": {
+            "en": "Accurate"
           }
         },
         {
           "id": "deep",
           "title": {
             "en": "Deep"
-          }
-        },
-        {
-          "id": "quick",
-          "title": {
-            "en": "Quick"
           }
         }
       ]
