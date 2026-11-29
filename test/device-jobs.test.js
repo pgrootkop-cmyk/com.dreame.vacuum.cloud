@@ -189,3 +189,40 @@ test('a flow on "cleaning finished" waits for the CleanGenius restore (review #1
   assert.deepEqual(sets(api), [CG_ON, CG_SUSPEND]);
   assert.equal(dev.getStoreValue('cgRestore'), 'routine');
 });
+
+test('waypoint: a run that ends away from the point (route blocked) is no arrival: no stop, no trigger', async () => {
+  const { dev, api, triggers } = await boot();
+  await dev.navigateToWaypoint(-3218, -876, 'Test', 'w9', true);
+  api.calls.length = 0;
+  dev._robotWorld = { x: 150, y: 200 }; // back at the dock, 3.5 m away
+  dev._dispatchSessionEvents([{ type: 'waypoint_arrived', waypoint: { id: 'w9', name: 'Test' }, stopAfter: true }]);
+  await settle(20);
+  assert.ok(!api.calls.some(c => c[0] === 'action' && String(c[1]).startsWith('4-2')), 'no stop in place');
+  assert.ok(!triggers.some(t => t.id === 'waypoint_arrived'), 'no "arrived" trigger');
+  assert.ok(dev.logs.some(l => l.includes('waypoint Test not reached (3.5 m away)')));
+});
+
+test('waypoint: a robot at the point is stopped there (stop-after) and fires "arrived"', async () => {
+  const { dev, api, triggers } = await boot();
+  await dev.navigateToWaypoint(-3218, -876, 'Test', 'w9', true);
+  api.calls.length = 0;
+  dev._robotWorld = { x: -3150, y: -900 }; // 7 cm from the point
+  dev._dispatchSessionEvents([{ type: 'waypoint_arrived', waypoint: { id: 'w9', name: 'Test' }, stopAfter: true }]);
+  await settle(20);
+  assert.ok(api.calls.some(c => c[0] === 'action' && String(c[1]).startsWith('4-2')), 'stopped in place');
+  assert.ok(triggers.some(t => t.id === 'waypoint_arrived'));
+});
+
+test('waypoint: an error during the run (61, route blocked) is no arrival, even close to the point', async () => {
+  const { dev, api, triggers } = await boot();
+  await dev.navigateToWaypoint(-3218, -876, 'Test', 'w9', true);
+  dev._errorTriggersSeeded = true;
+  await dev._applyErrors({ code: 61, deviceCode: 61, text: 'Cleaning route is blocked', isError: true, isWarning: false });
+  api.calls.length = 0;
+  dev._robotWorld = { x: -3000, y: -800 }; // stuck 0.2 m short of the point
+  dev._dispatchSessionEvents([{ type: 'waypoint_arrived', waypoint: { id: 'w9', name: 'Test' }, stopAfter: true }]);
+  await settle(20);
+  assert.ok(!api.calls.some(c => c[0] === 'action' && String(c[1]).startsWith('4-2')), 'no stop in place');
+  assert.ok(!triggers.some(t => t.id === 'waypoint_arrived'));
+  assert.ok(dev.logs.some(l => l.includes('waypoint Test not reached (error 61)')));
+});

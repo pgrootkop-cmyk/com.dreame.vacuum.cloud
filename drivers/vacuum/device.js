@@ -25,6 +25,7 @@ const POLL_OVERRIDE_GRACE_MS = 15 * 60 * 1000; // cache values without a timesta
 const OPTIMISTIC_HOLD_MS = 60 * 1000; // keep "cleaning" after a start until the robot reports
 const MQTT_AUTH_REFRESH_MIN_MS = 5 * 60 * 1000; // at most one token refresh per refused token
 const RESTORE_RETRY_MS = 60 * 1000; // retry a failed CleanGenius / waypoint restore once
+const WAYPOINT_ARRIVAL_MM = 1000; // at the waypoint: live position this close (positions arrive every few s)
 const MAP_REFRESH_INTERVAL = 10 * 60 * 1000; // map refresh while MQTT is down
 const MAP_IDLE_REFRESH_MS = 6 * 60 * 60 * 1000; // periodic map refresh while idle
 const MAP_AFTER_CLEAN_DELAY_MS = 90 * 1000; // re-read map/rooms after a finished clean
@@ -880,6 +881,8 @@ class DreameVacuumDevice extends Homey.Device {
       this._triggerState.errorCode = err.code;
       if (err.code && err.code !== prevCode) {
         if (err.isError) this._trigger('dreame_error_occurred', { error: err.text });
+        // An error during a waypoint run (e.g. 61, route blocked): the robot will not arrive
+        if (err.isError && this._waypointTarget) this._waypointFailed = err.code;
         else this._trigger('dreame_warning_occurred', { warning: err.text });
         this._logEvent(`${err.isError ? 'error' : 'warning'} ${err.code} (device ${err.deviceCode}): ${err.text}`);
       }
@@ -995,6 +998,20 @@ class DreameVacuumDevice extends Homey.Device {
       }
       case 'waypoint_arrived': {
         const wp = e.waypoint || {};
+        // The job also ends when the robot gives up (route blocked) and heads home: only a robot
+        // that is really at the point gets stopped there and fires "arrived"
+        const target = this._waypointTarget;
+        const failed = this._waypointFailed;
+        this._waypointTarget = null;
+        this._waypointFailed = false;
+        const pos = this._robotWorld;
+        const away = target && pos ? Math.hypot(pos.x - target.x, pos.y - target.y) : null;
+        if (failed || (away !== null && away > WAYPOINT_ARRIVAL_MM)) {
+          const why = failed ? `error ${failed}` : `${(away / 1000).toFixed(1)} m away`;
+          this._logEvent(`waypoint ${wp.name || ''} not reached (${why})`);
+          this._restoreAfterJob('waypoint not reached').catch(() => {});
+          return;
+        }
         const stopped = e.stopAfter ? this._sendStopInPlace('waypoint') : null;
         // Stop first, then restore the mode, suction and CleanGenius (Tasshack _restore_go_to_zone)
         this._restoreAfterJob('waypoint', { after: stopped }).catch(() => {});
@@ -2502,6 +2519,8 @@ class DreameVacuumDevice extends Homey.Device {
       await this.setCleaningMode('sweeping', { temporary: true }).catch(e => this._warn(`[WAYPOINT] Mode: ${e.message}`));
       await this._setProp(PROP.SUCTION_LEVEL, 0, 'suction quiet').catch(e => this._warn(`[WAYPOINT] Suction: ${e.message}`));
       armed = this._session.arm({ kind: 'waypoint', waypoint: { id: waypointId || '', name: waypointName || '' }, stopAfter: !!stopAfter });
+      this._waypointTarget = { x: rx, y: ry };
+      this._waypointFailed = false;
       await this._action(ACTION.START_CUSTOM, [
         { piid: 1, value: C.CUSTOM_TASK.ZONE },
         { piid: C.CLEANING_PROPERTIES_PIID, value: JSON.stringify({ areas: [[rx - size, ry - size, rx + size, ry + size, 1, 0, 1]] }) },
