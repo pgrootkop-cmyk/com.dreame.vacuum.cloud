@@ -1,0 +1,9 @@
+{
+  "type": "number",
+  "title": { "en": "Last clean area" },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "units": { "en": "m²" },
+  "insights": true
+}
