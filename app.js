@@ -20,7 +20,22 @@ class DreameApp extends Homey.App {
   async onInit() {
     this._api = null;
     this._mqtt = new Map(); // did -> DreameMqtt, one broker connection per device
+    this._tokenRefreshTimer = null;
+    this._migrateRegion();
     this._initApi();
+  }
+
+  /** 'de' was offered at pairing but is not a Dreame region (no DNS record): use 'eu'. */
+  _migrateRegion() {
+    const stored = this.homey.settings.get('country');
+    if (stored && DreameApi.normalizeRegion(stored) !== stored) {
+      this.homey.settings.set('country', DreameApi.normalizeRegion(stored));
+    }
+  }
+
+  /** The Dreame server region of the account (single source of truth for all devices). */
+  getRegion() {
+    return DreameApi.normalizeRegion(this.homey.settings.get('country') || 'eu');
   }
 
   /**
@@ -41,63 +56,92 @@ class DreameApp extends Homey.App {
   _initApi() {
     const username = this.homey.settings.get('username');
     const password = this.homey.settings.get('password');
-    const country = this.homey.settings.get('country') || 'eu';
 
     if (username && password) {
-      this._api = new DreameApi({ username, password, country });
+      this._api = new DreameApi({ username, password, country: this.getRegion() });
+      this._restoreSession();
       this._wireApi();
+      this._scheduleTokenRefresh();
     }
   }
 
-  _wireApi() {
-    // Restore tokens if available
-    const refreshToken = this.homey.settings.get('refreshToken');
-    if (refreshToken) {
-      this._api.refreshToken = refreshToken;
-    }
-    const accessToken = this.homey.settings.get('accessToken');
-    const tokenExpiry = this.homey.settings.get('tokenExpiry');
-    const tenantId = this.homey.settings.get('tenantId');
+  /** Restore the saved session. Only at startup: never on top of a fresh login. */
+  _restoreSession() {
+    const s = this.homey.settings;
+    const refreshToken = s.get('refreshToken');
+    if (refreshToken) this._api.refreshToken = refreshToken;
+    const accessToken = s.get('accessToken');
+    const tokenExpiry = s.get('tokenExpiry');
     if (accessToken && tokenExpiry && Date.now() < tokenExpiry) {
       this._api.accessToken = accessToken;
       this._api.tokenExpiry = tokenExpiry;
     }
-    if (tenantId) {
-      this._api.tenantId = tenantId;
-    }
+    if (s.get('tenantId')) this._api.tenantId = s.get('tenantId');
+    if (s.get('uid')) this._api.uid = s.get('uid');
+    if (s.get('region')) this._api.region = s.get('region');
+  }
 
-    // Restore uid and region
-    const uid = this.homey.settings.get('uid');
-    if (uid) {
-      this._api.uid = uid;
-    }
-    const region = this.homey.settings.get('region');
-    if (region) {
-      this._api.region = region;
-    }
+  _wireApi() {
+    this._api.logger = (...args) => this.log(...args);
 
-    // Auto-save tokens whenever they change
+    // Persist tokens whenever they change and hand them to every MQTT connection
     this._api.onTokenUpdate = (tokens) => {
-      this.homey.settings.set('accessToken', tokens.accessToken);
-      this.homey.settings.set('refreshToken', tokens.refreshToken);
-      this.homey.settings.set('tokenExpiry', tokens.tokenExpiry);
-      this.homey.settings.set('tenantId', tokens.tenantId);
-      if (tokens.uid) {
-        this.homey.settings.set('uid', tokens.uid);
-      }
-      if (tokens.region) {
-        this.homey.settings.set('region', tokens.region);
-      }
-
-      // Update MQTT token on every device connection
+      const s = this.homey.settings;
+      s.set('accessToken', tokens.accessToken);
+      s.set('refreshToken', tokens.refreshToken);
+      s.set('tokenExpiry', tokens.tokenExpiry);
+      s.set('tenantId', tokens.tenantId);
+      if (tokens.uid) s.set('uid', tokens.uid);
+      if (tokens.region) s.set('region', tokens.region);
       for (const client of this._mqtt.values()) {
         client.updateToken(tokens.accessToken);
+      }
+      this._scheduleTokenRefresh();
+    };
+
+    // The cloud rejected the credentials: stop all devices from retrying and ask for Repair
+    this._api.onAuthFailure = (err) => {
+      this.error(`[AUTH] ${err.kind || 'auth'}: ${err.message}`);
+      for (const device of this._getDevices()) {
+        if (typeof device.onAuthFailure === 'function') device.onAuthFailure(err);
       }
     };
   }
 
   getApi() {
     return this._api;
+  }
+
+  _getDevices() {
+    try {
+      const driver = this.homey.drivers.getDriver('vacuum');
+      return driver ? driver.getDevices() : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  /**
+   * One proactive token refresh for the whole app (instead of one timer per device), shortly
+   * before the access token expires.
+   */
+  _scheduleTokenRefresh() {
+    if (this._tokenRefreshTimer) this.homey.clearTimeout(this._tokenRefreshTimer);
+    this._tokenRefreshTimer = null;
+    const api = this._api;
+    if (!api || !api.tokenExpiry || !api.refreshToken) return;
+    const delay = Math.max(api.tokenExpiry - Date.now() - 10 * 60 * 1000, 60 * 1000);
+    this._tokenRefreshTimer = this.homey.setTimeout(async () => {
+      this._tokenRefreshTimer = null;
+      try {
+        await api.refreshAccessToken(); // reschedules via onTokenUpdate
+      } catch (e) {
+        this.error(`[TOKEN] Proactive refresh failed: ${e.message}`);
+        if (!(e instanceof DreameApi.DreameAuthError)) {
+          this._tokenRefreshTimer = this.homey.setTimeout(() => this._scheduleTokenRefresh(), 5 * 60 * 1000);
+        }
+      }
+    }, delay);
   }
 
   /**
@@ -124,31 +168,45 @@ class DreameApp extends Homey.App {
     }
   }
 
-  setCredentials(username, password, country) {
-    this.homey.settings.set('username', username);
+  /**
+   * Store new credentials and adopt the session of an instance that just logged in with them
+   * (pairing / repair). The previous account's tokens are never re-applied.
+   */
+  useSession(loginApi, { username, password, country }) {
+    const region = DreameApi.normalizeRegion(country);
+    this.homey.settings.set('username', String(username).trim());
     this.homey.settings.set('password', password);
-    this.homey.settings.set('country', country || 'eu');
+    this.homey.settings.set('country', region);
 
     if (this._api) {
-      this._api.setCredentials({ username, password, country });
+      this._api.setCredentials({ username, password, country: region });
     } else {
-      this._api = new DreameApi({ username, password, country });
+      this._api = new DreameApi({ username, password, country: region });
+      this._wireApi();
     }
-
-    this._wireApi();
+    this._api.adoptSession(loginApi); // persists tokens + notifies MQTT clients
   }
 
-  saveRefreshToken(refreshToken) {
-    this.homey.settings.set('refreshToken', refreshToken);
-    if (this._api) {
-      this._api.refreshToken = refreshToken;
+  /**
+   * Change the server region of the account (device setting). Logs in on the new region and
+   * reconnects all devices. Throws a user-readable error when the login fails.
+   */
+  async changeRegion(country) {
+    const region = DreameApi.normalizeRegion(country);
+    if (!this._api) throw new Error('Not logged in. Pair a vacuum first.');
+    if (region === this.getRegion()) return;
+    const probe = new DreameApi({ username: this._api.username, password: this._api.password, country: region });
+    await probe.login({ force: true });
+    this.useSession(probe, { username: this._api.username, password: this._api.password, country: region });
+    for (const device of this._getDevices()) {
+      if (typeof device.onCredentialsChanged === 'function') device.onCredentialsChanged();
     }
   }
 
-  saveUid(uid) {
-    this.homey.settings.set('uid', uid);
-    if (this._api) {
-      this._api.uid = uid;
+  /** Called after a successful repair: all devices reconnect with the new session. */
+  notifyCredentialsChanged() {
+    for (const device of this._getDevices()) {
+      if (typeof device.onCredentialsChanged === 'function') device.onCredentialsChanged();
     }
   }
 
@@ -491,6 +549,10 @@ class DreameApp extends Homey.App {
   }
 
   async onUninit() {
+    if (this._tokenRefreshTimer) {
+      this.homey.clearTimeout(this._tokenRefreshTimer);
+      this._tokenRefreshTimer = null;
+    }
     for (const client of this._mqtt.values()) {
       client.disconnect();
     }

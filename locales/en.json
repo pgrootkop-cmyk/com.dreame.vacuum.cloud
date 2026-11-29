@@ -2,7 +2,22 @@
   "pair": {
     "login": {
       "title": "Connect to Dreame",
-      "hint": "Enter your Dreame Home app email and password. Only email/password login is supported — third-party login (Google, Apple, etc.) is not supported. Set a password in the Dreame Home app under Profile > Settings > Account and Security > Password."
+      "hint": "Log in with the e-mail address and password of your Dreame Home app. Signed up with Google or Apple? Set a password first in the Dreame Home app: Profile > Settings > Account and Security > Password.",
+      "account": "Dreame Home account",
+      "email": "E-mail",
+      "password": "Password",
+      "region": "Server region",
+      "region_label": "Region of your Dreame Home account",
+      "region_auto": "Detect automatically",
+      "region_eu": "Europe",
+      "region_us": "Americas",
+      "region_sg": "Asia-Pacific (incl. Australia and Israel)",
+      "region_cn": "China",
+      "region_ru": "Russia",
+      "region_kr": "South Korea",
+      "submit": "Log in",
+      "missing": "Please enter your e-mail address and password.",
+      "failed": "Login failed."
     }
   },
   "settings": {
