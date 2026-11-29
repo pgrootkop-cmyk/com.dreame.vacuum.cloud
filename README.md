@@ -12,7 +12,7 @@ Control your Dreame robot vacuum with Homey via the Dreame Home cloud API.
 
 1. Install the app from the Homey App Store
 2. Add a device and select **Dreame** > **Robot Vacuum**
-3. Select your Dreame Home region, enter your email and password, and log in
+3. Enter your Dreame Home e-mail address and password. Leave the server region on **Detect automatically** (or pick it yourself)
 4. Select your robot vacuum from the list
 
 > **Important:** Only email/password login is supported. Third-party login (Google, Apple, etc.) is not supported.
@@ -33,36 +33,26 @@ If you signed up using Google, Apple, or another third-party login, you need to 
 
 | Feature | Details |
 |---------|---------|
-| **Cleaning** | Start, Stop, Pause, Return to Dock |
-| **Cleaning Modes** | Sweeping, Mopping, Sweeping & Mopping, Vacuum then Mop |
-| **Suction Level** | Quiet, Standard, Strong, Turbo |
-| **Water Volume** | Low, Medium, High |
-| **CleanGenius** | Off, Routine Cleaning, Deep Cleaning (with auto-start) |
-| **CleanGenius Mode** | Vacuum & Mop, Mop after Vacuum |
-| **Cleaning Route** | Standard, Intensive, Deep, Quick |
-| **Mop Wash Frequency** | By Room, every 5/10/15/20/25 m² |
-| **Dock Features** | Auto Empty, Self Clean, Drying, Draining |
-| **Consumables** | Main Brush, Side Brush, Filter, Mop Pad, Sensor (with reset) |
-| **Sensors** | Battery, Cleaned Area, Cleaning Time, Total Cleaned Area, Error Status, Current Room |
-| **Multi-floor** | Automatic detection of multi-floor capability. Per-floor rooms, zones, and waypoints. Floor selector in app settings. Floor-aware flow cards with auto-switch. Single-floor devices are unaffected |
-| **Room Cleaning** | Room discovery via MQTT + cloud map download. Single/multi-room cleaning with autocomplete selection or manual room ID entry, per-room suction/water/repeats/mode. Simple room cleaning cards that use the vacuum's current settings. Per-room trigger cards (start/finish) |
-| **Zone Cleaning** | Draw custom zones on the map in app settings. Clean zones via flow cards with configurable repeats. Zone cleaning finished trigger with optional zone name filter |
-| **Waypoint Navigation** | Place waypoints on the map in app settings. Navigate the robot to any point via flow cards |
-| **Dreame Shortcuts** | Run shortcuts configured in the Dreame Home app directly from Homey flow cards |
-| **Cleaning Finished** | Trigger fires when the vacuum finishes cleaning and returns to the dock. Works with zone cleaning too |
-| **Live Tracking** | Real-time robot position on map widget and settings page during cleaning (~5s updates) |
-| **Current Room** | Shows which room the robot is in — live during cleaning, dock room when charging |
-| **Dashboard Widget** | Live vacuum map with 5 color schemes (Dreame Light/Dark, Mijia Light/Dark, Grayscale), configurable label sizes, robot & charger position |
-| **Consumables Widget** | Dashboard widget with color-coded health bars for Main Brush, Side Brush, Filter, Mop Pad, and Sensor |
-| **App Settings** | Device overview with rendered map, zone/waypoint editor, floor selector, status grid (incl. CleanGenius & multi-floor status), per-floor room list, and consumable health bars |
-| **Carpet** | Carpet Boost toggle, Carpet Sensitivity (Low/Medium/High), Carpet Cleaning mode (Avoidance/Adaptation/Remove Mop/Vacuum & Mop/Ignore) |
-| **Dock Settings** | Mop Wash Level, Water Temperature, Auto Empty Frequency, Mop Pressure, Drying Time, Volume |
-| **Toggles** | Child Lock, Resume Cleaning, Tight Mopping, Silent Drying, DND |
-| **Status** | Charging Status, Dock Cleaning Status, Drying Progress, Drainage Status, Detergent Status, Hot Water Status, Water Tank, Dirty Water Tank, Dust Bag, Dust Collection |
-| **Real-time MQTT** | Persistent connection to Dreame MQTT broker for instant property updates and room discovery. All 35+ properties pushed via MQTT — ~80% fewer API calls |
-| **Adaptive Polling** | Automatic poll interval adjustment: 60s idle / 15s cleaning with MQTT, 5s fallback without. MQTT health monitoring with automatic fast-poll recovery |
-| **Mopping Type** | Standard, Deep, Quick — controls mop pad scrubbing intensity |
-| **Flow Cards** | 38 action cards, 19 condition cards, 19 trigger cards |
+| **Cleaning** | Start, pause, resume, stop, return to dock, spot cleaning, clean the whole home with a chosen mode, suction and water level |
+| **Cleaning Modes** | Sweeping, Mopping, Sweeping & Mopping, Mopping after Sweeping |
+| **Suction Level** | Quiet, Standard, Strong, Turbo, plus Max+ on supported models |
+| **Water Volume / Mop Humidity** | Low, Medium, High (written to the right property on every model, including humidity-based ones) |
+| **CleanGenius** | Off, Routine Cleaning, Deep Cleaning, with Vacuum & Mop or Mop after Vacuum. Temporarily paused when a flow asks for specific settings and restored afterwards |
+| **Cleaning Route** | Standard, Intensive, Deep, Quick (only the routes your model and mode allow) |
+| **Mopping Type** | Daily, Accurate, Deep (models without cleaning route) |
+| **Mop Wash Frequency** | By room, or every 5/8/10/15/20/25/30/35 m² (range depends on the model) |
+| **Rooms** | Rooms are read from the robot's map, per floor. Clean any combination of rooms: pick suggestions or type names ("Kitchen, Hall, Office"). Give rooms an alias, hide rooms, and set default suction, water, passes and mode per room in the app settings. "Vacuum rooms" and "Mop rooms" cards, "Clean rooms by name" for tags/variables, and room-ID cards. Room started/finished triggers and an "is cleaning room" condition |
+| **Multi-floor** | Automatic detection of multi-floor maps. Per-floor rooms, zones and waypoints. Room and zone cards switch to the right floor first. Floor selector in the app settings |
+| **Zones & Waypoints** | Draw zones and place waypoints on the map in the app settings, then clean a zone or send the robot to a waypoint from a flow, optionally stopping there |
+| **Dreame Shortcuts** | Run shortcuts from the Dreame Home app and trigger a flow when a (specific) shortcut finishes |
+| **Base Station** | Self-clean the mop, start/stop drying, drying time, auto-empty and its frequency, draining, station cleaning, mop wash level, water temperature, auto-drying, off-peak charging (with time window) |
+| **Consumables** | All parts your model reports (up to 18: brushes, filter, sensors, mop pad, silver ion, detergent, squeegee, deodorizer, scale inhibitor and more) with % and hours left, a "part is low" trigger, a "part needs replacing" condition and one reset card for every part |
+| **Errors & Alarms** | Errors and warnings filtered like the Dreame app (no false alarms while docked), Homey alarms for problem, stuck and dust bin full, clean water empty and dirty water full, and a "clear warning" card |
+| **Sensors** | Battery, cleaned area, cleaning time, progress, current room, last clean area/duration, total cleaned area, and the status of the dock, tanks, dust bag and mop pads |
+| **Widgets** | Live map (5 color schemes, robot and charger position), Rooms (pick rooms and start cleaning from the dashboard), Consumables (all parts with time left, optional reset) |
+| **App Settings** | Rendered map per floor, room editor, zone/waypoint editor, status overview, consumables with reset |
+| **Real-time updates** | Each vacuum has its own encrypted MQTT connection to Dreame for instant updates, with adaptive polling as a fallback |
+| **Flow Cards** | 47 action cards, 21 condition cards, 23 trigger cards (plus deprecated cards that keep old flows working) |
 
 ## Not Supported
 
@@ -70,7 +60,7 @@ Some features available in the Dreame Home app or in [Tasshack/dreame-vacuum](ht
 
 | Feature | Reason |
 |---------|--------|
-| **Interactive map / room selection** | The dashboard widget shows a rendered map with rooms, but tapping rooms to start cleaning is not possible. Use Flow cards for room cleaning. |
+| **Interactive map editing** | The map widget shows rooms, the robot and the charger, and the Rooms widget starts room cleans, but dividing or merging rooms has to happen in the Dreame Home app. |
 | **Live camera feed** | Homey does not support real-time video streams from devices. |
 | **Virtual walls / no-go zones** | Requires interactive map editing — not possible on Homey. Configure these in the Dreame Home app. |
 | **Furniture / obstacle detection** | Visual AI detection results require an image/map overlay. |
@@ -82,7 +72,7 @@ Some features available in the Dreame Home app or in [Tasshack/dreame-vacuum](ht
 
 ## Supported Devices
 
-Should work with any robot vacuum controllable via the [Dreame Home](https://www.dreame.nl/pages/dreame-home) app, including the **X60**, **X50**, **X40**, **X30**, **L20**, **L10**, and other models. Currently only tested with the Dreame X40 Ultra.
+Should work with any robot vacuum controllable via the [Dreame Home](https://www.dreame.nl/pages/dreame-home) app, including the **X60**, **X50**, **X40**, **X30**, **L40**, **L20**, **L10**, and other models. Model-specific behaviour (which settings exist, map encryption, state codes) follows the device database of [Tasshack/dreame-vacuum](https://github.com/Tasshack/dreame-vacuum) (600+ models). Tested by the developer with a Dreame X40 Ultra, and by users with many other models.
 
 ## Where to Find the Settings
 
@@ -92,7 +82,7 @@ The app has settings in two different places:
   Homey app → **More (…)** → **Apps** → **Dreame** → **Configure app**.
   This opens the app settings page with the rendered map, the zone/waypoint editor, the floor selector (multi-floor devices only), and consumable health bars.
 
-- **Device settings** (poll interval, consumable alert threshold, server region, multi-floor management):
+- **Device settings** (consumable alert threshold, server region, multi-floor management, sweeping mode mapping):
   Homey app → **Devices** → tap your vacuum → **gear icon** (top right) → **Advanced settings**.
 
 ## FAQ
@@ -113,9 +103,13 @@ That card is generated by Homey itself from the vacuum device class — the app 
 
 Different Dreame models (and firmwares) use opposite values for these two modes, and the cloud protocol is undocumented. The app detects the right mapping from the dock type, but if your vacuum still behaves inverted, go to the **device settings** (Devices → your vacuum → gear icon → Advanced settings) and change **"Sweeping / Sweeping & Mopping mapping"** from Auto to **Normal** or **Swapped**.
 
-**Which region should I pick as an Australian user?**
+**Which region should I pick?**
 
-Dreame has no dedicated Australian server — pick **Australia / Oceania (Singapore server)** when pairing (or **Singapore / Australia** in device settings).
+Leave it on **Detect automatically** when adding your vacuum: the app finds the server that holds your account and vacuums. Australian and New Zealand accounts live on the Singapore server, so pick **Singapore** if you choose manually.
+
+**Can I clean several rooms with one card?**
+
+Yes. In "Clean rooms", "Vacuum rooms" or "Mop rooms", type the room names separated by commas (for example `Kitchen, Hall, Office`) and pick the suggestion that combines them. To pass room names from a tag or variable, use **"Clean rooms by name"**.
 
 ## Disclaimer
 
