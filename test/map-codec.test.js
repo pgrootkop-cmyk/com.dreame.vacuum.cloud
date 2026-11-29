@@ -247,7 +247,7 @@ describe('map version and pixel formats', () => {
     assert.deepEqual(MapCodec.segmentStats(x60).ids, [1, 7, 8, 9, 15, 16, 17, 24, 25]);
     assert.equal(MapCodec.decode(B.encodeMap(B.x60FrameMap(keys)), { mapVersion: 3 }).version, 3);
 
-    // Legacy-format models send "curtain" too (e.g. r2449a): rooms stay correct.
+    // Legacy-format models can have curtains too (CURTAINS capability, e.g. r2449a): rooms stay correct.
     const saved = MapCodec.decode(B.encodeMap(B.legacyHouse({ ...twoRooms(), curtain: { line: [] } })));
     assert.equal(saved.version, 1);
     assert.deepEqual(ids(MapCodec.extractRooms(saved)), [1, 2]);
