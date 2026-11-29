@@ -1,6 +1,7 @@
 'use strict';
-// app.js: sign-in latch across restarts and the proactive token refresh (review 2026-11,
-// findings 2 and 3). Homey, fetch and mqtt are stubbed: nothing here touches the network.
+// app.js: sign-in latch across restarts, proactive token refresh, MQTT client registry and the
+// data handed to the UI (review 2026-11, findings 2, 3, 8 and 10). Homey, fetch and mqtt are
+// stubbed: nothing here touches the network.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Module = require('module');
@@ -243,5 +244,59 @@ test('the proactive token refresh is rescheduled after temporary failures, never
   assert.strictEqual(homey.timers.size, 0);
   app._scheduleTokenRefresh();
   assert.strictEqual(homey.timers.size, 0);
+  await app.onUninit();
+});
+
+test('a deleted vacuum gets no new MQTT client until it is added again', async () => {
+  const devices = [];
+  const homey = makeHomey({ settings: { username: USER, password: OLD_PASSWORD, country: 'eu' }, devices });
+  const app = await startApp(homey);
+  const first = app.getMqtt('42');
+  assert.ok(first);
+  assert.strictEqual(app.getMqtt('42'), first);
+
+  app.releaseMqtt('42'); // onDeleted
+  assert.strictEqual(first._stopped, true);
+  // A connect that resumes after the deletion (await in _connectMqtt) gets nothing
+  assert.strictEqual(app.getMqtt('42'), null);
+  devices.push({ getData: () => ({ id: '42' }), _deleted: true }); // still listed while deleting
+  assert.strictEqual(app.getMqtt('42'), null);
+  assert.strictEqual(app._mqtt.size, 0);
+
+  // Paired again
+  devices.splice(0, devices.length, { getData: () => ({ id: '42' }) });
+  const again = app.getMqtt('42');
+  assert.ok(again && again !== first);
+  assert.strictEqual(app.getMqtt('42'), again);
+  assert.strictEqual(app.getMqtt(undefined), null);
+  await app.onUninit();
+});
+
+test('vacuum data for the settings page and widgets does not contain the map key', async () => {
+  const homey = makeHomey({ settings: {} });
+  const app = await startApp(homey);
+  const store = { model: 'dreame.vacuum.r2449a', mapObjectName: 'ali_dreame/U1/790067509/0,FeOBSpy0kY8vEQOz' };
+  const device = {
+    __id: 'uuid-1',
+    getCapabilities: () => ['measure_battery'],
+    getCapabilityValue: () => 80,
+    isMultiFloor: () => false,
+    getCurrentMapId: () => null,
+    getData: () => ({ id: '790067509' }),
+    getName: () => 'Robot',
+    getStoreValue: k => store[k],
+    getUiState: () => ({}),
+    getRooms: () => [],
+    getFloorList: () => [],
+    getFloorRooms: () => [],
+    getZones: () => [],
+    getWaypoints: () => [],
+    getConsumables: () => [],
+    getShortcuts: () => [],
+    getSupports: () => ({}),
+  };
+  const data = app.getVacuumDataForDevice(device);
+  assert.deepStrictEqual(data.store, { model: 'dreame.vacuum.r2449a' });
+  assert.ok(!JSON.stringify(data).includes('FeOBSpy0kY8vEQOz'));
   await app.onUninit();
 });

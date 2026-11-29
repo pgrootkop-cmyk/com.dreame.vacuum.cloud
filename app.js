@@ -17,6 +17,7 @@ class DreameApp extends Homey.App {
   async onInit() {
     this._api = null;
     this._mqtt = new Map(); // did -> DreameMqtt, one broker connection per device
+    this._releasedMqtt = new Set(); // dids of deleted vacuums: no new broker connection for them
     this._tokenRefreshTimer = null;
     this._migrateRegion();
     this._initApi();
@@ -198,23 +199,43 @@ class DreameApp extends Homey.App {
    * Each connection subscribes to a single device topic, and connect() tears
    * down the previous connection — so a client shared between devices only
    * ever delivers updates for the device that connected last.
+   * Returns null for a deleted vacuum (releaseMqtt) until a vacuum with that did is added again,
+   * so a connect that resumes after the deletion cannot open a connection nobody owns.
    */
   getMqtt(did) {
-    let client = this._mqtt.get(did);
-    if (!client) {
-      const tag = `[${String(did).slice(-4)}]`;
-      client = new DreameMqtt({ logger: (...args) => this.log(tag, ...args), did });
-      this._mqtt.set(did, client);
+    if (did === undefined || did === null || did === '') return null;
+    const key = String(did);
+    let client = this._mqtt.get(key);
+    if (client) return client;
+    if (this._releasedMqtt.has(key)) {
+      if (!this._hasActiveDevice(key)) return null;
+      this._releasedMqtt.delete(key); // the vacuum was added again
     }
+    const tag = `[${key.slice(-4)}]`;
+    client = new DreameMqtt({ logger: (...args) => this.log(tag, ...args), did: key });
+    this._mqtt.set(key, client);
     return client;
   }
 
   releaseMqtt(did) {
-    const client = this._mqtt.get(did);
+    const key = String(did);
+    this._releasedMqtt.add(key);
+    const client = this._mqtt.get(key);
     if (client) {
       client.disconnect();
-      this._mqtt.delete(did);
+      this._mqtt.delete(key);
     }
+  }
+
+  /** A paired vacuum with this did that is not being deleted (i.e. one that was added again). */
+  _hasActiveDevice(did) {
+    return this._getDevices().some((d) => {
+      try {
+        return String(d.getData().id) === did && d._deleted !== true;
+      } catch (_) {
+        return false;
+      }
+    });
   }
 
   /**
@@ -292,9 +313,9 @@ class DreameApp extends Homey.App {
       consumables: d.getConsumables(),
       shortcuts: d.getShortcuts(),
       supports: d.getSupports(),
+      // Never mapObjectName: after the comma it holds the map's AES key, and no page uses it
       store: {
         model: d.getStoreValue('model'),
-        mapObjectName: d.getStoreValue('mapObjectName'),
       },
     };
   }
