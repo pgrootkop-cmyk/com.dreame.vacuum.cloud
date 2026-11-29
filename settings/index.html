@@ -577,7 +577,7 @@ function floorKey(d) {
 
 function applyDeviceUpdate(fresh) {
   var prev = S.device;
-  var wasMoving = isMoving(prev.state);
+  var stopped = isMoving(prev.state) && !isMoving(fresh.state);
   var floorsChanged = floorKey(prev) !== floorKey(fresh);
   var activeFloorChanged = prev.currentMapId !== fresh.currentMapId;
   S.device = fresh;
@@ -585,8 +585,10 @@ function applyDeviceUpdate(fresh) {
   renderStatus();
   renderConsumables();
   if (floorsChanged) renderFloorSection(); else updateFloorControls();
+  // The last polled position is stale once the robot stops or another floor becomes active.
+  if (stopped || activeFloorChanged) S.map.lastRobotPos = null;
   if (activeFloorChanged) { loadZones(); loadWaypoints(); }
-  if (wasMoving && !isMoving(fresh.state) && isViewingActiveFloor()) loadMap({ silent: true }); // final map after a clean
+  if (stopped && isViewingActiveFloor()) loadMap({ silent: true }); // final map after a clean
   updatePolling();
 }
 
@@ -606,7 +608,7 @@ function updatePolling() {
     S.poll.fast = null;
   }
   if (idle && !S.poll.idle) {
-    S.poll.idle = setInterval(reloadDevice, 30000);
+    S.poll.idle = setInterval(idleTick, 30000);
   } else if (!idle && S.poll.idle) {
     clearInterval(S.poll.idle);
     S.poll.idle = null;
@@ -618,6 +620,13 @@ function stopPolling() {
   if (S.poll.idle) clearInterval(S.poll.idle);
   S.poll.fast = null;
   S.poll.idle = null;
+}
+
+// Idle: the status, plus the robot position, because API responses are cached for a few seconds and
+// the map loaded as a clean ends can still show the robot where it stopped.
+function idleTick() {
+  reloadDevice();
+  if (isViewingActiveFloor() && S.map.baseImage) fetchRobotPosition();
 }
 
 function fastTick() {
@@ -816,7 +825,11 @@ function renderMapToCanvas(canvas, data) {
     });
   }
   m.baseImage = off;
-  if (isViewingActiveFloor() && !m.lastRobotPos && data.robotPos && data.robotPos.x > 0) m.lastRobotPos = data.robotPos;
+  // While the robot moves, a polled position is newer than the map's. Otherwise the map's position
+  // is the current one (the dock after a clean), so it replaces the last polled one.
+  if (isViewingActiveFloor() && (!m.lastRobotPos || !isMoving(S.device && S.device.state))) {
+    m.lastRobotPos = data.robotPos && data.robotPos.x > 0 ? data.robotPos : null;
+  }
 }
 
 // Draw order: map, zones, waypoints, robot, then the zone being drawn.
@@ -842,12 +855,42 @@ function drawRobotDot(pos) {
   ctx.stroke();
 }
 
+// World mm -> pixel of the rendered map, like MapRenderer (rows flipped), with the current map's
+// metadata, so overlays follow a map that grew or moved. null without metadata.
+function mapPixel(x, y) {
+  var meta = S.map.meta;
+  if (!meta || !(meta.gridSize > 0)) return null;
+  return {
+    x: Math.round((x - meta.left) / meta.gridSize),
+    y: S.map.height - 1 - Math.round((y - meta.top) / meta.gridSize),
+  };
+}
+
+// Zone rectangle [left, top, right, bottom] in map pixels, from its world coordinates (zones made by
+// flows have nothing else); the pixel position saved at creation only without map metadata.
+function zoneRect(z) {
+  var c = z.coords;
+  if (Array.isArray(c) && c.length === 4) {
+    var a = mapPixel(Math.min(c[0], c[2]), Math.max(c[1], c[3]));
+    var b = mapPixel(Math.max(c[0], c[2]), Math.min(c[1], c[3]));
+    if (a && b) return [a.x, a.y, b.x, b.y];
+  }
+  return Array.isArray(z.pixelCoords) && z.pixelCoords.length === 4 ? z.pixelCoords : null;
+}
+
+function waypointPixel(w) {
+  var c = w.coords;
+  var p = Array.isArray(c) && c.length === 2 ? mapPixel(c[0], c[1]) : null;
+  if (p) return [p.x, p.y];
+  return Array.isArray(w.pixelCoords) && w.pixelCoords.length === 2 ? w.pixelCoords : null;
+}
+
 function drawZonesOverlay() {
   var ctx = S.map.ctx, scale = S.map.scale;
   ctx.lineWidth = 2;
   S.zones.forEach(function (z) {
-    var pc = z.pixelCoords;
-    if (!Array.isArray(pc) || pc.length !== 4) return;
+    var pc = zoneRect(z);
+    if (!pc) return;
     var x = pc[0] * scale, y = pc[1] * scale, w = (pc[2] - pc[0]) * scale, h = (pc[3] - pc[1]) * scale;
     ctx.strokeStyle = 'rgba(0, 122, 255, 0.8)';
     ctx.fillStyle = 'rgba(0, 122, 255, 0.15)';
@@ -864,8 +907,8 @@ function drawZonesOverlay() {
 function drawWaypointsOverlay() {
   var ctx = S.map.ctx, scale = S.map.scale;
   S.waypoints.forEach(function (w) {
-    var pc = w.pixelCoords;
-    if (!Array.isArray(pc) || pc.length !== 2) return;
+    var pc = waypointPixel(w);
+    if (!pc) return;
     var x = pc[0] * scale, y = pc[1] * scale, r = Math.max(4, scale * 2.5);
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);

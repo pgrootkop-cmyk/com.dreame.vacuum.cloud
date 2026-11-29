@@ -160,6 +160,9 @@ var W = {
   showRoomNames: true,
   labelSize: 'medium',
   moving: false,
+  notFound: false,
+  mapShown: false,
+  mapRequests: 0,
   timers: { position: null, status: null, map: null, idle: null },
 };
 
@@ -188,7 +191,10 @@ function isMoving(dev) {
   return ACTIVE_STATES.indexOf(s.vacuum) !== -1 && s.paused !== true;
 }
 
+// A message replaces the map until a map is drawn again.
 function setMessage(text, spinning) {
+  W.mapShown = false;
+  document.getElementById('canvas').style.display = 'none';
   var noMap = document.getElementById('noMap');
   noMap.style.display = 'block';
   noMap.firstElementChild.style.display = spinning ? 'inline-block' : 'none';
@@ -218,7 +224,7 @@ function onHomeyReady(Homey) {
     if (document.hidden) {
       stopAll();
     } else {
-      fetchStatus().then(function () { if (W.moving) fetchMap(false); });
+      checkStatus().then(function () { if (W.moving) fetchMap(false); });
     }
   });
 }
@@ -226,14 +232,20 @@ function onHomeyReady(Homey) {
 function fetchStatus() {
   return W.homey.api('GET', withDid('/data')).then(function (dev) {
     if (!dev) {
-      // The selected vacuum was removed: nothing to track until the widget is edited.
+      // The selected vacuum is gone (removed, or not loaded yet after an app restart): no live
+      // tracking, only the idle check, which notices the vacuum coming back.
       W.notFound = true;
-      stopAll();
-      document.getElementById('canvas').style.display = 'none';
+      W.moving = false;
+      schedule();
       setMessage(t('common.deviceNotFound'), false);
       return;
     }
-    W.notFound = false;
+    if (W.notFound) {
+      // Back again: replace the "not found" message and load the map.
+      W.notFound = false;
+      setMessage(t('common.loading'), true);
+      fetchMap(true);
+    }
     updateStatus(dev);
     setMoving(isMoving(dev));
   }).catch(function (err) {
@@ -243,15 +255,20 @@ function fetchStatus() {
 }
 
 function fetchMap(initial) {
+  W.mapRequests++;
   return W.homey.api('GET', withDid('/map', { colorScheme: W.colorScheme })).then(function (data) {
     if (W.notFound) return;
     if (data && data.width && data.pixels) {
-      var livePos = mapState.lastRobotPos;
+      // While the robot moves, the last polled position is newer than the map's. Otherwise the
+      // map's position is the current one (the dock after a clean), so it replaces the polled one.
+      var livePos = W.moving ? mapState.lastRobotPos : null;
+      if (!W.moving) mapState.lastRobotPos = data.robotPos && data.robotPos.x > 0 ? data.robotPos : null;
       var canvas = document.getElementById('canvas');
       renderMapToCanvas(canvas, data, { showRoomNames: W.showRoomNames, labelSize: W.labelSize });
       if (livePos) drawRobotDot(livePos);
       canvas.style.display = 'block';
       document.getElementById('noMap').style.display = 'none';
+      W.mapShown = true;
     } else if (initial) {
       setMessage(t('widgets.map.noMap'), false);
     }
@@ -259,6 +276,8 @@ function fetchMap(initial) {
     logError('Map update failed', err);
     // API errors are user-readable messages.
     if (initial && !W.notFound) setMessage((err && err.message) || t('widgets.map.loadFailed'), false);
+  }).then(function () {
+    W.mapRequests--;
   });
 }
 
@@ -267,6 +286,17 @@ function fetchPosition() {
     if (pos && typeof pos.x === 'number') drawRobotDot(pos);
   }).catch(function (err) {
     logError('Robot position failed', err);
+  });
+}
+
+// Idle check: the status, which notices a clean starting. Until a map is shown it also retries the
+// map; after that it refreshes the robot dot, because API responses are cached for a few seconds and
+// the map fetched as a clean ends can still show the robot where it stopped.
+function checkStatus() {
+  return fetchStatus().then(function () {
+    if (W.notFound || W.moving || W.mapRequests > 0) return;
+    if (!W.mapShown) fetchMap(true);
+    else fetchPosition();
   });
 }
 
@@ -290,7 +320,7 @@ function schedule() {
     ['position', 'status', 'map'].forEach(function (k) {
       if (tm[k]) { clearInterval(tm[k]); tm[k] = null; }
     });
-    if (!tm.idle) tm.idle = setInterval(fetchStatus, STATUS_IDLE_MS);
+    if (!tm.idle) tm.idle = setInterval(checkStatus, STATUS_IDLE_MS);
   }
 }
 

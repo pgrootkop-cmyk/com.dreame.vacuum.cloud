@@ -216,3 +216,246 @@ test('manifest api blocks have handlers', () => {
     for (const key of Object.keys(w.api)) assert.equal(typeof mod[key], 'function', `${id} handler ${key}`);
   }
 });
+
+// ── Page scripts (map widget, settings) in a VM with a minimal DOM ──────────
+
+const vm = require('vm');
+
+/** 2D context that records arc() and fillRect() calls; everything else is a no-op. */
+function recordingContext(name, log) {
+  return new Proxy({}, {
+    get(target, key) {
+      if (key === 'arc') return (x, y) => log.push({ op: 'arc', name, x, y });
+      if (key === 'fillRect') return (x, y, w, h) => log.push({ op: 'fillRect', name, x, y, w, h });
+      if (key === 'createImageData') return (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
+      if (key in target) return target[key];
+      return () => {};
+    },
+    set(target, key, value) {
+      target[key] = value;
+      return true;
+    },
+  });
+}
+
+/** Runs the inline scripts of a page with stub elements (by id) and intervals that tests fire. */
+function loadPage(file) {
+  const html = fs.readFileSync(path.join(APP, file), 'utf8');
+  const log = [];
+  const elements = {};
+  const element = (id) => {
+    if (!elements[id]) {
+      elements[id] = {
+        id, style: {}, hidden: false, value: '', textContent: '', disabled: false, firstChild: null,
+        classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+        firstElementChild: { style: {} },
+        getContext: () => recordingContext(id, log),
+        appendChild() {},
+        addEventListener() {},
+      };
+    }
+    return elements[id];
+  };
+  const timers = [];
+  const context = vm.createContext({
+    console: { log() {}, error() {} },
+    Promise,
+    atob: (s) => Buffer.from(s, 'base64').toString('binary'),
+    document: {
+      hidden: false,
+      getElementById: element,
+      createElement: () => ({ style: {}, getContext: () => recordingContext('offscreen', log) }),
+      addEventListener() {},
+    },
+    setInterval: (fn, ms) => timers.push({ fn, ms, on: true }),
+    clearInterval: (n) => { if (timers[n - 1]) timers[n - 1].on = false; },
+  });
+  vm.runInContext([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n'), context);
+  return {
+    context,
+    log,
+    element,
+    fire: ms => timers.filter(t => t.on && t.ms === ms).forEach(t => t.fn()),
+    active: ms => timers.some(t => t.on && t.ms === ms),
+    flush: () => new Promise(resolve => setTimeout(resolve, 5)),
+    dots: name => log.filter(e => e.op === 'arc' && e.name === name).map(({ x, y }) => ({ x, y })),
+  };
+}
+
+// 40 x 30 map: the widget and the settings page draw it at scale 3
+const mapData = robotPos => ({
+  width: 40, height: 30, pixels: Buffer.alloc(40 * 30 * 4).toString('base64'), robotPos, mapMeta: { gridSize: 50, left: -1000, top: -750 },
+});
+
+function startMapWidget(routes) {
+  const page = loadPage('widgets/vacuum-map/public/index.html');
+  const calls = [];
+  page.context.onHomeyReady({
+    getSettings: () => ({}),
+    getDeviceIds: () => ['uuid-1'],
+    ready() {},
+    __: key => key,
+    api: (method, url) => {
+      const route = url.split('?')[0];
+      calls.push(route);
+      return Promise.resolve(routes[route]());
+    },
+  });
+  return { ...page, calls, lastDot: () => page.dots('canvas').pop() };
+}
+
+test('map widget: when a clean ends, the robot dot moves to the map position (the dock)', async () => {
+  let state = 'cleaning';
+  let mapPos = { x: 10, y: 10 };
+  const w = startMapWidget({
+    '/data': () => ({ state: { vacuum: state, battery: 50 } }),
+    '/map': () => mapData(mapPos),
+    '/robot-pos': () => (state === 'cleaning' ? { x: 20, y: 20 } : { x: 2, y: 28 }),
+  });
+  await w.flush();
+  assert.deepEqual(w.lastDot(), { x: 60, y: 60 }); // live position
+  w.fire(30000); // a newer map while cleaning keeps the newer live position
+  await w.flush();
+  assert.deepEqual(w.lastDot(), { x: 60, y: 60 });
+
+  state = 'docked';
+  mapPos = { x: 2, y: 28 };
+  w.fire(10000); // status check: stopped, final map
+  await w.flush();
+  assert.deepEqual(w.lastDot(), { x: 6, y: 84 });
+  assert.ok(w.active(60000) && !w.active(5000));
+});
+
+test('map widget: the idle check refreshes a robot dot from a stale (cached) map', async () => {
+  let pos = null;
+  const w = startMapWidget({
+    '/data': () => ({ state: { vacuum: 'docked', battery: 50 } }),
+    '/map': () => mapData({ x: 20, y: 20 }),
+    '/robot-pos': () => pos,
+  });
+  await w.flush();
+  assert.deepEqual(w.lastDot(), { x: 60, y: 60 });
+  pos = { x: 2, y: 28 };
+  w.fire(60000);
+  await w.flush();
+  assert.deepEqual(w.lastDot(), { x: 6, y: 84 });
+});
+
+test('map widget: while idle the map is retried until one is shown', async () => {
+  let map = null;
+  const w = startMapWidget({
+    '/data': () => ({ state: { vacuum: 'docked', battery: 80 } }),
+    '/map': () => map,
+    '/robot-pos': () => null,
+  });
+  await w.flush();
+  assert.equal(w.element('canvas').style.display, 'none');
+  assert.equal(w.element('noMapText').textContent, 'widgets.map.noMap');
+  map = mapData({ x: 2, y: 28 });
+  w.fire(60000);
+  await w.flush();
+  assert.equal(w.element('canvas').style.display, 'block');
+  assert.equal(w.element('noMap').style.display, 'none');
+  w.calls.length = 0;
+  w.fire(60000);
+  await w.flush();
+  assert.deepEqual(w.calls, ['/data', '/robot-pos']); // a map is shown: no more map requests
+});
+
+test('map widget: after "device not found" the idle check finds the vacuum and restores the map', async () => {
+  let dev = null;
+  const w = startMapWidget({
+    '/data': () => dev,
+    '/map': () => (dev ? mapData(null) : null),
+    '/robot-pos': () => null,
+  });
+  await w.flush();
+  assert.equal(w.element('noMapText').textContent, 'common.deviceNotFound');
+  assert.equal(w.element('canvas').style.display, 'none');
+  assert.ok(w.active(60000));
+  dev = { state: { vacuum: 'docked', battery: 80 } };
+  w.fire(60000);
+  await w.flush();
+  assert.equal(w.element('canvas').style.display, 'block');
+  assert.equal(w.element('noMap').style.display, 'none');
+});
+
+function startSettings(routes) {
+  const page = loadPage('settings/index.html');
+  const calls = [];
+  page.context.H = {
+    __: key => key,
+    api: (method, url, body, cb) => {
+      const route = url.split('?')[0];
+      calls.push([method, route, body]);
+      cb(null, routes[route] ? routes[route](body) : null);
+    },
+    alert() {},
+  };
+  // Status, rooms and the other sections are not under test.
+  for (const fn of ['renderStatus', 'renderConsumables', 'renderFloorSection', 'updateFloorControls', 'updatePolling', 'loadZones', 'loadWaypoints']) {
+    page.context[fn] = () => {};
+  }
+  const S = page.context.S;
+  S.did = 'd1';
+  return { ...page, calls, S };
+}
+
+const settingsDevice = (vacuum, currentMapId = 1) => ({
+  id: 'd1', state: { vacuum }, currentMapId, isMultiFloor: false, floors: [],
+});
+
+test('settings: when a clean ends the robot dot moves to the map position; a floor change clears it', async () => {
+  const s = startSettings({ '/renderedMap': () => mapData({ x: 2, y: 28 }) });
+  s.S.device = settingsDevice('cleaning');
+  s.S.map.lastRobotPos = { x: 20, y: 20 }; // last polled position while cleaning
+  s.context.applyDeviceUpdate(settingsDevice('docked'));
+  await s.flush();
+  assert.deepEqual(s.S.map.lastRobotPos, { x: 2, y: 28 });
+  assert.deepEqual(s.dots('mapCanvas').pop(), { x: 6, y: 84 });
+
+  // While the robot moves, the polled position stays ahead of the map's
+  s.S.device = settingsDevice('cleaning');
+  s.S.map.lastRobotPos = { x: 20, y: 20 };
+  s.context.loadMap({ silent: true });
+  await s.flush();
+  assert.deepEqual(s.S.map.lastRobotPos, { x: 20, y: 20 });
+
+  s.context.applyDeviceUpdate(settingsDevice('cleaning', 2)); // another floor became active
+  assert.equal(s.S.map.lastRobotPos, null);
+});
+
+test('settings: zones and waypoints are drawn from world coordinates with the current map', () => {
+  const s = startSettings({ '/zones': () => ({ ok: true }) });
+  s.S.device = settingsDevice('docked');
+  Object.assign(s.S.map, {
+    ctx: s.element('mapCanvas').getContext('2d'), scale: 3, width: 40, height: 30, meta: { gridSize: 50, left: -1000, top: -750 },
+  });
+  s.S.zones = [
+    { id: 'z1', name: 'Rug', coords: [-500, -250, 0, 250] }, // made by a flow: world coordinates only
+    { id: 'z2', name: 'Old', coords: [-500, -250, 0, 250], pixelCoords: [0, 0, 5, 5] }, // stale pixels
+  ];
+  s.S.waypoints = [{ id: 'w1', name: 'Door', coords: [0, 0], pixelCoords: [1, 1] }];
+  const rects = () => s.log.filter(e => e.op === 'fillRect').map(({ x, y, w, h }) => [x, y, w, h]);
+  s.context.drawZonesOverlay();
+  s.context.drawWaypointsOverlay();
+  // x: (-500 + 1000) / 50 = 10 .. 20; rows flipped: world y 250 -> 29 - 20 = 9, y -250 -> 19
+  assert.deepEqual(rects(), [[30, 27, 30, 30], [30, 27, 30, 30]]);
+  assert.deepEqual(s.dots('mapCanvas'), [{ x: 60, y: 42 }]);
+
+  // The map grew 10 px to the left: the overlays move with it
+  s.S.map.meta = { gridSize: 50, left: -1500, top: -750 };
+  s.log.length = 0;
+  s.context.drawZonesOverlay();
+  assert.deepEqual(rects()[0], [60, 27, 30, 30]);
+
+  // A zone drawn on the canvas is saved in world coordinates and drawn back at the same place
+  s.S.draw = { active: true, hasRect: true, startX: 33, startY: 24, endX: 90, endY: 66 };
+  s.element('zoneNameInput').value = 'Desk';
+  s.context.saveDrawnZone();
+  s.S.zones = [s.calls.find(c => c[0] === 'PUT' && c[1] === '/zones')[2].zone];
+  s.log.length = 0;
+  s.context.drawZonesOverlay();
+  const [x, y, w, h] = rects()[0];
+  assert.deepEqual([x, y, x + w, y + h], [33, 24, 90, 66]);
+});
