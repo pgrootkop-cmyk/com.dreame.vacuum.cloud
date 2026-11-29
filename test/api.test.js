@@ -194,3 +194,26 @@ test('regions: de maps to eu, unknown falls back to eu', () => {
   assert.strictEqual(DreameApi.normalizeRegion('xx'), 'eu');
   assert.deepStrictEqual(DreameApi.REGIONS, ['eu', 'us', 'sg', 'cn', 'ru', 'kr']);
 });
+
+test('cloud cache: keys as a comma-separated string, string values parsed, misses reported', async () => {
+  const api = newApi();
+  const calls = mockFetch([TOKEN_OK, {
+    body: {
+      code: 0,
+      success: true,
+      // Shape captured from the live cloud (2026-11-29)
+      data: [{ key: '2.1', value: '21', updateDate: 1795898827508 }, { key: '4.27', value: 'false', updateDate: 1 }, { key: '4.50', value: '{"k":"AutoDry","v":1}', updateDate: 2 }],
+    },
+  }]);
+  const res = await api.getPropertiesFromCloud('790067509', [{ siid: 2, piid: 1 }, { siid: 4, piid: 27 }, { siid: 4, piid: 50 }, { siid: 9, piid: 2 }]);
+  const body = JSON.parse(calls[1].opts.body);
+  assert.strictEqual(body.keys, '2.1,4.27,4.50,9.2');
+  assert.strictEqual(body.did, '790067509');
+  assert.deepStrictEqual(res[0], { siid: 2, piid: 1, value: 21, code: 0, updatedAt: 1795898827508 });
+  assert.strictEqual(res[1].value, false);
+  assert.strictEqual(res[2].value, '{"k":"AutoDry","v":1}');
+  assert.deepStrictEqual(res[3], { siid: 9, piid: 2, code: -1 });
+  assert.strictEqual(DreameApi.parseCloudValue('-3.5'), -3.5);
+  assert.strictEqual(DreameApi.parseCloudValue(''), '');
+  assert.strictEqual(DreameApi.parseCloudValue('ali_dreame/x/1'), 'ali_dreame/x/1');
+});
