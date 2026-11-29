@@ -406,3 +406,36 @@ test('a timeout while reading the token answer is a transient error', async () =
   Object.assign(api, { accessToken: 'A', tokenExpiry: Date.now() + 120e3 });
   await api.ensureSession();
 });
+
+// ── Cloud error answers (finding 5) ──
+
+test('HTTP 200 error answers throw a typed error instead of looking like empty data', async () => {
+  const api = newApi();
+  const error = { body: { code: 10007, success: false, msg: 'device not bound' } };
+  mockFetch([TOKEN_OK, error, error, error]);
+  for (const call of [() => api.getDevices(), () => api.getDeviceInfo('1'), () => api.getPropertiesFromCloud('1', [{ siid: 2, piid: 1 }])]) {
+    await assert.rejects(call(), (err) => err instanceof DreameCommandError && err.code === 10007 && /device not bound/.test(err.message));
+  }
+  // success:false without a code is an error too
+  mockFetch([{ body: { success: false, msg: 'system busy' } }]);
+  await assert.rejects(api.getDevices(), DreameCommandError);
+  // A relay answer that reports a failure is never a result, even with data
+  mockFetch([{ body: { success: false, code: 10001, data: { result: [{ siid: 4, piid: 4, code: 0 }] } } }]);
+  await assert.rejects(api.setProperties('1', 'h.x', [{ siid: 4, piid: 4, value: 1 }]), (err) => err.code === 10001);
+  // set_properties without a result list does not confirm the write
+  mockFetch([{ body: { code: 0, success: true, data: { id: 1, result: { not: 'a list' } } } }]);
+  await assert.rejects(api.setProperties('1', 'h.x', [{ siid: 4, piid: 4, value: 1 }]), /no result list/);
+});
+
+test('map download: an error answer of the first endpoint falls back to the second', async () => {
+  const api = newApi();
+  const calls = mockFetch([
+    TOKEN_OK,
+    { body: { code: 10007, success: false, msg: 'no file' } },
+    { body: { code: 0, success: true, data: 'https://files.example/map' } },
+    { body: 'MAPDATA' },
+  ]);
+  const buf = await api.getMapData('1', 'ali_dreame/U/1/0', 'dreame.vacuum.r2449a');
+  assert.strictEqual(buf.toString(), 'MAPDATA');
+  assert.ok(calls[2].url.endsWith('/getOss1dDownloadUrl'));
+});
