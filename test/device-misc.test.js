@@ -124,20 +124,42 @@ test('a refused MQTT token is refreshed at most once per 5 minutes (review #24)'
   await settle();
   assert.equal(api.refreshes, 1);
   assert.equal(mqtt.updates, 1);
-  // The connect path waits for the window instead of retrying every 30 s
+  // A refused token in the connect path: the MQTT client backs off by itself, so no retry timer
+  // and no refresh here (that was an endless refresh + connect loop every 30 s)
   mqtt.connect = async () => {
     const e = new Error('Connection refused: Not authorized');
     e.code = 5;
     throw e;
   };
+  const timeoutsBefore = timers.filter(t => t.kind === 'timeout').length;
   await dev._connectMqtt();
-  const retry = timers.filter(t => t.kind === 'timeout' && !t.cleared).pop();
-  assert.ok(retry.ms > 4 * 60 * 1000, `retry in ${retry.ms} ms`);
+  assert.equal(timers.filter(t => t.kind === 'timeout').length, timeoutsBefore);
   assert.equal(api.refreshes, 1);
+  // Other connect errors still retry in 30 s
+  mqtt.connect = async () => { throw new Error('getaddrinfo ENOTFOUND'); };
+  await dev._connectMqtt();
+  assert.equal(timers.filter(t => t.kind === 'timeout' && !t.cleared).pop().ms, 30000);
   dev._lastAuthRefreshAt -= 5 * 60 * 1000;
   assert.equal(dev._handleMqttAuthError(), true);
   await settle();
   assert.equal(api.refreshes, 2);
+});
+
+test('a released MQTT client (getMqtt returns null) is handled without errors', async () => {
+  const { dev, api, timers } = await boot({ mqtt: null });
+  const timeoutsBefore = timers.length;
+  await dev._connectMqtt();
+  assert.equal(timers.length, timeoutsBefore); // no retry for a released vacuum
+  dev._handleMqttAuthError();
+  await settle();
+  assert.equal(api.refreshes, 1);
+  assert.deepEqual(dev.logs.filter(l => l.startsWith('ERR')), []);
+});
+
+test('a vacuum starting while the account is latched shows Repair right away', async () => {
+  const { dev, api } = await boot({ apiOpts: { authFailure: new Error('The password is wrong.') } });
+  assert.equal(dev.getAvailable(), false);
+  assert.deepEqual(api.calls.filter(c => c[0] === 'cloud'), []); // no polling either
 });
 
 test('a failed saved-map download does not delete that floor (review #13)', async () => {

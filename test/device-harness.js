@@ -119,7 +119,7 @@ function makeHomey({ api, mqtt = null } = {}) {
  * relay reads.
  */
 function makeApi({
-  cloud = {}, relay = {}, failActions = false, failSet = false, withUpdatedAt = true,
+  cloud = {}, relay = {}, failActions = false, failSet = false, withUpdatedAt = true, authFailure = null,
 } = {}) {
   const calls = [];
   const T0 = Date.now() - 60 * 60 * 1000;
@@ -140,7 +140,7 @@ function makeApi({
     relay,
     failActions,
     failSet,
-    authFailure: null,
+    authFailure,
     uid: 'u',
     accessToken: 't',
     refreshes: 0,

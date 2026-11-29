@@ -194,6 +194,10 @@ class DreameVacuumDevice extends Homey.Device {
     await this._setupCapabilities();
     this._registerCapabilityListeners();
 
+    // The account's sign-in is rejected (latched across restarts): show Repair right away
+    const startApi = this.homey.app.getApi();
+    if (startApi && startApi.authFailure) this.onAuthFailure(startApi.authFailure);
+
     await this._fetchDeviceInfo();
     this._loadModelInfo();
 
@@ -1241,6 +1245,7 @@ class DreameVacuumDevice extends Homey.Device {
       }
 
       const client = this.homey.app.getMqtt(this._did);
+      if (!client) return; // released: the vacuum is being deleted
       this._removeMqttListeners(client);
       const listeners = {
         properties: (did, params) => {
@@ -1296,12 +1301,12 @@ class DreameVacuumDevice extends Homey.Device {
       this.error('[MQTT] Connect error:', e.message);
       this._startMapRefreshTimer();
       this._cancelMqttRetryTimer();
-      let delay = 30000;
-      if (DreameMqtt.isAuthError(e)) {
-        // A token that was just refreshed is refused again: no quick retries, wait out the window
-        if (!this._handleMqttAuthError()) delay = Math.max(delay, this._authRefreshWait());
-      }
-      this._mqttRetryTimer = this.homey.setTimeout(() => this._connectMqtt(), delay);
+      // A refused token: the MQTT client has already scheduled its next attempt with backoff
+      // (counted towards its cap, ending in gave_up), and refreshes the token through its
+      // auth_error events (_handleMqttAuthError). A retry and a refresh here made an endless
+      // refresh + connect loop every 30 s that kept postponing gave_up.
+      if (DreameMqtt.isAuthError(e)) return;
+      this._mqttRetryTimer = this.homey.setTimeout(() => this._connectMqtt(), 30000);
     }
   }
 
@@ -1370,7 +1375,8 @@ class DreameVacuumDevice extends Homey.Device {
         if (!api || api.authFailure || this._deleted) return;
         await api.refreshAccessToken(); // the new token reaches all MQTT clients via the app
         if (this._deleted) return;
-        this.homey.app.getMqtt(this._did).updateToken(api.accessToken);
+        const client = this.homey.app.getMqtt(this._did); // null once released
+        if (client) client.updateToken(api.accessToken);
       } catch (e) {
         this.error('[MQTT] Token refresh failed:', e.message);
       } finally {
