@@ -21,7 +21,9 @@ const COMMAND_DEBOUNCE_MS = 10000; // skip polls right after a command (cloud ca
 const MQTT_STALE_CLEANING_MS = 2 * 60 * 1000; // silent MQTT while cleaning -> fast polling
 const MQTT_SILENT_IDLE_MS = 10 * 60 * 1000; // silent MQTT while idle -> relay refresh
 const RELAY_REFRESH_MIN_MS = 5 * 60 * 1000; // at most one watchdog relay read per 5 min
-const POLL_OVERRIDE_GRACE_MS = 15 * 60 * 1000; // cloud cache never overrides fresher robot data
+const POLL_OVERRIDE_GRACE_MS = 15 * 60 * 1000; // cache values without a timestamp / unconfirmed writes
+const OPTIMISTIC_HOLD_MS = 60 * 1000; // keep "cleaning" after a start until the robot reports
+const MQTT_AUTH_REFRESH_MIN_MS = 5 * 60 * 1000; // at most one token refresh per refused token
 const MAP_REFRESH_INTERVAL = 10 * 60 * 1000; // map refresh while MQTT is down
 const MAP_IDLE_REFRESH_MS = 6 * 60 * 60 * 1000; // periodic map refresh while idle
 const MAP_AFTER_CLEAN_DELAY_MS = 90 * 1000; // re-read map/rooms after a finished clean
@@ -168,6 +170,9 @@ class DreameVacuumDevice extends Homey.Device {
     this._floorWaypoints = this.getStoreValue('floorWaypoints') || {};
     this._roomSettings = this.getStoreValue('roomSettings') || {};
     this._cgRestore = this.getStoreValue('cgRestore') ?? null;
+    this._optimisticState = null; // { value, at }: state set by a start command
+    this._errorTriggersSeeded = false;
+    this._lastAuthRefreshAt = 0;
     this._operationalState = null;
     this._session = new SessionTracker();
 
@@ -405,10 +410,15 @@ class DreameVacuumDevice extends Homey.Device {
   // ════════════════════════════════════════════════════════════════════════
 
   /**
-   * Record property results and apply them (serialised).
-   * Source priority: 'relay' (robot) and 'mqtt' (push) beat 'poll' (cloud cache): a cached value
-   * never overrides robot data that is less than 15 minutes old, and a poll that was requested
-   * before a push is dropped (Tasshack push-time filter).
+   * Record property results and apply them (serialised). Each entry keeps `ts` (when we got it)
+   * and `t` (when the value was current: the cloud cache's updatedAt for polls, else `ts`).
+   * - A cloud-cache value with updatedAt only wins when it is newer than the stored value, so a
+   *   docked robot shows up as soon as the cache has it (also with MQTT down), and a cache that
+   *   still holds the pre-command state cannot undo a command. A local write the robot never
+   *   confirmed gives way after 15 minutes.
+   * - Without updatedAt: 'relay' (robot) and 'mqtt' (push) beat 'poll': a cached value never
+   *   overrides robot data that is less than 15 minutes old, and a poll that was requested
+   *   before a push is dropped (Tasshack push-time filter).
    */
   _ingest(results, source, requestedAt = Date.now()) {
     if (!Array.isArray(results)) return this._applyChain;
@@ -419,14 +429,29 @@ class DreameVacuumDevice extends Homey.Device {
       const k = key(r);
       if (r.code !== undefined && r.code !== 0) continue;
       const prev = this._props.get(k);
-      if (source === 'poll' && prev && prev.source !== 'poll') {
-        if (prev.ts > requestedAt || now - prev.ts < POLL_OVERRIDE_GRACE_MS) continue;
+      const updatedAt = source === 'poll' ? this._cacheTime(r.updatedAt) : null;
+      if (source === 'poll' && prev) {
+        if (updatedAt !== null) {
+          const unconfirmedWrite = prev.source === 'write' && now - prev.ts >= POLL_OVERRIDE_GRACE_MS;
+          if (updatedAt <= prev.t && !unconfirmedWrite) continue;
+        } else if (prev.source !== 'poll' && (prev.ts > requestedAt || now - prev.ts < POLL_OVERRIDE_GRACE_MS)) {
+          continue;
+        }
       }
-      this._props.set(k, { value: r.value, ts: now, source });
+      this._props.set(k, {
+        value: r.value, ts: now, t: updatedAt !== null ? updatedAt : now, source,
+      });
       changed.add(k);
     }
     if (changed.size === 0) return this._applyChain;
     return this._enqueue(() => this._apply(changed));
+  }
+
+  /** Cloud-cache updatedAt as epoch ms (null when absent); a value in seconds is scaled. */
+  _cacheTime(updatedAt) {
+    const v = Number(updatedAt);
+    if (updatedAt === null || updatedAt === undefined || !Number.isFinite(v) || v <= 0) return null;
+    return v < 1e12 ? v * 1000 : v;
   }
 
   _enqueue(fn) {
@@ -782,7 +807,8 @@ class DreameVacuumDevice extends Homey.Device {
     }
 
     const prevHomey = this.getCapabilityValue('vacuumcleaner_state');
-    if (snap.homeyState && snap.homeyState !== prevHomey) {
+    const hold = this._holdOptimisticState(snap);
+    if (snap.homeyState && snap.homeyState !== prevHomey && !hold) {
       await this._set('vacuumcleaner_state', snap.homeyState);
       await this._set('onoff', snap.homeyState === 'cleaning' || snap.homeyState === 'spot_cleaning');
       this._logEvent(`state ${prevHomey} -> ${snap.homeyState} (raw ${snap.state}, status ${snap.status}, task ${snap.taskStatus})`);
@@ -801,24 +827,55 @@ class DreameVacuumDevice extends Homey.Device {
     this._adjustPolling();
   }
 
+  /**
+   * After a start command the state shows "cleaning" right away. Keep it until the robot
+   * reports a state that is newer than the command (or for at most a minute), so a commit on
+   * pre-command data cannot flip it back and fire "turned off" flows.
+   */
+  _holdOptimisticState(snap) {
+    const o = this._optimisticState;
+    if (!o) return false;
+    const fresh = ['2-1', '4-1', '4-7'].some((k) => {
+      const p = this._props.get(k);
+      return p && p.t > o.at;
+    });
+    if (fresh || Date.now() - o.at > OPTIMISTIC_HOLD_MS) {
+      this._optimisticState = null;
+      return false;
+    }
+    return snap.homeyState !== o.value;
+  }
+
   async _applyErrors(err) {
     this._error = err;
     await this._set('dreame_error', err.code ? err.text : 'None');
 
-    const prevCode = this._triggerState.errorCode || 0;
-    this._triggerState.errorCode = err.code;
-    if (err.code && err.code !== prevCode) {
-      if (err.isError) this._trigger('dreame_error_occurred', { error: err.text });
-      else this._trigger('dreame_warning_occurred', { warning: err.text });
-      this._logEvent(`${err.isError ? 'error' : 'warning'} ${err.code} (device ${err.deviceCode}): ${err.text}`);
+    // The first error report after a (re)start only seeds the trigger state: an error, warning,
+    // stuck or bin-full state that was already active is not a new event
+    if (!this._errorTriggersSeeded) {
+      if (this._props.has('2-2') || this._props.has('4-18')) {
+        this._errorTriggersSeeded = true;
+        this._triggerState.errorCode = err.code;
+        this._triggerState.stuck = err.stuck;
+        this._triggerState.binFull = err.binFull;
+        if (err.code) this._logEvent(`${err.isError ? 'error' : 'warning'} ${err.code} active at app start: ${err.text}`);
+      }
+    } else {
+      const prevCode = this._triggerState.errorCode || 0;
+      this._triggerState.errorCode = err.code;
+      if (err.code && err.code !== prevCode) {
+        if (err.isError) this._trigger('dreame_error_occurred', { error: err.text });
+        else this._trigger('dreame_warning_occurred', { warning: err.text });
+        this._logEvent(`${err.isError ? 'error' : 'warning'} ${err.code} (device ${err.deviceCode}): ${err.text}`);
+      }
+      const wasStuck = !!this._triggerState.stuck;
+      this._triggerState.stuck = err.stuck;
+      if (err.stuck && !wasStuck) this._trigger('robot_stuck', { error: err.text });
+      if (!err.stuck && wasStuck) this._trigger('robot_stuck_resolved', {});
+      const wasBinFull = !!this._triggerState.binFull;
+      this._triggerState.binFull = err.binFull;
+      if (err.binFull && !wasBinFull) this._trigger('dust_bin_full', {});
     }
-    const wasStuck = !!this._triggerState.stuck;
-    this._triggerState.stuck = err.stuck;
-    if (err.stuck && !wasStuck) this._trigger('robot_stuck', { error: err.text });
-    if (!err.stuck && wasStuck) this._trigger('robot_stuck_resolved', {});
-    const wasBinFull = !!this._triggerState.binFull;
-    this._triggerState.binFull = err.binFull;
-    if (err.binFull && !wasBinFull) this._trigger('dust_bin_full', {});
 
     const alarms = S.deriveAlarms(err, {
       cleanWaterTank: this._props.has('27-1') ? num(this._val('27-1')) : undefined,
@@ -894,6 +951,11 @@ class DreameVacuumDevice extends Homey.Device {
       case 'session_started': {
         const s = e.session;
         const rooms = s.rooms.map(id => this._roomName(id)).join(', ');
+        if (s.resumed) {
+          // Already cleaning when the app started: the clean did not start now
+          this._logEvent(`cleaning in progress at app start (${s.kind}${rooms ? `: ${rooms}` : ''})`);
+          return;
+        }
         this._logEvent(`cleaning started (${s.source}, ${s.kind}${rooms ? `: ${rooms}` : ''})`);
         this._trigger('cleaning_started', { rooms, mode: this._modeLabel(s.mode) });
         return;
@@ -1143,12 +1205,15 @@ class DreameVacuumDevice extends Homey.Device {
       const api = this.homey.app.getApi();
       if (!api || api.authFailure) return;
       await api.ensureSession();
+      if (this._deleted) return;
       if (!api.uid) await api.login();
+      if (this._deleted) return; // removed while logging in: never create a client for it
 
       const country = api.country || this.homey.app.getRegion();
       const model = this.getStoreValue('model') || '';
       if (!api.uid || !api.accessToken || !this._bindDomain) {
         if (!this._bindDomain) await this._fetchDeviceInfo();
+        if (this._deleted) return;
         this._cancelMqttRetryTimer();
         this._mqttRetryTimer = this.homey.setTimeout(() => this._connectMqtt(), 15000);
         return;
@@ -1200,12 +1265,22 @@ class DreameVacuumDevice extends Homey.Device {
         country,
         region: api.region || country,
       });
+      if (this._deleted) {
+        // Removed while connecting: drop the client again (onDeleted released the old one)
+        this._removeMqttListeners(client);
+        this.homey.app.releaseMqtt(this._did);
+      }
     } catch (e) {
+      if (this._deleted) return;
       this.error('[MQTT] Connect error:', e.message);
       this._startMapRefreshTimer();
       this._cancelMqttRetryTimer();
-      if (DreameMqtt.isAuthError(e)) this._handleMqttAuthError().catch(() => {});
-      this._mqttRetryTimer = this.homey.setTimeout(() => this._connectMqtt(), 30000);
+      let delay = 30000;
+      if (DreameMqtt.isAuthError(e)) {
+        // A token that was just refreshed is refused again: no quick retries, wait out the window
+        if (!this._handleMqttAuthError()) delay = Math.max(delay, this._authRefreshWait());
+      }
+      this._mqttRetryTimer = this.homey.setTimeout(() => this._connectMqtt(), delay);
     }
   }
 
@@ -1254,24 +1329,48 @@ class DreameVacuumDevice extends Homey.Device {
     this._mqttListeners = null;
   }
 
-  async _handleMqttAuthError() {
-    if (this._refreshingToken) return;
-    this._refreshingToken = true;
-    try {
-      const api = this.homey.app.getApi();
-      if (!api || api.authFailure) return;
-      await api.refreshAccessToken(); // the new token reaches all MQTT clients via the app
-      this.homey.app.getMqtt(this._did).updateToken(api.accessToken);
-    } catch (e) {
-      this.error('[MQTT] Token refresh failed:', e.message);
-    } finally {
-      this._refreshingToken = false;
+  /**
+   * The broker refused the token: refresh it, at most once per 5 minutes per device. When a
+   * freshly refreshed token is refused again, nothing is forced: the MQTT client keeps its own
+   * backoff (no refresh / reconnect loop).
+   * @returns {boolean} true when a refresh was started (or is running)
+   */
+  _handleMqttAuthError() {
+    if (this._refreshingToken) return true;
+    if (this._authRefreshWait() > 0) {
+      this._warnOnce('mqtt-auth-loop', '[MQTT] The refreshed token was refused again; leaving reconnects to the MQTT backoff');
+      return false;
     }
+    this._lastAuthRefreshAt = Date.now();
+    this._refreshingToken = true;
+    (async () => {
+      try {
+        const api = this.homey.app.getApi();
+        if (!api || api.authFailure || this._deleted) return;
+        await api.refreshAccessToken(); // the new token reaches all MQTT clients via the app
+        if (this._deleted) return;
+        this.homey.app.getMqtt(this._did).updateToken(api.accessToken);
+      } catch (e) {
+        this.error('[MQTT] Token refresh failed:', e.message);
+      } finally {
+        this._refreshingToken = false;
+      }
+    })();
+    return true;
+  }
+
+  /** Milliseconds until the next auth-driven token refresh is allowed (0 = now). */
+  _authRefreshWait() {
+    return Math.max(0, this._lastAuthRefreshAt + MQTT_AUTH_REFRESH_MIN_MS - Date.now());
   }
 
   _handleMqttProperties(params) {
+    if (!Array.isArray(params)) return;
     const results = [];
-    for (const p of params || []) {
+    for (const p of params) {
+      // A malformed push (null entry, no siid/piid) is skipped instead of crashing the app
+      if (!p || typeof p !== 'object' || p.siid === undefined || p.siid === null
+        || p.piid === undefined || p.piid === null) continue;
       const k = `${p.siid}-${p.piid}`;
       if (k === '6-1' && p.value) {
         this._handleMapFrame(p.value);
@@ -1498,7 +1597,10 @@ class DreameVacuumDevice extends Homey.Device {
     this._lastCommandTime = Date.now();
     this._logCommand(`set ${label || key(prop)} = ${typeof value === 'string' ? value.slice(0, 120) : value}`);
     await api.setProperties(this._did, this._bindDomain, [{ siid: prop.siid, piid: prop.piid, value }]);
-    this._props.set(key(prop), { value, ts: Date.now(), source: 'relay' });
+    const now = Date.now();
+    this._props.set(key(prop), {
+      value, ts: now, t: now, source: 'write',
+    });
   }
 
   async _onVacuumState(value) {
