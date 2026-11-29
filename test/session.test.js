@@ -98,18 +98,177 @@ test('zone: early finish when leaving zone cleaning, carries stop-after', () => 
   assert.strictEqual(events.filter(e => e.type === 'zone_finished').length, 1);
 });
 
-test('waypoint: arrival from whichever signal comes first, once', () => {
+test('waypoint: arrival when the task completes, once', () => {
   const { events } = run([
     [0, docked()],
     [1000, cleaning({ status: 19, taskStatus: 2 })],
-    // STATE says stopped before STATUS changes (the order that broke stop-in-place, forum #135)
+    // STATE says stopped before STATUS changes (forum #135): with the task still running this
+    // is no arrival yet (it is also what a pause looks like)
     [60000, { homeyState: 'stopped', atDock: false, returning: false, taskStatus: 2, status: 19 }],
     [61000, { homeyState: 'stopped', atDock: false, returning: false, taskStatus: 0, status: 0 }],
+    [62000, { homeyState: 'stopped', atDock: false, returning: false, taskStatus: 0, status: 0 }],
   ], { arm: { kind: 'waypoint', waypoint: { id: 'w1', name: 'Hall' }, stopAfter: true } });
   const arrivals = events.filter(e => e.type === 'waypoint_arrived');
   assert.strictEqual(arrivals.length, 1);
   assert.strictEqual(arrivals[0].stopAfter, true);
-  assert.strictEqual(arrivals[0].t, 60000);
+  assert.strictEqual(arrivals[0].t, 61000);
+});
+
+const ZONE = { kind: 'zone', zone: { id: 'z1', name: 'Rug' }, stopAfter: true };
+const zoneEvents = events => events.filter(e => e.type === 'zone_finished' || e.type === 'waypoint_arrived');
+
+test('stop-after zone: a pause, a mop-wash return or a recharge is no zone end (review #1)', () => {
+  const { events } = run([
+    [0, docked()],
+    [1000, cleaning({ status: 19, taskStatus: 2 })],
+    // paused mid-zone (state 3, status 1, task 7)
+    [30000, { homeyState: 'stopped', state: 3, atDock: false, returning: false, taskStatus: 7, status: 1 }],
+    [40000, cleaning({ status: 19, taskStatus: 2 })],
+    // back to the dock to wash the mop: status 3 while the task still runs
+    [50000, { homeyState: 'docked', state: 10, atDock: false, returning: true, taskStatus: 2, status: 3 }],
+    [60000, { homeyState: 'docked', state: 9, atDock: true, returning: false, taskStatus: 2, status: 6 }],
+    [70000, cleaning({ status: 19, taskStatus: 2 })],
+    // error mid-zone
+    [80000, { homeyState: 'stopped', state: 4, hasError: true, atDock: false, returning: false, taskStatus: 2, status: 12 }],
+    [90000, cleaning({ status: 19, taskStatus: 2 })],
+    // zone done: task completed while the robot heads home
+    [120000, { homeyState: 'docked', state: 5, atDock: false, returning: true, taskStatus: 0, status: 3 }],
+  ], { arm: ZONE });
+  const zones = zoneEvents(events);
+  assert.strictEqual(zones.length, 1);
+  assert.strictEqual(zones[0].t, 120000);
+  assert.strictEqual(zones[0].early, true);
+  assert.strictEqual(zones[0].stopAfter, true);
+});
+
+test('stop-after zone completed at the dock: no stop, the finish reports the zone (review #1)', () => {
+  const { events } = run([
+    [0, docked()],
+    [1000, cleaning({ status: 19, taskStatus: 2 })],
+    [120000, docked({ status: 6, taskStatus: 0 })],
+  ], { arm: ZONE });
+  const zones = zoneEvents(events);
+  assert.strictEqual(zones.length, 1);
+  assert.strictEqual(zones[0].early, false);
+  assert.strictEqual(zones[0].stopAfter, false);
+});
+
+test('waypoint paused or in error en route is no arrival (review #1)', () => {
+  const { events } = run([
+    [0, docked()],
+    [1000, cleaning({ status: 19, taskStatus: 2 })],
+    [10000, { homeyState: 'stopped', state: 3, atDock: false, returning: false, taskStatus: 7, status: 1 }],
+    [20000, { homeyState: 'stopped', state: 2, atDock: false, returning: false, taskStatus: 7, status: 0 }],
+    [30000, { homeyState: 'stopped', state: 4, hasError: true, atDock: false, returning: false, taskStatus: 7, status: 12 }],
+  ], { arm: { kind: 'waypoint', waypoint: { id: 'w1', name: 'Sofa' }, stopAfter: true } });
+  assert.deepStrictEqual(zoneEvents(events), []);
+});
+
+test('zone on a robot without task status: ends on BACK_HOME after zone cleaning (Tasshack)', () => {
+  const noTask = { taskStatus: null, taskStatusSupported: false };
+  const { events } = run([
+    [0, docked(noTask)],
+    [1000, cleaning({ ...noTask, status: 19 })],
+    [20000, { homeyState: 'stopped', state: 3, atDock: false, returning: false, ...noTask, status: 1 }],
+    [30000, cleaning({ ...noTask, status: 19 })],
+    [90000, { homeyState: 'docked', state: 5, atDock: false, returning: true, ...noTask, status: 3 }],
+  ], { arm: ZONE });
+  const zones = zoneEvents(events);
+  assert.strictEqual(zones.length, 1);
+  assert.strictEqual(zones[0].t, 90000);
+  assert.strictEqual(zones[0].stopAfter, true);
+});
+
+test('monitoring / video cruise is no cleaning session; the next clean still starts one (review #7)', () => {
+  const { types } = run([
+    [0, docked()],
+    [1000, { homeyState: 'cleaning', state: 98, atDock: false, returning: false, taskStatus: 22, status: 23 }],
+    [600000, { homeyState: 'docked', state: 6, atDock: true, returning: false, taskStatus: 0, status: 6 }],
+    [4000000, cleaning({ state: 1, status: 2, taskStatus: 1 })],
+  ]);
+  assert.deepStrictEqual(types, ['returned_to_dock', 'session_started']);
+});
+
+test('a session that never saw a cleaning task is dropped once the robot is idle (review #7)', () => {
+  const { types, tracker } = run([
+    [0, docked()],
+    // ambiguous start (task not reported yet), then the robot reports no cleaning task
+    [1000, cleaning({ state: 122, status: 2, taskStatus: null })],
+    [5000, docked({ taskStatus: 0 })],
+    [90000, docked({ taskStatus: 0 })],
+  ]);
+  assert.strictEqual(tracker.session, null);
+  assert.deepStrictEqual(types, ['session_started']); // no phantom cleaning_finished
+  const next = run([
+    [0, docked()],
+    [1000, cleaning({ state: 122, status: 2, taskStatus: null })],
+    [90000, docked({ taskStatus: 0 })],
+    [200000, cleaning({ state: 1, status: 2, taskStatus: 1 })],
+  ]);
+  assert.deepStrictEqual(next.types.filter(x => x.startsWith('session_')), ['session_started', 'session_started']);
+});
+
+test('station cleaning after the job does not hold the finish back', () => {
+  const { types } = run([
+    [0, docked()],
+    [1000, cleaning({ status: 2, taskStatus: 1 })],
+    [300000, { homeyState: 'docked', atDock: false, returning: true, taskStatus: 0, status: 3 }],
+    [310000, { homeyState: 'docked', atDock: false, returning: true, taskStatus: 27, status: 3 }],
+    [320000, docked({ taskStatus: 27 })],
+  ]);
+  assert.deepStrictEqual(types, ['session_started', 'session_finished', 'returned_to_dock']);
+});
+
+test('stale active segments do not replace the rooms of a whole-home clean (review #8)', () => {
+  const stale = [5]; // left over from yesterday's room clean (map data keeps the last "sa")
+  const { tracker, types } = run([
+    [0, docked({ allRoomIds: [1, 2, 3, 5] })],
+    [1000, cleaning({ status: 2, taskStatus: 1, activeSegments: stale, allRoomIds: [1, 2, 3, 5] })],
+    [20000, cleaning({ status: 2, taskStatus: 1, activeSegments: stale, currentRoomId: 1 })],
+    [60000, cleaning({ status: 2, taskStatus: 1, activeSegments: stale, currentRoomId: 1 })],
+  ]);
+  assert.deepStrictEqual(tracker.session.rooms, [1, 2, 3, 5]);
+  assert.deepStrictEqual(types, ['session_started', 'room_started:1']);
+  // A segment job started in the Dreame app does use them
+  const seg = run([
+    [0, docked()],
+    [1000, cleaning({ status: 18, taskStatus: 3, activeSegments: [2, 3] })],
+  ]);
+  assert.deepStrictEqual(seg.tracker.session.rooms, [2, 3]);
+});
+
+test('already cleaning in the first snapshot: a resumed session, no new start (review #12)', () => {
+  const { events } = run([[0, cleaning({ status: 2, taskStatus: 1 })]]);
+  assert.strictEqual(events[0].type, 'session_started');
+  assert.strictEqual(events[0].session.resumed, true);
+  const fresh = run([[0, docked()], [1000, cleaning({ status: 2, taskStatus: 1 })]]);
+  assert.strictEqual(fresh.events[0].session.resumed, false);
+});
+
+test('a command armed mid-job starts a new context; disarm rolls it back (review #15)', () => {
+  let now = 0;
+  const tr = new SessionTracker({ now: () => now });
+  const events = [];
+  const step = (t, snap) => { now = t; events.push(...tr.update(snap).map(e => e.type + (e.roomId ? `:${e.roomId}` : ''))); };
+  tr.arm({ kind: 'rooms', rooms: [1, 2] });
+  step(0, docked());
+  step(1000, cleaning({ currentRoomId: 1 }));
+  step(40000, cleaning({ currentRoomId: 1 }));
+  // A failed mid-job command changes nothing
+  const failed = tr.arm({ kind: 'rooms', rooms: [9] });
+  tr.disarm(failed);
+  assert.deepStrictEqual(tr.session.rooms, [1, 2]);
+  // A new room clean while room 1 is being cleaned: room 1 must not finish as if cleaned
+  now = 50000;
+  tr.arm({ kind: 'rooms', rooms: [3] });
+  assert.deepStrictEqual(tr.session.rooms, [3]);
+  step(60000, cleaning({ currentRoomId: 3 }));
+  step(100000, cleaning({ currentRoomId: 3 }));
+  step(300000, { homeyState: 'docked', atDock: false, returning: true, taskStatus: 0, status: 3 });
+  step(320000, docked());
+  assert.deepStrictEqual(events, [
+    'session_started', 'room_started:1', 'room_started:3', 'room_finished:3', 'session_finished', 'returned_to_dock',
+  ]);
 });
 
 test('stop in place: finish after the robot stays stopped', () => {
