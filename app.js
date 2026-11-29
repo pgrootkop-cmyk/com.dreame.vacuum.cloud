@@ -7,6 +7,11 @@ const MapCodec = require('./lib/MapCodec');
 const MapRenderer = require('./lib/MapRenderer');
 const Models = require('./lib/models');
 
+// Rejected sign-in, kept across app restarts: { kind, at, credentials (SHA-256), message, ... }.
+// Never contains the password or a token (DreameApi.exportAuthLatch).
+const AUTH_LATCH_SETTING = 'authLatch';
+const TOKEN_REFRESH_RETRY_MS = 5 * 60 * 1000;
+
 class DreameApp extends Homey.App {
 
   async onInit() {
@@ -52,9 +57,41 @@ class DreameApp extends Homey.App {
     if (username && password) {
       this._api = new DreameApi({ username, password, country: this.getRegion() });
       this._restoreSession();
+      this._restoreAuthLatch();
       this._wireApi();
       this._scheduleTokenRefresh();
     }
+  }
+
+  /**
+   * A sign-in the cloud rejected stays rejected after an app restart (update, reboot, crash):
+   * otherwise every start spends another password attempt, and Dreame locks the account after
+   * about 5. The stored latch is dropped when the credentials changed or the wrong-password
+   * cooldown is over (DreameApi.restoreAuthLatch); pairing and repair store new credentials.
+   */
+  _restoreAuthLatch() {
+    const saved = this.homey.settings.get(AUTH_LATCH_SETTING);
+    if (!saved) return;
+    if (!this._api.restoreAuthLatch(saved)) {
+      this.homey.settings.set(AUTH_LATCH_SETTING, null);
+      return;
+    }
+    this.error(`[AUTH] Sign-in still rejected (${saved.kind}, since ${new Date(saved.at).toISOString()}): not signing in automatically`);
+    this._announceAuthFailure().catch(e => this.error(`[AUTH] Could not mark the vacuums: ${e.message}`));
+  }
+
+  /**
+   * Devices are initialized after the app (SDK v3). Once each one is ready, show the restored
+   * rejection on it ("... Use Repair to sign in again."), as a fresh rejection does.
+   */
+  async _announceAuthFailure() {
+    const driver = this.homey.drivers.getDriver('vacuum');
+    if (typeof driver.ready === 'function') await driver.ready();
+    await Promise.all(driver.getDevices().map(async (device) => {
+      if (typeof device.ready === 'function') await device.ready();
+      const err = this._api && this._api.authFailure;
+      if (err && typeof device.onAuthFailure === 'function') device.onAuthFailure(err);
+    }));
   }
 
   /** Restore the saved session. Only at startup: never on top of a fresh login. */
@@ -85,15 +122,26 @@ class DreameApp extends Homey.App {
       s.set('tenantId', tokens.tenantId);
       if (tokens.uid) s.set('uid', tokens.uid);
       if (tokens.region) s.set('region', tokens.region);
+      // A working session ends a stored rejection
+      if (s.get(AUTH_LATCH_SETTING)) s.set(AUTH_LATCH_SETTING, null);
       for (const client of this._mqtt.values()) {
         client.updateToken(tokens.accessToken);
       }
       this._scheduleTokenRefresh();
     };
 
-    // The cloud rejected the credentials: stop all devices from retrying and ask for Repair
+    // The cloud rejected the refresh token: a restart must not restore it again
+    this._api.onRefreshTokenRejected = () => {
+      this.homey.settings.set('refreshToken', null);
+    };
+
+    // The cloud rejected the credentials: remember it across restarts, stop all devices from
+    // retrying and ask for Repair
     this._api.onAuthFailure = (err) => {
       this.error(`[AUTH] ${err.kind || 'auth'}: ${err.message}`);
+      const latch = this._api.exportAuthLatch();
+      if (latch) this.homey.settings.set(AUTH_LATCH_SETTING, latch);
+      this._cancelTokenRefresh();
       for (const device of this._getDevices()) {
         if (typeof device.onAuthFailure === 'function') device.onAuthFailure(err);
       }
@@ -115,25 +163,34 @@ class DreameApp extends Homey.App {
 
   /**
    * One proactive token refresh for the whole app (instead of one timer per device), shortly
-   * before the access token expires.
+   * before the access token expires. Without a refresh token this is one password login.
+   * Nothing is scheduled while the credentials are latched as rejected.
    */
   _scheduleTokenRefresh() {
+    this._cancelTokenRefresh();
+    const api = this._api;
+    if (!api || !api.tokenExpiry || api.authFailure) return;
+    const delay = Math.max(api.tokenExpiry - Date.now() - 10 * 60 * 1000, 60 * 1000);
+    this._tokenRefreshTimer = this.homey.setTimeout(() => this._runTokenRefresh(api), delay);
+  }
+
+  async _runTokenRefresh(api) {
+    this._tokenRefreshTimer = null;
+    try {
+      await api.refreshAccessToken(); // reschedules via onTokenUpdate
+    } catch (e) {
+      this.error(`[TOKEN] Proactive refresh failed: ${e.message}`);
+      // A temporary failure (network, server, superseded sign-in) is retried; a rejected
+      // sign-in waits for Repair
+      if (!(e instanceof DreameApi.DreameAuthError) && !this._tokenRefreshTimer) {
+        this._tokenRefreshTimer = this.homey.setTimeout(() => this._scheduleTokenRefresh(), TOKEN_REFRESH_RETRY_MS);
+      }
+    }
+  }
+
+  _cancelTokenRefresh() {
     if (this._tokenRefreshTimer) this.homey.clearTimeout(this._tokenRefreshTimer);
     this._tokenRefreshTimer = null;
-    const api = this._api;
-    if (!api || !api.tokenExpiry || !api.refreshToken) return;
-    const delay = Math.max(api.tokenExpiry - Date.now() - 10 * 60 * 1000, 60 * 1000);
-    this._tokenRefreshTimer = this.homey.setTimeout(async () => {
-      this._tokenRefreshTimer = null;
-      try {
-        await api.refreshAccessToken(); // reschedules via onTokenUpdate
-      } catch (e) {
-        this.error(`[TOKEN] Proactive refresh failed: ${e.message}`);
-        if (!(e instanceof DreameApi.DreameAuthError)) {
-          this._tokenRefreshTimer = this.homey.setTimeout(() => this._scheduleTokenRefresh(), 5 * 60 * 1000);
-        }
-      }
-    }, delay);
   }
 
   /**
@@ -169,6 +226,8 @@ class DreameApp extends Homey.App {
     this.homey.settings.set('username', String(username).trim());
     this.homey.settings.set('password', password);
     this.homey.settings.set('country', region);
+    // New credentials that just signed in: a stored rejection no longer applies
+    this.homey.settings.set(AUTH_LATCH_SETTING, null);
 
     if (this._api) {
       this._api.setCredentials({ username, password, country: region });
@@ -329,10 +388,7 @@ class DreameApp extends Homey.App {
   }
 
   async onUninit() {
-    if (this._tokenRefreshTimer) {
-      this.homey.clearTimeout(this._tokenRefreshTimer);
-      this._tokenRefreshTimer = null;
-    }
+    this._cancelTokenRefresh();
     for (const client of this._mqtt.values()) {
       client.disconnect();
     }

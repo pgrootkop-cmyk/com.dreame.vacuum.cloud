@@ -217,3 +217,192 @@ test('cloud cache: keys as a comma-separated string, string values parsed, misse
   assert.strictEqual(DreameApi.parseCloudValue(''), '');
   assert.strictEqual(DreameApi.parseCloudValue('ali_dreame/x/1'), 'ali_dreame/x/1');
 });
+
+// ── Token endpoint: credential vs. temporary failures (review 2026-11, findings 2, 3, 7, 11) ──
+
+const NON_CREDENTIAL_ANSWERS = [
+  ['404', { status: 404, body: '<html>not found</html>' }],
+  ['408', { status: 408, body: 'timeout' }],
+  ['501', { status: 501, body: 'not implemented' }],
+  ['CDN 520', { status: 520, body: '<html>origin error</html>' }],
+  ['CDN 530', { status: 530, body: '<html>origin dns</html>' }],
+  ['200 HTML', { status: 200, body: '<html>maintenance</html>' }],
+  ['200 without token', { status: 200, body: { code: 0, msg: 'ok' } }],
+];
+
+test('token-endpoint answers that are not about the credentials are temporary: no latch, refresh token kept', async () => {
+  for (const [label, answer] of NON_CREDENTIAL_ANSWERS) {
+    // Refresh: no password fallback, refresh token kept, nothing latched or reported
+    let calls = mockFetch([answer]);
+    const api = newApi();
+    let authFailures = 0;
+    let refreshRejected = 0;
+    api.onAuthFailure = () => { authFailures++; };
+    api.onRefreshTokenRejected = () => { refreshRejected++; };
+    api.refreshToken = 'R1';
+    await assert.rejects(api.refreshAccessToken(), DreameTransientError, `${label} (refresh)`);
+    assert.strictEqual(calls.length, 1, `${label}: no password login`);
+    assert.strictEqual(api.refreshToken, 'R1', label);
+    assert.strictEqual(api.authFailure, null, label);
+    assert.strictEqual(authFailures + refreshRejected, 0, label);
+
+    // Password login: transient, retried later
+    calls = mockFetch([answer, TOKEN_OK]);
+    const api2 = newApi();
+    await assert.rejects(api2.login(), DreameTransientError, `${label} (login)`);
+    assert.strictEqual(api2.authFailure, null, label);
+    await api2.login();
+    assert.strictEqual(api2.accessToken, 'AT', label);
+    assert.strictEqual(calls.length, 2, label);
+  }
+});
+
+test('400/401/403 and explicit OAuth rejections are credential failures and latch', async () => {
+  mockFetch([{ status: 403, body: { error: 'access_denied', error_description: 'account disabled' } }]);
+  const api = newApi();
+  await assert.rejects(api.login(), (err) => err instanceof DreameAuthError && err.kind === 'forbidden');
+  assert.strictEqual(api.authFailure.kind, 'forbidden');
+
+  // An explicit OAuth code counts whatever the status
+  mockFetch([{ status: 200, body: { error: 'invalid_grant', error_description: 'Bad credentials' } }]);
+  await assert.rejects(newApi().login(), (err) => err instanceof DreameAuthError && err.kind === 'other');
+  mockFetch([{ status: 429, body: { error: 'limit_attempts_unauthorized', error_description: 'user password not match', remains: '0' } }]);
+  await assert.rejects(newApi().login(), (err) => err instanceof DreameAuthError && err.kind === 'locked');
+});
+
+test('refresh: only a rejected refresh token is cleared (also in storage) and falls back to the password', async () => {
+  // 401 invalid_token "Invalid refresh token (expired)": forget it, one password login
+  let calls = mockFetch([
+    { status: 401, body: { error: 'invalid_token', error_description: 'Invalid refresh token (expired): R1' } },
+    TOKEN_OK,
+  ]);
+  const api = newApi();
+  let refreshRejected = 0;
+  api.onRefreshTokenRejected = () => { refreshRejected++; assert.strictEqual(api.refreshToken, null); };
+  api.refreshToken = 'R1';
+  await api.refreshAccessToken();
+  assert.strictEqual(refreshRejected, 1);
+  assert.ok(calls[1].opts.body.includes('grant_type=password'));
+  assert.strictEqual(api.refreshToken, 'RT');
+
+  // 403, or a 401 that is not about the refresh token: credential failure without password
+  // fallback (Tasshack), refresh token kept
+  for (const answer of [{ status: 403, body: { error: 'access_denied' } }, { status: 401, body: '' }]) {
+    calls = mockFetch([answer]);
+    const other = newApi();
+    let rejected = 0;
+    other.onRefreshTokenRejected = () => { rejected++; };
+    other.refreshToken = 'R1';
+    await assert.rejects(other.refreshAccessToken(), DreameAuthError);
+    assert.strictEqual(calls.length, 1, 'no password login');
+    assert.strictEqual(rejected, 0);
+    assert.strictEqual(other.refreshToken, 'R1');
+    assert.ok(['forbidden', 'refresh_rejected'].includes(other.authFailure.kind));
+    // Latched: no automatic refresh either
+    await assert.rejects(other.refreshAccessToken(), DreameAuthError);
+    assert.strictEqual(calls.length, 1);
+  }
+});
+
+test('persisted latch: no secrets stored, restored for the same credentials only, cooldown respected', async () => {
+  mockFetch([{ status: 401, body: { error: 'limit_attempts_unauthorized', error_description: 'user password not match', remains: '4' } }]);
+  const api = newApi();
+  await assert.rejects(api.login(), DreameAuthError);
+  const saved = api.exportAuthLatch();
+  assert.strictEqual(saved.kind, 'wrong_password');
+  assert.match(saved.credentials, /^[0-9a-f]{64}$/);
+  assert.ok(Math.abs(saved.at - Date.now()) < 1000);
+  const json = JSON.stringify(saved);
+  assert.ok(!json.includes('secret'), 'no password');
+  assert.ok(!json.includes(api._hashPassword('secret')), 'no password hash as sent to Dreame');
+
+  // Same credentials: latched without contacting the cloud; an explicit login may try
+  const calls = mockFetch([TOKEN_OK]);
+  const restarted = newApi();
+  assert.strictEqual(restarted.restoreAuthLatch(saved), true);
+  assert.strictEqual(restarted.authFailure.kind, 'wrong_password');
+  assert.match(restarted.authFailure.message, /Wrong password/);
+  await assert.rejects(restarted.getDevices(), DreameAuthError);
+  assert.strictEqual(calls.length, 0);
+  await restarted.login({ force: true });
+  assert.strictEqual(restarted.authFailure, null);
+
+  // Other credentials, or the wrong-password cooldown is over: not restored
+  assert.strictEqual(newApi({ password: 'new-secret' }).restoreAuthLatch(saved), false);
+  const old = { ...saved, at: Date.now() - DreameApi.WRONG_PASSWORD_COOLDOWN_MS - 1 };
+  assert.strictEqual(newApi().restoreAuthLatch(old), false);
+  // ... but kinds that only new credentials fix stay latched
+  assert.strictEqual(newApi().restoreAuthLatch({ ...old, kind: 'unknown_user' }), true);
+  assert.strictEqual(newApi().restoreAuthLatch(null), false);
+});
+
+/** A fetch whose answers are released by the test (for in-flight races). */
+function deferredFetch() {
+  const pending = [];
+  global.fetch = (url, opts = {}) => new Promise((resolve) => {
+    pending.push({
+      url,
+      opts,
+      answer: (status, body) => {
+        const text = typeof body === 'string' ? body : JSON.stringify(body);
+        resolve({
+          status, ok: status < 400, statusText: String(status), text: async () => text, json: async () => JSON.parse(text),
+        });
+      },
+    });
+  });
+  return pending;
+}
+
+test('a login or refresh in flight is ignored after new credentials or an adopted session', async () => {
+  // Stale automatic login with the old password answers 401 after the repair
+  let pending = deferredFetch();
+  const api = newApi({ password: 'old' });
+  let authFailures = 0;
+  api.onAuthFailure = () => { authFailures++; };
+  const stale = api.login();
+  await new Promise(setImmediate);
+  const repaired = Object.assign(newApi({ password: 'new' }), {
+    accessToken: 'NEW', refreshToken: 'RNEW', tokenExpiry: Date.now() + 3600e3, uid: 'U1',
+  });
+  api.setCredentials({ username: 'u@example.com', password: 'new', country: 'eu' });
+  api.adoptSession(repaired);
+  pending[0].answer(401, { error: 'limit_attempts_unauthorized', error_description: 'user password not match', remains: 3 });
+  await assert.rejects(stale, (err) => err instanceof DreameTransientError && err.superseded === true);
+  assert.strictEqual(api.authFailure, null);
+  assert.strictEqual(api.accessToken, 'NEW');
+  assert.strictEqual(authFailures, 0);
+
+  // A refresh of the old session that succeeds late does not overwrite the new tokens
+  pending = deferredFetch();
+  const api2 = newApi();
+  api2.refreshToken = 'OLD';
+  const staleRefresh = api2.refreshAccessToken();
+  await new Promise(setImmediate);
+  api2.adoptSession(repaired);
+  // A new flight starts at once instead of joining the stale one
+  const fresh = api2.refreshAccessToken();
+  await new Promise(setImmediate);
+  assert.strictEqual(pending.length, 2);
+  pending[0].answer(200, { access_token: 'STALE', refresh_token: 'RSTALE', expires_in: 3600 });
+  await assert.rejects(staleRefresh, DreameTransientError);
+  assert.strictEqual(api2.accessToken, 'NEW');
+  pending[1].answer(200, { access_token: 'AT3', refresh_token: 'RT3', expires_in: 3600 });
+  await fresh;
+  assert.strictEqual(api2.accessToken, 'AT3');
+});
+
+test('a timeout while reading the token answer is a transient error', async () => {
+  global.fetch = async () => ({
+    status: 200,
+    ok: true,
+    text: async () => { throw new DOMException('The operation was aborted due to timeout', 'TimeoutError'); },
+  });
+  const api = newApi();
+  api.refreshToken = 'R';
+  await assert.rejects(api.refreshAccessToken(), DreameTransientError);
+  assert.strictEqual(api.refreshToken, 'R');
+  // With a still valid access token the failure is not fatal
+  Object.assign(api, { accessToken: 'A', tokenExpiry: Date.now() + 120e3 });
+  await api.ensureSession();
+});
