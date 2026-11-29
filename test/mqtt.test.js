@@ -69,3 +69,46 @@ test('stable client id per device instance', () => {
   assert.match(a._mqttClientId, /^p_[0-9a-f]{32}$/);
   assert.notStrictEqual(a._mqttClientId, new DreameMqtt({ did: '111' })._mqttClientId);
 });
+
+test('connect subscribes with a topic list mqtt.js accepts, and retries when subscribing fails', async () => {
+  const EventEmitter = require('events');
+  const { validateTopics } = require('../node_modules/mqtt/build/lib/validations.js');
+  const seen = [];
+  let failNext = false;
+  const connectAsync = async () => {
+    const fake = new EventEmitter();
+    fake.end = () => {};
+    fake.subscribeAsync = async (topicObject, opts) => {
+      let list;
+      if (typeof topicObject === 'string') list = [topicObject];
+      else if (Array.isArray(topicObject)) list = topicObject;
+      else list = Object.keys(topicObject);
+      validateTopics(list); // throws "topic.split is not a function" for invalid shapes
+      seen.push({ list, opts });
+      if (failNext) throw new Error('subscribe timeout');
+      return list.map(topic => ({ topic, qos: 0 }));
+    };
+    return fake;
+  };
+  {
+    const logs = [];
+    const client = new DreameMqtt({ did: '790067509', logger: m => logs.push(m), connectAsync });
+    let connected = 0;
+    client.on('connected', () => { connected++; });
+    const cfg = {
+      uid: 'U', accessToken: 'T', bindDomain: '10000.mt.eu.iot.dreame.tech:19973', did: '790067509', model: 'dreame.vacuum.r2449a', country: 'eu', masterUid: 'OWNER',
+    };
+    await client.connect(cfg);
+    assert.strictEqual(connected, 1);
+    assert.deepStrictEqual(seen[0].list, ['/status/790067509/OWNER/dreame.vacuum.r2449a/eu/']);
+    assert.deepStrictEqual(seen[0].opts, { qos: 0 });
+    assert.ok(client.connected !== false);
+
+    // A failed subscribe rejects the connect (so the reconnect logic takes over) and never
+    // reports 'connected'
+    failNext = true;
+    await assert.rejects(client.connect({}), /MQTT subscribe failed: subscribe timeout/);
+    assert.strictEqual(connected, 1);
+    client.disconnect();
+  }
+});
