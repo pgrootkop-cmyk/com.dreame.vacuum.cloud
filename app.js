@@ -10,6 +10,8 @@ const MapRenderer = require('./lib/MapRenderer');
 // Never contains the password or a token (DreameApi.exportAuthLatch).
 const AUTH_LATCH_SETTING = 'authLatch';
 const TOKEN_REFRESH_RETRY_MS = 5 * 60 * 1000;
+const MEM_FIRST_LOG_MS = 2 * 60 * 1000;
+const MEM_LOG_INTERVAL_MS = 60 * 60 * 1000;
 
 class DreameApp extends Homey.App {
 
@@ -20,6 +22,29 @@ class DreameApp extends Homey.App {
     this._tokenRefreshTimer = null;
     this._migrateRegion();
     this._initApi();
+    // Memory in the logs (and diagnostic reports): 2 minutes after start, then hourly
+    this._memTimers = [
+      this.homey.setTimeout(() => this._logMemory(), MEM_FIRST_LOG_MS),
+      this.homey.setInterval(() => this._logMemory(), MEM_LOG_INTERVAL_MS),
+    ];
+  }
+
+  /** One line with the process memory and the size of the stored maps. */
+  _logMemory() {
+    try {
+      // V8's own numbers: Homey's sandbox cannot read the process RSS (process.memoryUsage throws)
+      const h = require('v8').getHeapStatistics();
+      const mb = n => (n / 1048576).toFixed(1);
+      let mapChars = 0;
+      const devices = this._getDevices();
+      for (const device of devices) {
+        const store = typeof device.getStore === 'function' ? device.getStore() || {} : {};
+        for (const [key, value] of Object.entries(store)) {
+          if (typeof value === 'string' && (key === 'mapRawBase64' || key.startsWith('floorMapRaw_'))) mapChars += value.length;
+        }
+      }
+      this.log(`[MEM] heap ${mb(h.used_heap_size)}/${mb(h.total_heap_size)} MB, external ${mb(h.external_memory)} MB, malloc ${mb(h.malloced_memory)} MB, stored maps ${Math.round(mapChars / 1024)} KB (${devices.length} vacuum${devices.length === 1 ? '' : 's'})`);
+    } catch (_) { /* diagnostics only */ }
   }
 
   /** 'de' was offered at pairing but is not a Dreame region (no DNS record): use 'eu'. */
@@ -380,13 +405,21 @@ class DreameApp extends Homey.App {
     if (!device) return null;
     const active = device.getCurrentMapId();
     const viewOther = mapId != null && device.isMultiFloor() && mapId !== active;
+    const palette = colorScheme || 'dreame_light';
+    if (!viewOther && typeof device.getRenderedMap === 'function') {
+      // The active floor: the device keeps one render per map and palette
+      const rendered = device.getRenderedMap(palette);
+      if (!rendered) return null;
+      const live = device.getRobotPosition();
+      return live ? { ...rendered, robotPos: { x: live.x, y: live.y } } : rendered;
+    }
     const raw = viewOther ? device.getStoreValue(`floorMapRaw_${mapId}`) : device.getStoreValue('mapRawBase64');
     if (!raw) return null;
     // The device's own options: model IV, and map version 0 for robots without lidar
     const decoded = MapCodec.decode(raw, device.getMapOptions());
     if (!decoded) return null;
     const rooms = viewOther ? device.getFloorRooms(mapId) : device.getRooms();
-    const result = MapRenderer.render(decoded, { rooms, palette: colorScheme || 'dreame_light' });
+    const result = MapRenderer.render(decoded, { rooms, palette });
     if (result && !viewOther) {
       const live = device.getRobotPosition();
       if (live) result.robotPos = { x: live.x, y: live.y };
@@ -402,6 +435,10 @@ class DreameApp extends Homey.App {
 
   async onUninit() {
     this._cancelTokenRefresh();
+    if (this._memTimers) {
+      this.homey.clearTimeout(this._memTimers[0]);
+      this.homey.clearInterval(this._memTimers[1]);
+    }
     for (const client of this._mqtt.values()) {
       client.disconnect();
     }

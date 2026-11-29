@@ -439,3 +439,26 @@ test('map download: an error answer of the first endpoint falls back to the seco
   assert.strictEqual(buf.toString(), 'MAPDATA');
   assert.ok(calls[2].url.endsWith('/getOss1dDownloadUrl'));
 });
+
+test('responses whose body is not read are released (an unread fetch body keeps its socket)', async () => {
+  let cancelled = 0;
+  const queue = [
+    { status: 503, body: { cancel: async () => { cancelled += 1; } } },
+    { status: 200, body: { cancel: async () => { cancelled += 1; } }, json: { code: 0, data: { ok: true } } },
+  ];
+  global.fetch = async (url) => {
+    if (String(url).includes('/oauth/token')) {
+      const text = JSON.stringify(TOKEN_OK.body);
+      return { status: 200, ok: true, statusText: '200', text: async () => text, json: async () => JSON.parse(text) };
+    }
+    const next = queue.shift();
+    return {
+      status: next.status, ok: next.status < 400, statusText: String(next.status), body: next.body,
+      json: async () => next.json,
+    };
+  };
+  const api = newApi();
+  const data = await api._request('/dreame-user-iot/iotuserbind/device/listV2', {}, { retries: 1 });
+  assert.deepEqual(data, { code: 0, data: { ok: true } });
+  assert.equal(cancelled, 1, 'the 503 body was released, the read 200 body was not cancelled');
+});

@@ -276,3 +276,34 @@ test('the [INIT] line shows the multi-floor state Homey uses, not only the robot
   const single = await boot();
   assert.match(init(single.dev), /multiFloor=false,/);
 });
+
+test('rendered map: one render per map and palette; a new map or renamed room renders again', async () => {
+  const mapRawBase64 = B.encodeMap(B.legacyHouse());
+  const { dev } = await boot({ store: { mapRawBase64 } });
+  const light = dev.getRenderedMap('dreame_light');
+  assert.ok(light && light.width > 0 && light.pixels);
+  assert.strictEqual(dev.getRenderedMap('dreame_light'), light, 'same map and palette: the cached render');
+  const dark = dev.getRenderedMap('dreame_dark');
+  assert.notStrictEqual(dark, light);
+  // A new map (download or floor switch) replaces the cache
+  dev._processMap(mapRawBase64, { source: 'cache' });
+  assert.notStrictEqual(dev.getRenderedMap('dreame_light'), light);
+  // Room names are drawn on the map: a rename renders again
+  const before = dev.getRenderedMap('dreame_light');
+  const rooms = dev.getRooms();
+  dev.getRooms = () => rooms.map((r, i) => (i === 0 ? { ...r, name: `${r.name} (renamed)` } : r));
+  assert.notStrictEqual(dev.getRenderedMap('dreame_light'), before);
+});
+
+test('auto-empty: 1.0.4 flow values still work on frequency (15-2) models', async () => {
+  const { dev, api } = await boot();
+  dev._model = { ...dev._model, autoEmptyMode: false, intelligentAutoEmpty: false };
+  await dev.setAutoEmptyFrequency('high');
+  await dev.setAutoEmptyFrequency('low');
+  await dev.setAutoEmptyFrequency('standard');
+  await dev.setAutoEmptyFrequency('intelligent');
+  await dev.setAutoEmptyFrequency('every_3');
+  assert.deepEqual(sets(api), ['15-2=1', '15-2=2', '15-2=1', '15-2=1', '15-2=3']);
+  assert.equal(dev.getCapabilityValue('dreame_auto_empty_frequency'), 'every_3');
+  await assert.rejects(dev.setAutoEmptyFrequency('custom'), /not available/);
+});

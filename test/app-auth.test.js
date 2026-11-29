@@ -44,10 +44,12 @@ function makeHomey({ settings = {}, devices = [] } = {}) {
     timers,
     setTimeout: (fn, ms) => {
       const timer = { fn, ms };
-      timers.add(timer);
+      if (ms !== 2 * 60 * 1000) timers.add(timer); // the first [MEM] log line is not under test
       return timer;
     },
     clearTimeout: timer => timers.delete(timer),
+    setInterval: () => ({}),
+    clearInterval: () => {},
     drivers: { getDriver: () => ({ ready: async () => {}, getDevices: () => devices }) },
     __: k => k,
   };
@@ -326,5 +328,23 @@ test('the rendered map is decoded with the device map options (map version 0 sta
   const map = await app.getRenderedMap('790067509', 'dreame_light', null);
   assert.ok(map && map.width > 0);
   assert.deepStrictEqual(seen, [{ iv: 'NRwnBj5FsNPgBNbT', mapVersion: 0 }]);
+  await app.onUninit();
+});
+
+test('the active floor is served from the device render; the live robot is added to a copy', async () => {
+  const app = await startApp(makeHomey({ settings: {} }));
+  const cachedRender = { width: 2, height: 2, pixels: 'AAAA', roomLabels: [], robotPos: null };
+  const device = {
+    getData: () => ({ id: '790067509' }),
+    getCurrentMapId: () => null,
+    isMultiFloor: () => false,
+    getRenderedMap: palette => (palette === 'dreame_dark' ? cachedRender : null),
+    getRobotPosition: () => ({ x: 1, y: 1 }),
+    getStoreValue: () => { throw new Error('the stored map is not decoded again'); },
+  };
+  app._getDevices = () => [device];
+  const map = await app.getRenderedMap('790067509', 'dreame_dark', null);
+  assert.deepStrictEqual(map.robotPos, { x: 1, y: 1 });
+  assert.strictEqual(cachedRender.robotPos, null, 'the cached render is not changed');
   await app.onUninit();
 });

@@ -1623,6 +1623,26 @@ class DreameVacuumDevice extends Homey.Device {
     this._roomColorCache = { map: cache, value };
     return value;
   }
+  /**
+   * The active floor's map rendered for the views. Rendering (RGBA plus base64) is the app's
+   * largest allocation, and the picture only changes with the map or the room names, so the
+   * device keeps one render per map and palette instead of rendering per request.
+   * @param {string} palette
+   */
+  getRenderedMap(palette) {
+    const cache = this._mapCache;
+    if (!cache || !cache.decoded) return null;
+    const rooms = this.getRooms();
+    const roomsKey = rooms.map(r => `${r.id}:${r.name}:${r.hidden ? 1 : 0}`).join('|');
+    let entry = this._renderCache;
+    if (!entry || entry.map !== cache || entry.roomsKey !== roomsKey) {
+      entry = { map: cache, roomsKey, byPalette: new Map() };
+      this._renderCache = entry;
+    }
+    if (!entry.byPalette.has(palette)) entry.byPalette.set(palette, MapRenderer.render(cache.decoded, { rooms, palette }));
+    return entry.byPalette.get(palette);
+  }
+
 
   /**
    * Robot position in the rendered map's pixel coordinates (the renderer flips Y).
@@ -2188,6 +2208,9 @@ class DreameVacuumDevice extends Homey.Device {
     } else {
       prop = PROP.AUTO_EMPTY_FREQUENCY;
       map = C.AUTO_EMPTY_FREQUENCY_MAP;
+      // Flows from 1.0.4 used the mode names on every model: on frequency models they get what
+      // 1.0.4 sent (high 1, low 2) or the default, every clean (standard, intelligent)
+      frequency = C.AUTO_EMPTY_LEGACY_FREQUENCY[frequency] || frequency;
     }
     if (map[frequency] === undefined) throw new Error('This auto-empty option is not available on your vacuum.');
     await this._setProp(prop, map[frequency], `auto-empty ${frequency}`);

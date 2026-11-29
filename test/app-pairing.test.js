@@ -31,6 +31,8 @@ function makeHomey({ settings = {}, devices = [] } = {}) {
     settings: { get: k => (store.has(k) ? store.get(k) : null), set: (k, v) => store.set(k, v) },
     setTimeout: () => ({}),
     clearTimeout: () => {},
+    setInterval: () => ({}),
+    clearInterval: () => {},
     drivers: { getDriver: () => ({ ready: async () => {}, getDevices: () => devices }) },
     __: k => k,
   };

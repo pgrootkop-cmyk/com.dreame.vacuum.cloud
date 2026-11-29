@@ -4,7 +4,7 @@
   "description": "Control Dreame Robot Vacuums via the Dreame Home cloud API",
   "main": "app.js",
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --import ./test/no-network.js --test test/*.test.js"
   },
   "author": {
     "name": "p.grootkop"
