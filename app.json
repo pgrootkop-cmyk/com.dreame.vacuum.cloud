@@ -70,6 +70,34 @@
     "switchFloor": {
       "method": "GET",
       "path": "/switchFloor"
+    },
+    "getDevice": {
+      "method": "GET",
+      "path": "/device"
+    },
+    "clean": {
+      "method": "POST",
+      "path": "/clean"
+    },
+    "cleanHome": {
+      "method": "POST",
+      "path": "/cleanHome"
+    },
+    "command": {
+      "method": "POST",
+      "path": "/command"
+    },
+    "resetConsumable": {
+      "method": "POST",
+      "path": "/resetConsumable"
+    },
+    "refreshMap": {
+      "method": "POST",
+      "path": "/refreshMap"
+    },
+    "setRoomSettings": {
+      "method": "PUT",
+      "path": "/roomSettings"
     }
   },
   "tags": {
@@ -121,6 +149,7 @@
         "hint": {
           "en": "Triggers when the vacuum finishes any cleaning task and returns to the dock."
         },
+        "highlight": true,
         "tokens": [
           {
             "name": "cleaned_area",
@@ -140,6 +169,26 @@
             },
             "example": {
               "en": "35"
+            }
+          },
+          {
+            "name": "rooms",
+            "type": "string",
+            "title": {
+              "en": "Rooms"
+            },
+            "example": {
+              "en": "Kitchen, Hall"
+            }
+          },
+          {
+            "name": "mode",
+            "type": "string",
+            "title": {
+              "en": "Cleaning mode"
+            },
+            "example": {
+              "en": "Vacuum and mop"
             }
           }
         ],
@@ -182,17 +231,59 @@
       },
       {
         "title": {
+          "en": "Cleaning started"
+        },
+        "titleFormatted": {
+          "en": "Cleaning started"
+        },
+        "hint": {
+          "en": "Triggers when the vacuum starts a cleaning task."
+        },
+        "highlight": true,
+        "tokens": [
+          {
+            "name": "rooms",
+            "type": "string",
+            "title": {
+              "en": "Rooms"
+            },
+            "example": {
+              "en": "Kitchen, Hall"
+            }
+          },
+          {
+            "name": "mode",
+            "type": "string",
+            "title": {
+              "en": "Cleaning mode"
+            },
+            "example": {
+              "en": "Vacuum and mop"
+            }
+          }
+        ],
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          }
+        ],
+        "id": "cleaning_started"
+      },
+      {
+        "title": {
           "en": "Cleaning time changed"
         },
         "hint": {
-          "en": "Triggers when the cleaning time (in seconds) changes."
+          "en": "Triggers when the cleaning time (in minutes) changes."
         },
         "tokens": [
           {
             "name": "time",
             "type": "number",
             "title": {
-              "en": "Time (seconds)"
+              "en": "Time (min)"
             },
             "example": {
               "en": "120"
@@ -216,7 +307,7 @@
           "en": "A consumable is running low"
         },
         "hint": {
-          "en": "Triggers when a consumable drops below the alert threshold"
+          "en": "Triggers when a consumable's remaining life drops to the alert threshold or below. Set the threshold in the device settings."
         },
         "tokens": [
           {
@@ -237,6 +328,16 @@
             },
             "example": {
               "en": "5"
+            }
+          },
+          {
+            "name": "hours_left",
+            "type": "number",
+            "title": {
+              "en": "Hours left"
+            },
+            "example": {
+              "en": "30"
             }
           }
         ],
@@ -337,6 +438,37 @@
           }
         ],
         "id": "dreame_error_occurred"
+      },
+      {
+        "title": {
+          "en": "A warning occurred"
+        },
+        "titleFormatted": {
+          "en": "A warning occurred"
+        },
+        "hint": {
+          "en": "Triggers when the vacuum reports a warning, such as a full dust bag."
+        },
+        "tokens": [
+          {
+            "name": "warning",
+            "type": "string",
+            "title": {
+              "en": "Warning"
+            },
+            "example": {
+              "en": "Dust bag full"
+            }
+          }
+        ],
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          }
+        ],
+        "id": "dreame_warning_occurred"
       },
       {
         "title": {
@@ -566,6 +698,25 @@
       },
       {
         "title": {
+          "en": "Returned to the dock"
+        },
+        "titleFormatted": {
+          "en": "Returned to the dock"
+        },
+        "hint": {
+          "en": "Triggers when the vacuum arrives back at the dock."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          }
+        ],
+        "id": "returned_to_dock"
+      },
+      {
+        "title": {
           "en": "The robot is stuck"
         },
         "hint": {
@@ -616,8 +767,9 @@
           "en": "[[room]] cleaning finished"
         },
         "hint": {
-          "en": "Triggers when the vacuum finishes cleaning a specific room (returns to dock, pauses, or moves to next room)"
+          "en": "Triggers when the vacuum finishes cleaning a room. Choose 'Any room' to trigger for every room."
         },
+        "highlight": true,
         "tokens": [
           {
             "name": "room_name",
@@ -690,6 +842,7 @@
           {
             "type": "text",
             "name": "room_id",
+            "required": false,
             "title": {
               "en": "Room ID"
             },
@@ -782,6 +935,7 @@
           {
             "type": "text",
             "name": "room_id",
+            "required": false,
             "title": {
               "en": "Room ID"
             },
@@ -791,6 +945,47 @@
           }
         ],
         "id": "room_cleaning_started_by_id"
+      },
+      {
+        "title": {
+          "en": "Shortcut finished"
+        },
+        "titleFormatted": {
+          "en": "Shortcut [[shortcut]] finished"
+        },
+        "hint": {
+          "en": "Triggers when a shortcut from the Dreame Home app finishes. Choose 'Any shortcut' to trigger for every shortcut."
+        },
+        "tokens": [
+          {
+            "name": "shortcut",
+            "type": "string",
+            "title": {
+              "en": "Shortcut"
+            },
+            "example": {
+              "en": "Morning clean"
+            }
+          }
+        ],
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "type": "autocomplete",
+            "name": "shortcut",
+            "title": {
+              "en": "Shortcut"
+            },
+            "placeholder": {
+              "en": "Any shortcut"
+            }
+          }
+        ],
+        "id": "shortcut_finished"
       },
       {
         "title": {
@@ -855,7 +1050,7 @@
           "en": "Waypoint [[waypoint]] reached"
         },
         "hint": {
-          "en": "Triggered when the vacuum arrives at a waypoint."
+          "en": "Triggers when the vacuum arrives at a waypoint."
         },
         "args": [
           {
@@ -998,6 +1193,148 @@
           }
         ],
         "id": "carpet_boost_is_on"
+      },
+      {
+        "title": {
+          "en": "A consumable !{{needs|doesn't need}} replacing"
+        },
+        "titleFormatted": {
+          "en": "[[consumable]]: replacement !{{due|not due}}"
+        },
+        "hint": {
+          "en": "Check if a part's remaining life is at or below the consumable alert threshold from the device settings. Choose 'Any part' to check all parts."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "type": "dropdown",
+            "name": "consumable",
+            "title": {
+              "en": "Consumable"
+            },
+            "values": [
+              {
+                "id": "any",
+                "title": {
+                  "en": "Any part"
+                }
+              },
+              {
+                "id": "main_brush",
+                "title": {
+                  "en": "Main brush"
+                }
+              },
+              {
+                "id": "side_brush",
+                "title": {
+                  "en": "Side brush"
+                }
+              },
+              {
+                "id": "filter",
+                "title": {
+                  "en": "Filter"
+                }
+              },
+              {
+                "id": "sensor",
+                "title": {
+                  "en": "Sensors"
+                }
+              },
+              {
+                "id": "mop_pad",
+                "title": {
+                  "en": "Mop pads"
+                }
+              },
+              {
+                "id": "silver_ion",
+                "title": {
+                  "en": "Silver ion"
+                }
+              },
+              {
+                "id": "detergent",
+                "title": {
+                  "en": "Detergent"
+                }
+              },
+              {
+                "id": "squeegee",
+                "title": {
+                  "en": "Squeegee"
+                }
+              },
+              {
+                "id": "tank_filter",
+                "title": {
+                  "en": "Water tank filter"
+                }
+              },
+              {
+                "id": "dirty_water_channel",
+                "title": {
+                  "en": "Dirty water channel"
+                }
+              },
+              {
+                "id": "onboard_dirty_water_tank",
+                "title": {
+                  "en": "Onboard dirty water tank"
+                }
+              },
+              {
+                "id": "deodorizer",
+                "title": {
+                  "en": "Deodorizer"
+                }
+              },
+              {
+                "id": "wheel",
+                "title": {
+                  "en": "Wheels"
+                }
+              },
+              {
+                "id": "scale_inhibitor",
+                "title": {
+                  "en": "Scale inhibitor"
+                }
+              },
+              {
+                "id": "fluffing_roller",
+                "title": {
+                  "en": "Fluffing roller"
+                }
+              },
+              {
+                "id": "roller_mop_filter",
+                "title": {
+                  "en": "Roller mop filter"
+                }
+              },
+              {
+                "id": "water_outlet_filter",
+                "title": {
+                  "en": "Water outlet filter"
+                }
+              },
+              {
+                "id": "washboard",
+                "title": {
+                  "en": "Washboard"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "consumable_needs_replacing"
       },
       {
         "title": {
@@ -1247,6 +1584,12 @@
                 }
               },
               {
+                "id": "8m2",
+                "title": {
+                  "en": "Every 8 m²"
+                }
+              },
+              {
                 "id": "10m2",
                 "title": {
                   "en": "Every 10 m²"
@@ -1268,6 +1611,18 @@
                 "id": "25m2",
                 "title": {
                   "en": "Every 25 m²"
+                }
+              },
+              {
+                "id": "30m2",
+                "title": {
+                  "en": "Every 30 m²"
+                }
+              },
+              {
+                "id": "35m2",
+                "title": {
+                  "en": "Every 35 m²"
                 }
               }
             ]
@@ -1701,10 +2056,490 @@
     "actions": [
       {
         "title": {
-          "en": "Clear warning/error"
+          "en": "Clean rooms"
+        },
+        "titleFormatted": {
+          "en": "Clean [[rooms]]: [[mode]], suction [[suction]], water [[water]], [[repeats]]"
         },
         "hint": {
-          "en": "Dismiss the current warning or error"
+          "en": "Pick a room, a room pair, or type several room names separated by commas (for example: Kitchen, Hall) and pick that combination."
+        },
+        "highlight": true,
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "type": "autocomplete",
+            "name": "rooms",
+            "title": {
+              "en": "Rooms"
+            },
+            "placeholder": {
+              "en": "Search rooms..."
+            }
+          },
+          {
+            "type": "dropdown",
+            "name": "mode",
+            "title": {
+              "en": "Cleaning mode"
+            },
+            "values": [
+              {
+                "id": "room_default",
+                "title": {
+                  "en": "Each room's default"
+                }
+              },
+              {
+                "id": "current",
+                "title": {
+                  "en": "Current setting"
+                }
+              },
+              {
+                "id": "sweeping",
+                "title": {
+                  "en": "Vacuum"
+                }
+              },
+              {
+                "id": "sweeping_and_mopping",
+                "title": {
+                  "en": "Vacuum and mop"
+                }
+              },
+              {
+                "id": "mopping",
+                "title": {
+                  "en": "Mop"
+                }
+              },
+              {
+                "id": "mopping_after_sweeping",
+                "title": {
+                  "en": "Vacuum, then mop"
+                }
+              }
+            ]
+          },
+          {
+            "type": "dropdown",
+            "name": "suction",
+            "title": {
+              "en": "Suction"
+            },
+            "values": [
+              {
+                "id": "room_default",
+                "title": {
+                  "en": "Each room's default"
+                }
+              },
+              {
+                "id": "current",
+                "title": {
+                  "en": "Current setting"
+                }
+              },
+              {
+                "id": "quiet",
+                "title": {
+                  "en": "Quiet"
+                }
+              },
+              {
+                "id": "standard",
+                "title": {
+                  "en": "Standard"
+                }
+              },
+              {
+                "id": "strong",
+                "title": {
+                  "en": "Strong"
+                }
+              },
+              {
+                "id": "turbo",
+                "title": {
+                  "en": "Turbo"
+                }
+              }
+            ]
+          },
+          {
+            "type": "dropdown",
+            "name": "water",
+            "title": {
+              "en": "Water volume"
+            },
+            "values": [
+              {
+                "id": "room_default",
+                "title": {
+                  "en": "Each room's default"
+                }
+              },
+              {
+                "id": "current",
+                "title": {
+                  "en": "Current setting"
+                }
+              },
+              {
+                "id": "low",
+                "title": {
+                  "en": "Low"
+                }
+              },
+              {
+                "id": "medium",
+                "title": {
+                  "en": "Medium"
+                }
+              },
+              {
+                "id": "high",
+                "title": {
+                  "en": "High"
+                }
+              }
+            ]
+          },
+          {
+            "type": "dropdown",
+            "name": "repeats",
+            "title": {
+              "en": "Passes"
+            },
+            "values": [
+              {
+                "id": "room_default",
+                "title": {
+                  "en": "Each room's default"
+                }
+              },
+              {
+                "id": "1",
+                "title": {
+                  "en": "1 pass"
+                }
+              },
+              {
+                "id": "2",
+                "title": {
+                  "en": "2 passes"
+                }
+              },
+              {
+                "id": "3",
+                "title": {
+                  "en": "3 passes"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "clean_rooms"
+      },
+      {
+        "title": {
+          "en": "Clean rooms by name"
+        },
+        "titleFormatted": {
+          "en": "Clean rooms named [[names]]: [[mode]], suction [[suction]], water [[water]]"
+        },
+        "hint": {
+          "en": "Room names separated by commas. Works with tags and variables."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "type": "text",
+            "name": "names",
+            "title": {
+              "en": "Room names"
+            },
+            "placeholder": {
+              "en": "Kitchen, Hall"
+            }
+          },
+          {
+            "type": "dropdown",
+            "name": "mode",
+            "title": {
+              "en": "Cleaning mode"
+            },
+            "values": [
+              {
+                "id": "room_default",
+                "title": {
+                  "en": "Each room's default"
+                }
+              },
+              {
+                "id": "current",
+                "title": {
+                  "en": "Current setting"
+                }
+              },
+              {
+                "id": "sweeping",
+                "title": {
+                  "en": "Vacuum"
+                }
+              },
+              {
+                "id": "sweeping_and_mopping",
+                "title": {
+                  "en": "Vacuum and mop"
+                }
+              },
+              {
+                "id": "mopping",
+                "title": {
+                  "en": "Mop"
+                }
+              },
+              {
+                "id": "mopping_after_sweeping",
+                "title": {
+                  "en": "Vacuum, then mop"
+                }
+              }
+            ]
+          },
+          {
+            "type": "dropdown",
+            "name": "suction",
+            "title": {
+              "en": "Suction"
+            },
+            "values": [
+              {
+                "id": "room_default",
+                "title": {
+                  "en": "Each room's default"
+                }
+              },
+              {
+                "id": "current",
+                "title": {
+                  "en": "Current setting"
+                }
+              },
+              {
+                "id": "quiet",
+                "title": {
+                  "en": "Quiet"
+                }
+              },
+              {
+                "id": "standard",
+                "title": {
+                  "en": "Standard"
+                }
+              },
+              {
+                "id": "strong",
+                "title": {
+                  "en": "Strong"
+                }
+              },
+              {
+                "id": "turbo",
+                "title": {
+                  "en": "Turbo"
+                }
+              }
+            ]
+          },
+          {
+            "type": "dropdown",
+            "name": "water",
+            "title": {
+              "en": "Water volume"
+            },
+            "values": [
+              {
+                "id": "room_default",
+                "title": {
+                  "en": "Each room's default"
+                }
+              },
+              {
+                "id": "current",
+                "title": {
+                  "en": "Current setting"
+                }
+              },
+              {
+                "id": "low",
+                "title": {
+                  "en": "Low"
+                }
+              },
+              {
+                "id": "medium",
+                "title": {
+                  "en": "Medium"
+                }
+              },
+              {
+                "id": "high",
+                "title": {
+                  "en": "High"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "clean_rooms_by_name"
+      },
+      {
+        "title": {
+          "en": "Clean the whole home"
+        },
+        "titleFormatted": {
+          "en": "Clean the whole home: [[mode]], suction [[suction]], water [[water]]"
+        },
+        "hint": {
+          "en": "Start a full clean with the chosen settings. Choose 'Current setting' to keep what the vacuum is set to."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "type": "dropdown",
+            "name": "mode",
+            "title": {
+              "en": "Cleaning mode"
+            },
+            "values": [
+              {
+                "id": "current",
+                "title": {
+                  "en": "Current setting"
+                }
+              },
+              {
+                "id": "sweeping",
+                "title": {
+                  "en": "Vacuum"
+                }
+              },
+              {
+                "id": "sweeping_and_mopping",
+                "title": {
+                  "en": "Vacuum and mop"
+                }
+              },
+              {
+                "id": "mopping",
+                "title": {
+                  "en": "Mop"
+                }
+              },
+              {
+                "id": "mopping_after_sweeping",
+                "title": {
+                  "en": "Vacuum, then mop"
+                }
+              }
+            ]
+          },
+          {
+            "type": "dropdown",
+            "name": "suction",
+            "title": {
+              "en": "Suction"
+            },
+            "values": [
+              {
+                "id": "current",
+                "title": {
+                  "en": "Current setting"
+                }
+              },
+              {
+                "id": "quiet",
+                "title": {
+                  "en": "Quiet"
+                }
+              },
+              {
+                "id": "standard",
+                "title": {
+                  "en": "Standard"
+                }
+              },
+              {
+                "id": "strong",
+                "title": {
+                  "en": "Strong"
+                }
+              },
+              {
+                "id": "turbo",
+                "title": {
+                  "en": "Turbo"
+                }
+              }
+            ]
+          },
+          {
+            "type": "dropdown",
+            "name": "water",
+            "title": {
+              "en": "Water volume"
+            },
+            "values": [
+              {
+                "id": "current",
+                "title": {
+                  "en": "Current setting"
+                }
+              },
+              {
+                "id": "low",
+                "title": {
+                  "en": "Low"
+                }
+              },
+              {
+                "id": "medium",
+                "title": {
+                  "en": "Medium"
+                }
+              },
+              {
+                "id": "high",
+                "title": {
+                  "en": "High"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "clean_whole_home"
+      },
+      {
+        "title": {
+          "en": "Clear the current warning"
+        },
+        "hint": {
+          "en": "Dismiss the current warning, such as a full dust bag. Errors clear once the problem is fixed."
         },
         "args": [
           {
@@ -1717,13 +2552,114 @@
       },
       {
         "title": {
+          "en": "Mop rooms"
+        },
+        "titleFormatted": {
+          "en": "Mop [[rooms]], water [[water]], [[repeats]]"
+        },
+        "hint": {
+          "en": "Mop only, without vacuuming. Pick a room, a room pair, or type several room names separated by commas (for example: Kitchen, Hall) and pick that combination."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "type": "autocomplete",
+            "name": "rooms",
+            "title": {
+              "en": "Rooms"
+            },
+            "placeholder": {
+              "en": "Search rooms..."
+            }
+          },
+          {
+            "type": "dropdown",
+            "name": "water",
+            "title": {
+              "en": "Water volume"
+            },
+            "values": [
+              {
+                "id": "room_default",
+                "title": {
+                  "en": "Each room's default"
+                }
+              },
+              {
+                "id": "current",
+                "title": {
+                  "en": "Current setting"
+                }
+              },
+              {
+                "id": "low",
+                "title": {
+                  "en": "Low"
+                }
+              },
+              {
+                "id": "medium",
+                "title": {
+                  "en": "Medium"
+                }
+              },
+              {
+                "id": "high",
+                "title": {
+                  "en": "High"
+                }
+              }
+            ]
+          },
+          {
+            "type": "dropdown",
+            "name": "repeats",
+            "title": {
+              "en": "Passes"
+            },
+            "values": [
+              {
+                "id": "room_default",
+                "title": {
+                  "en": "Each room's default"
+                }
+              },
+              {
+                "id": "1",
+                "title": {
+                  "en": "1 pass"
+                }
+              },
+              {
+                "id": "2",
+                "title": {
+                  "en": "2 passes"
+                }
+              },
+              {
+                "id": "3",
+                "title": {
+                  "en": "3 passes"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "mop_rooms"
+      },
+      {
+        "title": {
           "en": "Navigate to waypoint"
         },
         "titleFormatted": {
           "en": "Navigate to [[waypoint]], then [[after_arrival]]"
         },
         "hint": {
-          "en": "Send the vacuum to a specific point on the map using a tiny zone clean. Configure waypoints in app settings."
+          "en": "Send the vacuum to a specific point on the map using a tiny zone clean. Configure waypoints in the app settings."
         },
         "args": [
           {
@@ -1775,6 +2711,7 @@
         "hint": {
           "en": "Pause the current cleaning task. The vacuum stays in place and can be resumed."
         },
+        "highlight": true,
         "args": [
           {
             "name": "device",
@@ -1786,6 +2723,173 @@
       },
       {
         "title": {
+          "en": "Refresh map and rooms"
+        },
+        "titleFormatted": {
+          "en": "Refresh map and rooms"
+        },
+        "hint": {
+          "en": "Load the map from the vacuum again and update the room list, for example after you changed rooms in the Dreame app."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          }
+        ],
+        "id": "refresh_map"
+      },
+      {
+        "title": {
+          "en": "Reset a consumable counter"
+        },
+        "titleFormatted": {
+          "en": "[[consumable]]: reset after replacement"
+        },
+        "hint": {
+          "en": "Sets the remaining life of the part back to 100%. Use it after replacing or cleaning the part. Not every vacuum has every part."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "type": "dropdown",
+            "name": "consumable",
+            "title": {
+              "en": "Consumable"
+            },
+            "values": [
+              {
+                "id": "main_brush",
+                "title": {
+                  "en": "Main brush"
+                }
+              },
+              {
+                "id": "side_brush",
+                "title": {
+                  "en": "Side brush"
+                }
+              },
+              {
+                "id": "filter",
+                "title": {
+                  "en": "Filter"
+                }
+              },
+              {
+                "id": "sensor",
+                "title": {
+                  "en": "Sensors"
+                }
+              },
+              {
+                "id": "mop_pad",
+                "title": {
+                  "en": "Mop pads"
+                }
+              },
+              {
+                "id": "silver_ion",
+                "title": {
+                  "en": "Silver ion"
+                }
+              },
+              {
+                "id": "detergent",
+                "title": {
+                  "en": "Detergent"
+                }
+              },
+              {
+                "id": "squeegee",
+                "title": {
+                  "en": "Squeegee"
+                }
+              },
+              {
+                "id": "tank_filter",
+                "title": {
+                  "en": "Water tank filter"
+                }
+              },
+              {
+                "id": "dirty_water_channel",
+                "title": {
+                  "en": "Dirty water channel"
+                }
+              },
+              {
+                "id": "onboard_dirty_water_tank",
+                "title": {
+                  "en": "Onboard dirty water tank"
+                }
+              },
+              {
+                "id": "deodorizer",
+                "title": {
+                  "en": "Deodorizer"
+                }
+              },
+              {
+                "id": "wheel",
+                "title": {
+                  "en": "Wheels"
+                }
+              },
+              {
+                "id": "scale_inhibitor",
+                "title": {
+                  "en": "Scale inhibitor"
+                }
+              },
+              {
+                "id": "fluffing_roller",
+                "title": {
+                  "en": "Fluffing roller"
+                }
+              },
+              {
+                "id": "roller_mop_filter",
+                "title": {
+                  "en": "Roller mop filter"
+                }
+              },
+              {
+                "id": "water_outlet_filter",
+                "title": {
+                  "en": "Water outlet filter"
+                }
+              },
+              {
+                "id": "track",
+                "title": {
+                  "en": "Track"
+                }
+              },
+              {
+                "id": "washboard",
+                "title": {
+                  "en": "Washboard"
+                }
+              },
+              {
+                "id": "filter_cleaning",
+                "title": {
+                  "en": "Filter cleaning"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "reset_consumable"
+      },
+      {
+        "title": {
           "en": "Reset filter life"
         },
         "titleFormatted": {
@@ -1794,6 +2898,7 @@
         "hint": {
           "en": "Reset after replacing the filter"
         },
+        "deprecated": true,
         "args": [
           {
             "name": "device",
@@ -1813,6 +2918,7 @@
         "hint": {
           "en": "Reset after replacing the main brush"
         },
+        "deprecated": true,
         "args": [
           {
             "name": "device",
@@ -1832,6 +2938,7 @@
         "hint": {
           "en": "Reset after replacing the mop pad"
         },
+        "deprecated": true,
         "args": [
           {
             "name": "device",
@@ -1851,6 +2958,7 @@
         "hint": {
           "en": "Reset after cleaning the sensors"
         },
+        "deprecated": true,
         "args": [
           {
             "name": "device",
@@ -1870,6 +2978,7 @@
         "hint": {
           "en": "Reset after replacing the side brush"
         },
+        "deprecated": true,
         "args": [
           {
             "name": "device",
@@ -1881,13 +2990,73 @@
       },
       {
         "title": {
+          "en": "Resume cleaning"
+        },
+        "titleFormatted": {
+          "en": "Resume cleaning"
+        },
+        "hint": {
+          "en": "Continue the paused cleaning task."
+        },
+        "highlight": true,
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          }
+        ],
+        "id": "resume_cleaning"
+      },
+      {
+        "title": {
+          "en": "Turn automatic mop drying on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn automatic mop drying [[state]]"
+        },
+        "hint": {
+          "en": "When on, the dock dries the mop pads automatically after cleaning. Turn it off if you prefer to start drying yourself, for example at night."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "type": "dropdown",
+            "name": "state",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "title": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "title": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "set_auto_drying"
+      },
+      {
+        "title": {
           "en": "Set auto empty frequency"
         },
         "titleFormatted": {
           "en": "Set auto empty frequency to [[frequency]]"
         },
         "hint": {
-          "en": "Change how often the dust bin is automatically emptied"
+          "en": "Options depend on your model; unsupported options show an error."
         },
         "args": [
           {
@@ -1924,6 +3093,36 @@
                 "id": "intelligent",
                 "title": {
                   "en": "Intelligent"
+                }
+              },
+              {
+                "id": "off",
+                "title": {
+                  "en": "Off"
+                }
+              },
+              {
+                "id": "every_1",
+                "title": {
+                  "en": "After Every Cleaning"
+                }
+              },
+              {
+                "id": "every_2",
+                "title": {
+                  "en": "After Every 2 Cleanings"
+                }
+              },
+              {
+                "id": "every_3",
+                "title": {
+                  "en": "After Every 3 Cleanings"
+                }
+              },
+              {
+                "id": "custom",
+                "title": {
+                  "en": "Custom Frequency"
                 }
               }
             ]
@@ -1973,6 +3172,12 @@
                 }
               },
               {
+                "id": "adaptation_without_route",
+                "title": {
+                  "en": "Adaptation without Route"
+                }
+              },
+              {
                 "id": "vacuum_and_mop",
                 "title": {
                   "en": "Vacuum and Mop"
@@ -1982,6 +3187,12 @@
                 "id": "ignore",
                 "title": {
                   "en": "Ignore"
+                }
+              },
+              {
+                "id": "cross",
+                "title": {
+                  "en": "Cross"
                 }
               }
             ]
@@ -2251,19 +3462,19 @@
               {
                 "id": "standard",
                 "title": {
-                  "en": "Standard"
+                  "en": "Daily"
+                }
+              },
+              {
+                "id": "quick",
+                "title": {
+                  "en": "Accurate"
                 }
               },
               {
                 "id": "deep",
                 "title": {
                   "en": "Deep"
-                }
-              },
-              {
-                "id": "quick",
-                "title": {
-                  "en": "Quick"
                 }
               }
             ]
@@ -2400,6 +3611,46 @@
       },
       {
         "title": {
+          "en": "Turn Max+ suction on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn Max+ suction [[state]]"
+        },
+        "hint": {
+          "en": "Boost suction to the maximum. Only works on models that support Max+, usually only in vacuum mode."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "type": "dropdown",
+            "name": "state",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "title": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "title": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "set_max_suction"
+      },
+      {
+        "title": {
           "en": "Set mop pressure"
         },
         "titleFormatted": {
@@ -2474,6 +3725,12 @@
                 }
               },
               {
+                "id": "8m2",
+                "title": {
+                  "en": "Every 8 m²"
+                }
+              },
+              {
                 "id": "10m2",
                 "title": {
                   "en": "Every 10 m²"
@@ -2495,6 +3752,18 @@
                 "id": "25m2",
                 "title": {
                   "en": "Every 25 m²"
+                }
+              },
+              {
+                "id": "30m2",
+                "title": {
+                  "en": "Every 30 m²"
+                }
+              },
+              {
+                "id": "35m2",
+                "title": {
+                  "en": "Every 35 m²"
                 }
               }
             ]
@@ -2547,6 +3816,85 @@
           }
         ],
         "id": "set_mop_wash_level"
+      },
+      {
+        "title": {
+          "en": "Turn off-peak charging on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn off-peak charging [[state]]"
+        },
+        "hint": {
+          "en": "When on, the vacuum does most of its charging during off-peak hours. Set the hours with the 'Set off-peak charging hours' card or in the Dreame app."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "type": "dropdown",
+            "name": "state",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "title": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "title": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "set_off_peak_charging"
+      },
+      {
+        "title": {
+          "en": "Set off-peak charging hours"
+        },
+        "titleFormatted": {
+          "en": "Set off-peak charging from [[start]] to [[end]]"
+        },
+        "hint": {
+          "en": "Use 24-hour times, for example 22:00 and 08:00."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "type": "text",
+            "name": "start",
+            "title": {
+              "en": "Start time"
+            },
+            "placeholder": {
+              "en": "22:00"
+            }
+          },
+          {
+            "type": "text",
+            "name": "end",
+            "title": {
+              "en": "End time"
+            },
+            "placeholder": {
+              "en": "08:00"
+            }
+          }
+        ],
+        "id": "set_off_peak_charging_window"
       },
       {
         "title": {
@@ -2697,8 +4045,9 @@
           "en": "Clean rooms [[rooms]] in [[mode]] mode, [[suction]] suction, [[water]] water, [[repeats]]x"
         },
         "hint": {
-          "en": "Clean multiple rooms. Select rooms one at a time — each selection adds to the list. Use 'All rooms' to clean everything."
+          "en": "Clean several rooms in one run. Pick a single room, a room pair or 'All rooms'; each pick replaces the previous one."
         },
+        "deprecated": true,
         "args": [
           {
             "name": "device",
@@ -2967,13 +4316,42 @@
       },
       {
         "title": {
+          "en": "Clean rooms by ID (current settings)"
+        },
+        "titleFormatted": {
+          "en": "Clean room IDs [[room_ids]] with the current settings"
+        },
+        "hint": {
+          "en": "Clean rooms by entering comma-separated room IDs. The vacuum uses its current settings. Find room IDs in the app settings."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "type": "text",
+            "name": "room_ids",
+            "title": {
+              "en": "Room IDs"
+            },
+            "placeholder": {
+              "en": "1,3,5"
+            }
+          }
+        ],
+        "id": "start_multi_room_cleaning_by_id_simple"
+      },
+      {
+        "title": {
           "en": "Clean multiple rooms"
         },
         "titleFormatted": {
           "en": "Clean rooms [[rooms]]"
         },
         "hint": {
-          "en": "Clean multiple rooms using the current device settings (suction, water, repeats are taken from the vacuum's active configuration)."
+          "en": "Clean several rooms with the vacuum's current settings. Pick a single room, a room pair or 'All rooms'; each pick replaces the previous one."
         },
         "args": [
           {
@@ -3002,8 +4380,9 @@
           "en": "Clean room [[room]] in [[mode]] mode, [[suction]] suction, [[water]] water, [[repeats]]x"
         },
         "hint": {
-          "en": "Start cleaning a specific room. Rooms are discovered automatically via MQTT."
+          "en": "Start cleaning a specific room. Rooms are discovered automatically from the vacuum's map."
         },
+        "deprecated": true,
         "args": [
           {
             "name": "device",
@@ -3328,6 +4707,7 @@
         "hint": {
           "en": "Run a shortcut configured in the Dreame Home app. Shortcuts appear automatically after they are created in the Dreame app."
         },
+        "highlight": true,
         "args": [
           {
             "name": "device",
@@ -3355,7 +4735,7 @@
           "en": "Clean the base station (washboard)"
         },
         "hint": {
-          "en": "Starts cleaning the wash board of the base station. Only works on docks with a self-wash base."
+          "en": "Start cleaning the washboard of the base station. Only works on docks with a self-wash base."
         },
         "args": [
           {
@@ -3428,6 +4808,25 @@
       },
       {
         "title": {
+          "en": "Stop mop drying"
+        },
+        "titleFormatted": {
+          "en": "Stop mop drying"
+        },
+        "hint": {
+          "en": "Stop the dock's hot air drying cycle."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          }
+        ],
+        "id": "stop_drying"
+      },
+      {
+        "title": {
           "en": "Stop the vacuum"
         },
         "titleFormatted": {
@@ -3492,6 +4891,113 @@
           }
         ],
         "id": "vacuum_locate"
+      },
+      {
+        "title": {
+          "en": "Vacuum rooms without mopping"
+        },
+        "titleFormatted": {
+          "en": "Vacuum [[rooms]] without mopping, suction [[suction]], [[repeats]]"
+        },
+        "hint": {
+          "en": "Vacuum only, without mopping. Pick a room, a room pair, or type several room names separated by commas (for example: Kitchen, Hall) and pick that combination."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=vacuum"
+          },
+          {
+            "type": "autocomplete",
+            "name": "rooms",
+            "title": {
+              "en": "Rooms"
+            },
+            "placeholder": {
+              "en": "Search rooms..."
+            }
+          },
+          {
+            "type": "dropdown",
+            "name": "suction",
+            "title": {
+              "en": "Suction"
+            },
+            "values": [
+              {
+                "id": "room_default",
+                "title": {
+                  "en": "Each room's default"
+                }
+              },
+              {
+                "id": "current",
+                "title": {
+                  "en": "Current setting"
+                }
+              },
+              {
+                "id": "quiet",
+                "title": {
+                  "en": "Quiet"
+                }
+              },
+              {
+                "id": "standard",
+                "title": {
+                  "en": "Standard"
+                }
+              },
+              {
+                "id": "strong",
+                "title": {
+                  "en": "Strong"
+                }
+              },
+              {
+                "id": "turbo",
+                "title": {
+                  "en": "Turbo"
+                }
+              }
+            ]
+          },
+          {
+            "type": "dropdown",
+            "name": "repeats",
+            "title": {
+              "en": "Passes"
+            },
+            "values": [
+              {
+                "id": "room_default",
+                "title": {
+                  "en": "Each room's default"
+                }
+              },
+              {
+                "id": "1",
+                "title": {
+                  "en": "1 pass"
+                }
+              },
+              {
+                "id": "2",
+                "title": {
+                  "en": "2 passes"
+                }
+              },
+              {
+                "id": "3",
+                "title": {
+                  "en": "3 passes"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "vacuum_rooms"
       }
     ]
   },
@@ -3551,7 +5057,20 @@
         "dreame_detergent_status",
         "dreame_hot_water_status",
         "dreame_dock_cleaning_status",
-        "dreame_total_cleaned_area"
+        "dreame_total_cleaned_area",
+        "dreame_last_clean_area",
+        "dreame_last_clean_duration",
+        "dreame_current_floor",
+        "dreame_off_peak_charging",
+        "dreame_auto_drying",
+        "dreame_max_suction",
+        "alarm_problem",
+        "alarm_stuck",
+        "alarm_bin_full",
+        "alarm_tank_empty",
+        "alarm_generic.dirty_water",
+        "alarm_generic.detergent",
+        "button.refresh_map"
       ],
       "energy": {
         "batteries": [
@@ -3565,6 +5084,12 @@
               "id": "cleaning",
               "title": {
                 "en": "Cleaning"
+              }
+            },
+            {
+              "id": "spot_cleaning",
+              "title": {
+                "en": "Spot cleaning"
               }
             },
             {
@@ -3586,6 +5111,34 @@
               }
             }
           ]
+        },
+        "alarm_generic.dirty_water": {
+          "title": {
+            "en": "Dirty water tank full"
+          },
+          "insightsTitleTrue": {
+            "en": "Dirty water tank was full"
+          },
+          "insightsTitleFalse": {
+            "en": "Dirty water tank was no longer full"
+          }
+        },
+        "alarm_generic.detergent": {
+          "title": {
+            "en": "Detergent low"
+          },
+          "insightsTitleTrue": {
+            "en": "Detergent was low"
+          },
+          "insightsTitleFalse": {
+            "en": "Detergent was no longer low"
+          }
+        },
+        "button.refresh_map": {
+          "title": {
+            "en": "Refresh map and rooms"
+          },
+          "maintenanceAction": true
         }
       },
       "pair": [
@@ -3645,19 +5198,6 @@
           },
           "children": [
             {
-              "id": "poll_interval",
-              "type": "number",
-              "label": {
-                "en": "Poll interval (seconds)"
-              },
-              "value": 5,
-              "min": 5,
-              "max": 300,
-              "hint": {
-                "en": "How often to poll the vacuum for status updates"
-              }
-            },
-            {
               "id": "consumable_threshold",
               "type": "number",
               "label": {
@@ -3667,7 +5207,7 @@
               "min": 5,
               "max": 50,
               "hint": {
-                "en": "Trigger a flow when consumable life drops below this percentage"
+                "en": "Trigger flows when a consumable's remaining life drops to this percentage or lower."
               }
             },
             {
@@ -3678,37 +5218,31 @@
               },
               "value": "eu",
               "hint": {
-                "en": "The Dreame server region for your account"
+                "en": "The Dreame server region of your account. Changing it reconnects all your vacuums."
               },
               "values": [
                 {
-                  "id": "cn",
+                  "id": "eu",
                   "label": {
-                    "en": "China"
-                  }
-                },
-                {
-                  "id": "de",
-                  "label": {
-                    "en": "Germany (EU)"
+                    "en": "Europe"
                   }
                 },
                 {
                   "id": "us",
                   "label": {
-                    "en": "United States"
+                    "en": "Americas"
                   }
                 },
                 {
                   "id": "sg",
                   "label": {
-                    "en": "Singapore / Australia"
+                    "en": "Asia-Pacific (incl. Australia and Israel)"
                   }
                 },
                 {
-                  "id": "kr",
+                  "id": "cn",
                   "label": {
-                    "en": "South Korea"
+                    "en": "China"
                   }
                 },
                 {
@@ -3718,9 +5252,9 @@
                   }
                 },
                 {
-                  "id": "eu",
+                  "id": "kr",
                   "label": {
-                    "en": "Europe"
+                    "en": "South Korea"
                   }
                 }
               ]
@@ -3778,12 +5312,27 @@
       "name": {
         "en": "Vacuum Consumables"
       },
-      "settings": [],
-      "height": "50%",
+      "settings": [
+        {
+          "id": "allowReset",
+          "type": "checkbox",
+          "title": {
+            "en": "Allow resetting parts"
+          },
+          "hint": {
+            "en": "Shows a Reset button for each part. A reset needs two taps."
+          },
+          "value": false
+        }
+      ],
       "api": {
         "getDeviceData": {
           "method": "GET",
           "path": "/data"
+        },
+        "resetConsumable": {
+          "method": "POST",
+          "path": "/resetConsumable"
         }
       },
       "devices": {
@@ -3795,6 +5344,51 @@
         }
       },
       "id": "consumables"
+    },
+    "rooms": {
+      "name": {
+        "en": "Vacuum Rooms"
+      },
+      "settings": [
+        {
+          "id": "showHidden",
+          "type": "checkbox",
+          "title": {
+            "en": "Show hidden rooms"
+          },
+          "hint": {
+            "en": "Also show the rooms you hid in the app settings."
+          },
+          "value": false
+        }
+      ],
+      "api": {
+        "getDeviceData": {
+          "method": "GET",
+          "path": "/data"
+        },
+        "clean": {
+          "method": "POST",
+          "path": "/clean"
+        },
+        "cleanHome": {
+          "method": "POST",
+          "path": "/cleanHome"
+        },
+        "command": {
+          "method": "POST",
+          "path": "/command"
+        }
+      },
+      "devices": {
+        "singular": true,
+        "type": "app",
+        "filter": {
+          "class": "vacuumcleaner",
+          "capabilities": "vacuumcleaner_state"
+        }
+      },
+      "id": "rooms"
     },
     "vacuum-map": {
       "name": {
@@ -3919,6 +5513,15 @@
     }
   },
   "capabilities": {
+    "dreame_auto_drying": {
+      "type": "boolean",
+      "title": {
+        "en": "Automatic mop drying"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle"
+    },
     "dreame_auto_empty_frequency": {
       "type": "enum",
       "title": {
@@ -3950,6 +5553,36 @@
           "id": "intelligent",
           "title": {
             "en": "Intelligent"
+          }
+        },
+        {
+          "id": "off",
+          "title": {
+            "en": "Off"
+          }
+        },
+        {
+          "id": "every_1",
+          "title": {
+            "en": "After Every Cleaning"
+          }
+        },
+        {
+          "id": "every_2",
+          "title": {
+            "en": "After Every 2 Cleanings"
+          }
+        },
+        {
+          "id": "every_3",
+          "title": {
+            "en": "After Every 3 Cleanings"
+          }
+        },
+        {
+          "id": "custom",
+          "title": {
+            "en": "Custom Frequency"
           }
         }
       ]
@@ -3992,6 +5625,12 @@
           }
         },
         {
+          "id": "adaptation_without_route",
+          "title": {
+            "en": "Adaptation without Route"
+          }
+        },
+        {
           "id": "vacuum_and_mop",
           "title": {
             "en": "Vacuum and Mop"
@@ -4001,6 +5640,18 @@
           "id": "ignore",
           "title": {
             "en": "Ignore"
+          }
+        },
+        {
+          "id": "cross",
+          "title": {
+            "en": "Cross"
+          }
+        },
+        {
+          "id": "not_set",
+          "title": {
+            "en": "Not Set"
           }
         }
       ]
@@ -4192,6 +5843,15 @@
       },
       "insights": true
     },
+    "dreame_current_floor": {
+      "type": "string",
+      "title": {
+        "en": "Current floor"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
     "dreame_current_room": {
       "type": "string",
       "title": {
@@ -4315,6 +5975,12 @@
           "title": {
             "en": "Full"
           }
+        },
+        {
+          "id": "check",
+          "title": {
+            "en": "Check Dust Bag"
+          }
         }
       ]
     },
@@ -4343,6 +6009,12 @@
           "id": "not_performed",
           "title": {
             "en": "Not Performed"
+          }
+        },
+        {
+          "id": "returning",
+          "title": {
+            "en": "Returning to Empty"
           }
         }
       ]
@@ -4389,6 +6061,32 @@
       "setable": false,
       "uiComponent": "sensor"
     },
+    "dreame_last_clean_area": {
+      "type": "number",
+      "title": {
+        "en": "Last clean area"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "m²"
+      },
+      "insights": true
+    },
+    "dreame_last_clean_duration": {
+      "type": "number",
+      "title": {
+        "en": "Last clean duration"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "min"
+      },
+      "insights": true
+    },
     "dreame_main_brush_left": {
       "type": "number",
       "title": {
@@ -4403,6 +6101,15 @@
       "min": 0,
       "max": 100,
       "insights": true
+    },
+    "dreame_max_suction": {
+      "type": "boolean",
+      "title": {
+        "en": "Max+ suction"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle"
     },
     "dreame_mop_pad_installed": {
       "type": "boolean",
@@ -4473,6 +6180,12 @@
           }
         },
         {
+          "id": "8m2",
+          "title": {
+            "en": "Every 8 m²"
+          }
+        },
+        {
           "id": "10m2",
           "title": {
             "en": "Every 10 m²"
@@ -4494,6 +6207,18 @@
           "id": "25m2",
           "title": {
             "en": "Every 25 m²"
+          }
+        },
+        {
+          "id": "30m2",
+          "title": {
+            "en": "Every 30 m²"
+          }
+        },
+        {
+          "id": "35m2",
+          "title": {
+            "en": "Every 35 m²"
           }
         }
       ]
@@ -4539,7 +6264,13 @@
         {
           "id": "standard",
           "title": {
-            "en": "Standard"
+            "en": "Daily"
+          }
+        },
+        {
+          "id": "quick",
+          "title": {
+            "en": "Accurate"
           }
         },
         {
@@ -4547,14 +6278,17 @@
           "title": {
             "en": "Deep"
           }
-        },
-        {
-          "id": "quick",
-          "title": {
-            "en": "Quick"
-          }
         }
       ]
+    },
+    "dreame_off_peak_charging": {
+      "type": "boolean",
+      "title": {
+        "en": "Off-peak charging"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle"
     },
     "dreame_resume_cleaning": {
       "type": "boolean",
@@ -4618,6 +6352,18 @@
           "id": "adding_water",
           "title": {
             "en": "Adding Water"
+          }
+        },
+        {
+          "id": "returning_to_drain",
+          "title": {
+            "en": "Returning to Drain"
+          }
+        },
+        {
+          "id": "returning_for_dry_mop",
+          "title": {
+            "en": "Returning to Wet the Mop"
           }
         }
       ]
@@ -4789,6 +6535,18 @@
           "id": "no_water",
           "title": {
             "en": "No Water"
+          }
+        },
+        {
+          "id": "checking",
+          "title": {
+            "en": "Checking"
+          }
+        },
+        {
+          "id": "in_station",
+          "title": {
+            "en": "In Station"
           }
         }
       ]
