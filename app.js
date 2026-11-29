@@ -109,7 +109,8 @@ class DreameApp extends Homey.App {
   getMqtt(did) {
     let client = this._mqtt.get(did);
     if (!client) {
-      client = new DreameMqtt({ logger: this.log.bind(this) });
+      const tag = `[${String(did).slice(-4)}]`;
+      client = new DreameMqtt({ logger: (...args) => this.log(tag, ...args), did });
       this._mqtt.set(did, client);
     }
     return client;
