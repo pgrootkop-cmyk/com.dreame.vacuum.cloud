@@ -35,21 +35,6 @@ class DreameApp extends Homey.App {
     return DreameApi.normalizeRegion(this.homey.settings.get('country') || 'eu');
   }
 
-  /**
-   * Log a diagnostic message. All levels go to console (visible via --remote).
-   */
-  sendDiagnostic(message, extra, level = 'info') {
-    if (level === 'error' || level === 'fatal') this.error(`[DIAG] ${message}`);
-    else this.log(`[DIAG] ${message}`);
-  }
-
-  /**
-   * Log an error. Goes to console (visible via --remote).
-   */
-  sendError(err, extra, level = 'error') {
-    this.error(`[DIAG:ERR] ${err.message || err}`);
-  }
-
   _initApi() {
     const username = this.homey.settings.get('username');
     const password = this.homey.settings.get('password');
