@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Clean rooms"
+    "en": "Clean rooms",
+    "nl": "Maak kamers schoon",
+    "de": "Räume reinigen"
   },
   "titleFormatted": {
-    "en": "Clean [[rooms]]: [[mode]], suction [[suction]], water [[water]], [[repeats]]"
+    "en": "Clean [[rooms]]: [[mode]], suction [[suction]], water [[water]], [[repeats]]",
+    "nl": "Maak [[rooms]] schoon: [[mode]], zuigkracht [[suction]], water [[water]], [[repeats]]",
+    "de": "[[rooms]] reinigen: [[mode]], Saugleistung [[suction]], Wasser [[water]], [[repeats]]"
   },
   "hint": {
-    "en": "Pick a room, a room pair, or type several room names separated by commas (for example: Kitchen, Hall) and pick that combination."
+    "en": "Pick a room, a room pair, or type several room names separated by commas (for example: Kitchen, Hall) and pick that combination.",
+    "nl": "Kies een kamer of een kamerpaar, of typ meerdere kamernamen gescheiden door komma's (bijvoorbeeld: Keuken, Hal) en kies die combinatie.",
+    "de": "Wähle einen Raum oder ein Raumpaar, oder gib mehrere Raumnamen durch Kommas getrennt ein (zum Beispiel: Küche, Flur) und wähle diese Kombination."
   },
   "highlight": true,
   "args": [
@@ -19,67 +25,79 @@
       "type": "autocomplete",
       "name": "rooms",
       "title": {
-        "en": "Rooms"
+        "en": "Rooms",
+        "nl": "Kamers",
+        "de": "Räume"
       },
       "placeholder": {
-        "en": "Search rooms..."
+        "en": "Search rooms...",
+        "nl": "Zoek kamers...",
+        "de": "Räume suchen..."
       }
     },
     {
       "type": "dropdown",
       "name": "mode",
       "title": {
-        "en": "Cleaning mode"
+        "en": "Cleaning mode",
+        "nl": "Schoonmaakmodus",
+        "de": "Reinigungsmodus"
       },
       "values": [
-        { "id": "room_default", "title": { "en": "Each room's default" } },
-        { "id": "current", "title": { "en": "Current setting" } },
-        { "id": "sweeping", "title": { "en": "Vacuum" } },
-        { "id": "sweeping_and_mopping", "title": { "en": "Vacuum and mop" } },
-        { "id": "mopping", "title": { "en": "Mop" } },
-        { "id": "mopping_after_sweeping", "title": { "en": "Vacuum, then mop" } }
+        { "id": "room_default", "title": { "en": "Each room's default", "nl": "Standaard per kamer", "de": "Standard je Raum" } },
+        { "id": "current", "title": { "en": "Current setting", "nl": "Huidige instelling", "de": "Aktuelle Einstellung" } },
+        { "id": "sweeping", "title": { "en": "Vacuum", "nl": "Stofzuigen", "de": "Saugen" } },
+        { "id": "sweeping_and_mopping", "title": { "en": "Vacuum and mop", "nl": "Stofzuigen en dweilen", "de": "Staubsaugen und Wischen" } },
+        { "id": "mopping", "title": { "en": "Mop", "nl": "Dweilen", "de": "Wischen" } },
+        { "id": "mopping_after_sweeping", "title": { "en": "Vacuum, then mop", "nl": "Dweilen na stofzuigen", "de": "Wischen nach dem Saugen" } }
       ]
     },
     {
       "type": "dropdown",
       "name": "suction",
       "title": {
-        "en": "Suction"
+        "en": "Suction",
+        "nl": "Zuigkracht",
+        "de": "Saugleistung"
       },
       "values": [
-        { "id": "room_default", "title": { "en": "Each room's default" } },
-        { "id": "current", "title": { "en": "Current setting" } },
-        { "id": "quiet", "title": { "en": "Quiet" } },
-        { "id": "standard", "title": { "en": "Standard" } },
-        { "id": "strong", "title": { "en": "Strong" } },
-        { "id": "turbo", "title": { "en": "Turbo" } }
+        { "id": "room_default", "title": { "en": "Each room's default", "nl": "Standaard per kamer", "de": "Standard je Raum" } },
+        { "id": "current", "title": { "en": "Current setting", "nl": "Huidige instelling", "de": "Aktuelle Einstellung" } },
+        { "id": "quiet", "title": { "en": "Quiet", "nl": "Stil", "de": "Leise" } },
+        { "id": "standard", "title": { "en": "Standard", "nl": "Standaard", "de": "Standard" } },
+        { "id": "strong", "title": { "en": "Strong", "nl": "Sterk", "de": "Stark" } },
+        { "id": "turbo", "title": { "en": "Turbo", "nl": "Turbo", "de": "Turbo" } }
       ]
     },
     {
       "type": "dropdown",
       "name": "water",
       "title": {
-        "en": "Water volume"
+        "en": "Water volume",
+        "nl": "Waterniveau",
+        "de": "Wassermenge"
       },
       "values": [
-        { "id": "room_default", "title": { "en": "Each room's default" } },
-        { "id": "current", "title": { "en": "Current setting" } },
-        { "id": "low", "title": { "en": "Low" } },
-        { "id": "medium", "title": { "en": "Medium" } },
-        { "id": "high", "title": { "en": "High" } }
+        { "id": "room_default", "title": { "en": "Each room's default", "nl": "Standaard per kamer", "de": "Standard je Raum" } },
+        { "id": "current", "title": { "en": "Current setting", "nl": "Huidige instelling", "de": "Aktuelle Einstellung" } },
+        { "id": "low", "title": { "en": "Low", "nl": "Laag", "de": "Niedrig" } },
+        { "id": "medium", "title": { "en": "Medium", "nl": "Gemiddeld", "de": "Mittel" } },
+        { "id": "high", "title": { "en": "High", "nl": "Hoog", "de": "Hoch" } }
       ]
     },
     {
       "type": "dropdown",
       "name": "repeats",
       "title": {
-        "en": "Passes"
+        "en": "Passes",
+        "nl": "Rondes",
+        "de": "Durchgänge"
       },
       "values": [
-        { "id": "room_default", "title": { "en": "Each room's default" } },
-        { "id": "1", "title": { "en": "1 pass" } },
-        { "id": "2", "title": { "en": "2 passes" } },
-        { "id": "3", "title": { "en": "3 passes" } }
+        { "id": "room_default", "title": { "en": "Each room's default", "nl": "Standaard per kamer", "de": "Standard je Raum" } },
+        { "id": "1", "title": { "en": "1 pass", "nl": "1 ronde", "de": "1 Durchgang" } },
+        { "id": "2", "title": { "en": "2 passes", "nl": "2 rondes", "de": "2 Durchgänge" } },
+        { "id": "3", "title": { "en": "3 passes", "nl": "3 rondes", "de": "3 Durchgänge" } }
       ]
     }
   ]

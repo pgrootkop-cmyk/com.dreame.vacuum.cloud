@@ -1,22 +1,32 @@
 {
   "title": {
-    "en": "The water tank was removed or placed"
+    "en": "The water tank was removed or placed",
+    "nl": "De watertank is verwijderd of geplaatst",
+    "de": "Der Wassertank wurde entfernt oder eingesetzt"
   },
   "titleFormatted": {
-    "en": "The water tank was [[action]]"
+    "en": "The water tank was [[action]]",
+    "nl": "De watertank is [[action]]",
+    "de": "Der Wassertank wurde [[action]]"
   },
   "hint": {
-    "en": "Triggers when the water tank is installed or removed"
+    "en": "Triggers when the water tank is installed or removed",
+    "nl": "Wordt geactiveerd wanneer de watertank wordt geplaatst of verwijderd",
+    "de": "Wird ausgelöst, wenn der Wassertank eingesetzt oder entfernt wird"
   },
   "tokens": [
     {
       "name": "status",
       "type": "string",
       "title": {
-        "en": "Status"
+        "en": "Status",
+        "nl": "Status",
+        "de": "Status"
       },
       "example": {
-        "en": "Removed"
+        "en": "Removed",
+        "nl": "Verwijderd",
+        "de": "Entfernt"
       }
     }
   ],
@@ -30,9 +40,9 @@
       "name": "action",
       "type": "dropdown",
       "values": [
-        { "id": "any", "title": { "en": "Removed or placed" } },
-        { "id": "removed", "title": { "en": "Removed" } },
-        { "id": "placed", "title": { "en": "Placed" } }
+        { "id": "any", "title": { "en": "Removed or placed", "nl": "Verwijderd of geplaatst", "de": "Entfernt oder eingesetzt" } },
+        { "id": "removed", "title": { "en": "Removed", "nl": "Verwijderd", "de": "Entfernt" } },
+        { "id": "placed", "title": { "en": "Placed", "nl": "Geplaatst", "de": "Eingesetzt" } }
       ]
     }
   ]

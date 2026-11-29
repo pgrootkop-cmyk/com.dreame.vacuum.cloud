@@ -1,20 +1,26 @@
 {
   "title": {
-    "en": "Room cleaning finished"
+    "en": "Room cleaning finished",
+    "nl": "Schoonmaken van kamer voltooid",
+    "de": "Raumreinigung abgeschlossen"
   },
   "titleFormatted": {
-    "en": "[[room]] cleaning finished"
+    "en": "[[room]] cleaning finished",
+    "nl": "Schoonmaken van [[room]] voltooid",
+    "de": "Reinigung von [[room]] abgeschlossen"
   },
   "hint": {
-    "en": "Triggers when the vacuum finishes cleaning a room. Choose 'Any room' to trigger for every room."
+    "en": "Triggers when the vacuum finishes cleaning a room. Choose 'Any room' to trigger for every room.",
+    "nl": "Wordt geactiveerd wanneer de stofzuiger klaar is met het schoonmaken van een kamer. Kies 'Elke kamer' om voor elke kamer te activeren.",
+    "de": "Wird ausgelöst, wenn der Saugroboter die Reinigung eines Raums abschließt. Wähle „Beliebiger Raum“, um bei jedem Raum auszulösen."
   },
   "highlight": true,
   "tokens": [
     {
       "name": "room_name",
       "type": "string",
-      "title": { "en": "Room name" },
-      "example": { "en": "Living Room" }
+      "title": { "en": "Room name", "nl": "Kamernaam", "de": "Raumname" },
+      "example": { "en": "Living Room", "nl": "Woonkamer", "de": "Wohnzimmer" }
     }
   ],
   "args": [
@@ -27,10 +33,14 @@
       "type": "autocomplete",
       "name": "room",
       "title": {
-        "en": "Room"
+        "en": "Room",
+        "nl": "Kamer",
+        "de": "Raum"
       },
       "placeholder": {
-        "en": "Any room"
+        "en": "Any room",
+        "nl": "Elke kamer",
+        "de": "Beliebiger Raum"
       }
     }
   ]

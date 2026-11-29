@@ -1,9 +1,13 @@
 {
   "title": {
-    "en": "The dust bin is full"
+    "en": "The dust bin is full",
+    "nl": "De stofbak is vol",
+    "de": "Der Staubbehälter ist voll"
   },
   "hint": {
-    "en": "Triggers when the dust bin or dust bag becomes full"
+    "en": "Triggers when the dust bin or dust bag becomes full",
+    "nl": "Wordt geactiveerd wanneer de stofbak of de stofzak vol raakt",
+    "de": "Wird ausgelöst, wenn der Staubbehälter oder der Staubbeutel voll ist"
   },
   "args": [
     {

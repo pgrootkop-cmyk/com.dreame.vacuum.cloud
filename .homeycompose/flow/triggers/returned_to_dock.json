@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Returned to the dock"
+    "en": "Returned to the dock",
+    "nl": "Teruggekeerd naar het basisstation",
+    "de": "Zur Basisstation zurückgekehrt"
   },
   "titleFormatted": {
-    "en": "Returned to the dock"
+    "en": "Returned to the dock",
+    "nl": "Teruggekeerd naar het basisstation",
+    "de": "Zur Basisstation zurückgekehrt"
   },
   "hint": {
-    "en": "Triggers when the vacuum arrives back at the dock."
+    "en": "Triggers when the vacuum arrives back at the dock.",
+    "nl": "Wordt geactiveerd wanneer de stofzuiger terug is in het basisstation.",
+    "de": "Wird ausgelöst, wenn der Saugroboter wieder in der Basisstation ankommt."
   },
   "args": [
     {

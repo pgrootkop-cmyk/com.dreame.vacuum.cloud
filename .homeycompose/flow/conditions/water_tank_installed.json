@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Water tank !{{is|is not}} installed"
+    "en": "Water tank !{{is|is not}} installed",
+    "nl": "Watertank !{{is|is niet}} geplaatst",
+    "de": "Wassertank !{{ist|ist nicht}} eingesetzt"
   },
   "titleFormatted": {
-    "en": "Water tank !{{is|is not}} installed"
+    "en": "Water tank !{{is|is not}} installed",
+    "nl": "Watertank !{{is|is niet}} geplaatst",
+    "de": "Wassertank !{{ist|ist nicht}} eingesetzt"
   },
   "hint": {
-    "en": "Check if the water tank is installed"
+    "en": "Check if the water tank is installed",
+    "nl": "Controleert of de watertank geplaatst is",
+    "de": "Prüft, ob der Wassertank eingesetzt ist"
   },
   "args": [
     {

@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Water volume !{{is|is not}} ..."
+    "en": "Water volume !{{is|is not}} ...",
+    "nl": "Waterniveau !{{is|is niet}} ...",
+    "de": "Wassermenge !{{ist|ist nicht}} ..."
   },
   "titleFormatted": {
-    "en": "Water volume !{{is|is not}} [[volume]]"
+    "en": "Water volume !{{is|is not}} [[volume]]",
+    "nl": "Waterniveau !{{is|is niet}} [[volume]]",
+    "de": "Wassermenge !{{ist|ist nicht}} [[volume]]"
   },
   "hint": {
-    "en": "Check the current water volume level"
+    "en": "Check the current water volume level",
+    "nl": "Controleert het huidige waterniveau",
+    "de": "Prüft die aktuelle Wassermenge"
   },
   "args": [
     {
@@ -18,25 +24,33 @@
       "type": "dropdown",
       "name": "volume",
       "title": {
-        "en": "Volume"
+        "en": "Volume",
+        "nl": "Waterniveau",
+        "de": "Wassermenge"
       },
       "values": [
         {
           "id": "low",
           "title": {
-            "en": "Low"
+            "en": "Low",
+            "nl": "Laag",
+            "de": "Niedrig"
           }
         },
         {
           "id": "medium",
           "title": {
-            "en": "Medium"
+            "en": "Medium",
+            "nl": "Gemiddeld",
+            "de": "Mittel"
           }
         },
         {
           "id": "high",
           "title": {
-            "en": "High"
+            "en": "High",
+            "nl": "Hoog",
+            "de": "Hoch"
           }
         }
       ]

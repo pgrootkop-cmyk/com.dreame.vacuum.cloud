@@ -1,13 +1,13 @@
 {
   "type": "enum",
-  "title": { "en": "Cleaning Mode" },
+  "title": { "en": "Cleaning Mode", "nl": "Schoonmaakmodus", "de": "Reinigungsmodus" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "sweeping", "title": { "en": "Sweeping" } },
-    { "id": "mopping", "title": { "en": "Mopping" } },
-    { "id": "sweeping_and_mopping", "title": { "en": "Sweeping & Mopping" } },
-    { "id": "mopping_after_sweeping", "title": { "en": "Vacuum then Mop" } }
+    { "id": "sweeping", "title": { "en": "Sweeping", "nl": "Stofzuigen", "de": "Saugen" } },
+    { "id": "mopping", "title": { "en": "Mopping", "nl": "Dweilen", "de": "Wischen" } },
+    { "id": "sweeping_and_mopping", "title": { "en": "Sweeping & Mopping", "nl": "Stofzuigen en dweilen", "de": "Staubsaugen und Wischen" } },
+    { "id": "mopping_after_sweeping", "title": { "en": "Vacuum then Mop", "nl": "Dweilen na stofzuigen", "de": "Wischen nach dem Saugen" } }
   ]
 }

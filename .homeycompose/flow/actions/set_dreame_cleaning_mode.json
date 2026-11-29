@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Set cleaning mode"
+    "en": "Set cleaning mode",
+    "nl": "Stel de schoonmaakmodus in",
+    "de": "Reinigungsmodus einstellen"
   },
   "titleFormatted": {
-    "en": "Set cleaning mode to [[mode]]"
+    "en": "Set cleaning mode to [[mode]]",
+    "nl": "Stel de schoonmaakmodus in op [[mode]]",
+    "de": "Reinigungsmodus auf [[mode]] einstellen"
   },
   "hint": {
-    "en": "Change the cleaning mode of the vacuum. Automatically disables CleanGenius if active."
+    "en": "Change the cleaning mode of the vacuum. Automatically disables CleanGenius if active.",
+    "nl": "Wijzigt de schoonmaakmodus van de stofzuiger. Zet CleanGenius automatisch uit als het aan staat.",
+    "de": "Ändert den Reinigungsmodus des Saugroboters. Schaltet CleanGenius automatisch aus, falls es aktiv ist."
   },
   "args": [
     {
@@ -18,31 +24,41 @@
       "type": "dropdown",
       "name": "mode",
       "title": {
-        "en": "Mode"
+        "en": "Mode",
+        "nl": "Modus",
+        "de": "Modus"
       },
       "values": [
         {
           "id": "sweeping",
           "title": {
-            "en": "Sweeping"
+            "en": "Sweeping",
+            "nl": "Stofzuigen",
+            "de": "Saugen"
           }
         },
         {
           "id": "mopping",
           "title": {
-            "en": "Mopping"
+            "en": "Mopping",
+            "nl": "Dweilen",
+            "de": "Wischen"
           }
         },
         {
           "id": "sweeping_and_mopping",
           "title": {
-            "en": "Sweeping & Mopping"
+            "en": "Sweeping & Mopping",
+            "nl": "Stofzuigen en dweilen",
+            "de": "Staubsaugen und Wischen"
           }
         },
         {
           "id": "mopping_after_sweeping",
           "title": {
-            "en": "Vacuum then Mop"
+            "en": "Vacuum then Mop",
+            "nl": "Dweilen na stofzuigen",
+            "de": "Wischen nach dem Saugen"
           }
         }
       ]

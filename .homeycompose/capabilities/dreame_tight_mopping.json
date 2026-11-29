@@ -1,7 +1,7 @@
 {
   "type": "boolean",
-  "title": { "en": "Tight Mopping" },
-  "hint": { "en": "Intensive edge mopping" },
+  "title": { "en": "Tight Mopping", "nl": "Intensief dweilen", "de": "Intensives Wischen" },
+  "hint": { "en": "Intensive edge mopping", "nl": "Intensief dweilen langs de randen", "de": "Intensives Wischen entlang der Kanten" },
   "getable": true,
   "setable": true,
   "uiComponent": "toggle",

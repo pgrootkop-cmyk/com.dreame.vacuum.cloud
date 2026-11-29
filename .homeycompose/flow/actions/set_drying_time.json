@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Set drying time"
+    "en": "Set drying time",
+    "nl": "Stel de droogtijd in",
+    "de": "Trocknungszeit einstellen"
   },
   "titleFormatted": {
-    "en": "Set drying time to [[hours]] hours"
+    "en": "Set drying time to [[hours]] hours",
+    "nl": "Stel de droogtijd in op [[hours]] uur",
+    "de": "Trocknungszeit auf [[hours]] Stunden einstellen"
   },
   "hint": {
-    "en": "Change how long the mop is dried after washing"
+    "en": "Change how long the mop is dried after washing",
+    "nl": "Wijzigt hoe lang de dweil na het wassen wordt gedroogd",
+    "de": "Ändert, wie lange der Mopp nach dem Waschen getrocknet wird"
   },
   "args": [
     {
@@ -18,7 +24,9 @@
       "type": "number",
       "name": "hours",
       "title": {
-        "en": "Hours"
+        "en": "Hours",
+        "nl": "Uren",
+        "de": "Stunden"
       },
       "min": 2,
       "max": 4,

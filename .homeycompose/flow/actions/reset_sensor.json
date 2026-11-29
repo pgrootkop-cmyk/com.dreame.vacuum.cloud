@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Reset sensor life"
+    "en": "Reset sensor life",
+    "nl": "Reset levensduur sensor",
+    "de": "Lebensdauer des Sensors zurücksetzen"
   },
   "titleFormatted": {
-    "en": "Reset sensor life counter"
+    "en": "Reset sensor life counter",
+    "nl": "Reset de levensduurteller van de sensor",
+    "de": "Lebensdauerzähler des Sensors zurücksetzen"
   },
   "hint": {
-    "en": "Reset after cleaning the sensors"
+    "en": "Reset after cleaning the sensors",
+    "nl": "Reset na het schoonmaken van de sensoren",
+    "de": "Nach dem Reinigen der Sensoren zurücksetzen"
   },
   "deprecated": true,
   "args": [

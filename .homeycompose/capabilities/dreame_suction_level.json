@@ -1,13 +1,13 @@
 {
   "type": "enum",
-  "title": { "en": "Suction Level" },
+  "title": { "en": "Suction Level", "nl": "Zuigkracht", "de": "Saugleistung" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "quiet", "title": { "en": "Quiet" } },
-    { "id": "standard", "title": { "en": "Standard" } },
-    { "id": "strong", "title": { "en": "Strong" } },
-    { "id": "turbo", "title": { "en": "Turbo" } }
+    { "id": "quiet", "title": { "en": "Quiet", "nl": "Stil", "de": "Leise" } },
+    { "id": "standard", "title": { "en": "Standard", "nl": "Standaard", "de": "Standard" } },
+    { "id": "strong", "title": { "en": "Strong", "nl": "Sterk", "de": "Stark" } },
+    { "id": "turbo", "title": { "en": "Turbo", "nl": "Turbo", "de": "Turbo" } }
   ]
 }

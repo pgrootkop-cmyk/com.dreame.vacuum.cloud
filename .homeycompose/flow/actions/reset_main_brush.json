@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Reset main brush life"
+    "en": "Reset main brush life",
+    "nl": "Reset levensduur hoofdborstel",
+    "de": "Lebensdauer der Hauptbürste zurücksetzen"
   },
   "titleFormatted": {
-    "en": "Reset main brush life counter"
+    "en": "Reset main brush life counter",
+    "nl": "Reset de levensduurteller van de hoofdborstel",
+    "de": "Lebensdauerzähler der Hauptbürste zurücksetzen"
   },
   "hint": {
-    "en": "Reset after replacing the main brush"
+    "en": "Reset after replacing the main brush",
+    "nl": "Reset na het vervangen van de hoofdborstel",
+    "de": "Nach dem Austausch der Hauptbürste zurücksetzen"
   },
   "deprecated": true,
   "args": [

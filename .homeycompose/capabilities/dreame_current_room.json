@@ -1,6 +1,6 @@
 {
   "type": "string",
-  "title": { "en": "Current room" },
+  "title": { "en": "Current room", "nl": "Huidige kamer", "de": "Aktueller Raum" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

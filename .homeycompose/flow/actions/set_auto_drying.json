@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Turn automatic mop drying on or off"
+    "en": "Turn automatic mop drying on or off",
+    "nl": "Zet automatisch drogen van de dweil aan of uit",
+    "de": "Automatische Mopp-Trocknung ein- oder ausschalten"
   },
   "titleFormatted": {
-    "en": "Turn automatic mop drying [[state]]"
+    "en": "Turn automatic mop drying [[state]]",
+    "nl": "Zet automatisch drogen van de dweil [[state]]",
+    "de": "Automatische Mopp-Trocknung: [[state]]"
   },
   "hint": {
-    "en": "When on, the dock dries the mop pads automatically after cleaning. Turn it off if you prefer to start drying yourself, for example at night."
+    "en": "When on, the dock dries the mop pads automatically after cleaning. Turn it off if you prefer to start drying yourself, for example at night.",
+    "nl": "Als dit aan staat, droogt het basisstation de dweilpads automatisch na het schoonmaken. Zet het uit als je het drogen liever zelf start, bijvoorbeeld 's nachts.",
+    "de": "Wenn eingeschaltet, trocknet die Basisstation die Wischpads nach der Reinigung automatisch. Schalte die Funktion aus, wenn du die Trocknung lieber selbst startest, zum Beispiel nachts."
   },
   "args": [
     {
@@ -18,11 +24,13 @@
       "type": "dropdown",
       "name": "state",
       "title": {
-        "en": "State"
+        "en": "State",
+        "nl": "Status",
+        "de": "Status"
       },
       "values": [
-        { "id": "on", "title": { "en": "On" } },
-        { "id": "off", "title": { "en": "Off" } }
+        { "id": "on", "title": { "en": "On", "nl": "Aan", "de": "Ein" } },
+        { "id": "off", "title": { "en": "Off", "nl": "Uit", "de": "Aus" } }
       ]
     }
   ]

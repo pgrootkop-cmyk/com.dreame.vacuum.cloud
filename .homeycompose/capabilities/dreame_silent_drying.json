@@ -1,7 +1,7 @@
 {
   "type": "boolean",
-  "title": { "en": "Silent Drying" },
-  "hint": { "en": "Quieter drying mode" },
+  "title": { "en": "Silent Drying", "nl": "Stil drogen", "de": "Leise Trocknung" },
+  "hint": { "en": "Quieter drying mode", "nl": "Stillere droogmodus", "de": "Leiserer Trocknungsmodus" },
   "getable": true,
   "setable": true,
   "uiComponent": "toggle",

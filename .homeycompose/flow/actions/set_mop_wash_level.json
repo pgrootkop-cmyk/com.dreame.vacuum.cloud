@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Set mop wash level"
+    "en": "Set mop wash level",
+    "nl": "Stel het wasniveau van de dweil in",
+    "de": "Stufe der Mopp-Reinigung einstellen"
   },
   "titleFormatted": {
-    "en": "Set mop wash level to [[level]]"
+    "en": "Set mop wash level to [[level]]",
+    "nl": "Stel het wasniveau van de dweil in op [[level]]",
+    "de": "Stufe der Mopp-Reinigung auf [[level]] einstellen"
   },
   "hint": {
-    "en": "Change how thoroughly the mop is washed at the station"
+    "en": "Change how thoroughly the mop is washed at the station",
+    "nl": "Wijzigt hoe grondig de dweil in het basisstation wordt gewassen",
+    "de": "Ändert, wie gründlich der Mopp in der Basisstation gewaschen wird"
   },
   "args": [
     {
@@ -18,25 +24,33 @@
       "type": "dropdown",
       "name": "level",
       "title": {
-        "en": "Level"
+        "en": "Level",
+        "nl": "Niveau",
+        "de": "Stufe"
       },
       "values": [
         {
           "id": "deep",
           "title": {
-            "en": "Deep"
+            "en": "Deep",
+            "nl": "Grondig",
+            "de": "Gründlich"
           }
         },
         {
           "id": "daily",
           "title": {
-            "en": "Daily"
+            "en": "Daily",
+            "nl": "Dagelijks",
+            "de": "Täglich"
           }
         },
         {
           "id": "water_saving",
           "title": {
-            "en": "Water Saving"
+            "en": "Water Saving",
+            "nl": "Waterbesparend",
+            "de": "Wassersparend"
           }
         }
       ]

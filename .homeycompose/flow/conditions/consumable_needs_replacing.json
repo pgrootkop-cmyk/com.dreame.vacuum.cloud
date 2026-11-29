@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "A consumable !{{needs|doesn't need}} replacing"
+    "en": "A consumable !{{needs|doesn't need}} replacing",
+    "nl": "Een verbruiksartikel !{{is|is niet}} aan vervanging toe",
+    "de": "Ein Verbrauchsmaterial !{{muss|muss nicht}} ersetzt werden"
   },
   "titleFormatted": {
-    "en": "[[consumable]]: replacement !{{due|not due}}"
+    "en": "[[consumable]]: replacement !{{due|not due}}",
+    "nl": "[[consumable]]: !{{toe|niet toe}} aan vervanging",
+    "de": "[[consumable]]: Austausch !{{fällig|nicht fällig}}"
   },
   "hint": {
-    "en": "Check if a part's remaining life is at or below the consumable alert threshold from the device settings. Choose 'Any part' to check all parts."
+    "en": "Check if a part's remaining life is at or below the consumable alert threshold from the device settings. Choose 'Any part' to check all parts.",
+    "nl": "Controleert of de resterende levensduur van een onderdeel op of onder de waarschuwingsdrempel voor verbruiksartikelen uit de apparaatinstellingen ligt. Kies 'Minstens één onderdeel' om alle onderdelen te controleren.",
+    "de": "Prüft, ob die verbleibende Lebensdauer eines Teils die Warnschwelle für Verbrauchsmaterialien aus den Geräteeinstellungen erreicht oder unterschreitet. Wähle „Beliebiges Teil“, um alle Teile zu prüfen."
   },
   "args": [
     {
@@ -18,121 +24,161 @@
       "type": "dropdown",
       "name": "consumable",
       "title": {
-        "en": "Consumable"
+        "en": "Consumable",
+        "nl": "Verbruiksartikel",
+        "de": "Verbrauchsmaterial"
       },
       "values": [
         {
           "id": "any",
           "title": {
-            "en": "Any part"
+            "en": "Any part",
+            "nl": "Minstens één onderdeel",
+            "de": "Beliebiges Teil"
           }
         },
         {
           "id": "main_brush",
           "title": {
-            "en": "Main brush"
+            "en": "Main brush",
+            "nl": "Hoofdborstel",
+            "de": "Hauptbürste"
           }
         },
         {
           "id": "side_brush",
           "title": {
-            "en": "Side brush"
+            "en": "Side brush",
+            "nl": "Zijborstel",
+            "de": "Seitenbürste"
           }
         },
         {
           "id": "filter",
           "title": {
-            "en": "Filter"
+            "en": "Filter",
+            "nl": "Filter",
+            "de": "Filter"
           }
         },
         {
           "id": "sensor",
           "title": {
-            "en": "Sensors"
+            "en": "Sensors",
+            "nl": "Sensoren",
+            "de": "Sensoren"
           }
         },
         {
           "id": "mop_pad",
           "title": {
-            "en": "Mop pads"
+            "en": "Mop pads",
+            "nl": "Dweilpads",
+            "de": "Wischpads"
           }
         },
         {
           "id": "silver_ion",
           "title": {
-            "en": "Silver ion"
+            "en": "Silver ion",
+            "nl": "Zilverionen",
+            "de": "Silberionen"
           }
         },
         {
           "id": "detergent",
           "title": {
-            "en": "Detergent"
+            "en": "Detergent",
+            "nl": "Reinigingsmiddel",
+            "de": "Reinigungsmittel"
           }
         },
         {
           "id": "squeegee",
           "title": {
-            "en": "Squeegee"
+            "en": "Squeegee",
+            "nl": "Wisser",
+            "de": "Abzieher"
           }
         },
         {
           "id": "tank_filter",
           "title": {
-            "en": "Water tank filter"
+            "en": "Water tank filter",
+            "nl": "Filter watertank",
+            "de": "Wassertankfilter"
           }
         },
         {
           "id": "dirty_water_channel",
           "title": {
-            "en": "Dirty water channel"
+            "en": "Dirty water channel",
+            "nl": "Vuilwaterkanaal",
+            "de": "Schmutzwasserkanal"
           }
         },
         {
           "id": "onboard_dirty_water_tank",
           "title": {
-            "en": "Onboard dirty water tank"
+            "en": "Onboard dirty water tank",
+            "nl": "Vuilwatertank in robot",
+            "de": "Schmutzwassertank im Roboter"
           }
         },
         {
           "id": "deodorizer",
           "title": {
-            "en": "Deodorizer"
+            "en": "Deodorizer",
+            "nl": "Geurneutralisator",
+            "de": "Geruchsneutralisierer"
           }
         },
         {
           "id": "wheel",
           "title": {
-            "en": "Wheels"
+            "en": "Wheels",
+            "nl": "Wielen",
+            "de": "Räder"
           }
         },
         {
           "id": "scale_inhibitor",
           "title": {
-            "en": "Scale inhibitor"
+            "en": "Scale inhibitor",
+            "nl": "Kalkremmer",
+            "de": "Kalkschutz"
           }
         },
         {
           "id": "fluffing_roller",
           "title": {
-            "en": "Fluffing roller"
+            "en": "Fluffing roller",
+            "nl": "Opschudroller",
+            "de": "Auflockerungswalze"
           }
         },
         {
           "id": "roller_mop_filter",
           "title": {
-            "en": "Roller mop filter"
+            "en": "Roller mop filter",
+            "nl": "Filter dweilrol",
+            "de": "Wischwalzenfilter"
           }
         },
         {
           "id": "water_outlet_filter",
           "title": {
-            "en": "Water outlet filter"
+            "en": "Water outlet filter",
+            "nl": "Filter wateruitlaat",
+            "de": "Wasserauslassfilter"
           }
         },
         {
           "id": "washboard",
           "title": {
-            "en": "Washboard"
+            "en": "Washboard",
+            "nl": "Wasbord",
+            "de": "Waschplatte"
           }
         }
       ]

@@ -1,43 +1,45 @@
 {
   "name": {
-    "en": "Vacuum Map"
+    "en": "Vacuum Map",
+    "nl": "Kaart stofzuiger",
+    "de": "Saugroboter-Karte"
   },
   "settings": [
     {
       "id": "colorScheme",
       "type": "dropdown",
-      "title": { "en": "Color scheme" },
+      "title": { "en": "Color scheme", "nl": "Kleurenschema", "de": "Farbschema" },
       "value": "Dreame Light",
       "values": [
-        { "id": "Dreame Light", "title": { "en": "Dreame Light" } },
-        { "id": "Dreame Dark", "title": { "en": "Dreame Dark" } },
-        { "id": "Mijia Light", "title": { "en": "Mijia Light" } },
-        { "id": "Mijia Dark", "title": { "en": "Mijia Dark" } },
-        { "id": "Grayscale", "title": { "en": "Grayscale" } }
+        { "id": "Dreame Light", "title": { "en": "Dreame Light", "nl": "Dreame licht", "de": "Dreame hell" } },
+        { "id": "Dreame Dark", "title": { "en": "Dreame Dark", "nl": "Dreame donker", "de": "Dreame dunkel" } },
+        { "id": "Mijia Light", "title": { "en": "Mijia Light", "nl": "Mijia licht", "de": "Mijia hell" } },
+        { "id": "Mijia Dark", "title": { "en": "Mijia Dark", "nl": "Mijia donker", "de": "Mijia dunkel" } },
+        { "id": "Grayscale", "title": { "en": "Grayscale", "nl": "Grijstinten", "de": "Graustufen" } }
       ]
     },
     {
       "id": "labelSize",
       "type": "dropdown",
-      "title": { "en": "Room label size" },
+      "title": { "en": "Room label size", "nl": "Grootte kamerlabels", "de": "Größe der Raumbeschriftung" },
       "value": "medium",
       "values": [
-        { "id": "small", "title": { "en": "Small" } },
-        { "id": "medium", "title": { "en": "Medium" } },
-        { "id": "large", "title": { "en": "Large" } },
-        { "id": "xxl", "title": { "en": "XXL" } }
+        { "id": "small", "title": { "en": "Small", "nl": "Klein", "de": "Klein" } },
+        { "id": "medium", "title": { "en": "Medium", "nl": "Gemiddeld", "de": "Mittel" } },
+        { "id": "large", "title": { "en": "Large", "nl": "Groot", "de": "Groß" } },
+        { "id": "xxl", "title": { "en": "XXL", "nl": "XXL", "de": "XXL" } }
       ]
     },
     {
       "id": "showRoomNames",
       "type": "checkbox",
-      "title": { "en": "Show room names" },
+      "title": { "en": "Show room names", "nl": "Kamernamen tonen", "de": "Raumnamen anzeigen" },
       "value": true
     },
     {
       "id": "showStatus",
       "type": "checkbox",
-      "title": { "en": "Show status bar" },
+      "title": { "en": "Show status bar", "nl": "Statusbalk tonen", "de": "Statusleiste anzeigen" },
       "value": true
     }
   ],

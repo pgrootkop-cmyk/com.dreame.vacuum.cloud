@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Dock state !{{is|isn't}} ..."
+    "en": "Dock state !{{is|isn't}} ...",
+    "nl": "Status basisstation !{{is|is niet}} ...",
+    "de": "Status der Basisstation !{{ist|ist nicht}} ..."
   },
   "titleFormatted": {
-    "en": "Dock state !{{is|isn't}} [[state]]"
+    "en": "Dock state !{{is|isn't}} [[state]]",
+    "nl": "Status basisstation !{{is|is niet}} [[state]]",
+    "de": "Status der Basisstation !{{ist|ist nicht}} [[state]]"
   },
   "hint": {
-    "en": "Checks the current dock cleaning/drying state."
+    "en": "Checks the current dock cleaning/drying state.",
+    "nl": "Controleert de huidige reinigings- of droogstatus van het basisstation.",
+    "de": "Prüft den aktuellen Reinigungs- oder Trocknungsstatus der Basisstation."
   },
   "args": [
     {
@@ -18,9 +24,9 @@
       "name": "state",
       "type": "dropdown",
       "values": [
-        { "id": "idle", "title": { "en": "Idle" } },
-        { "id": "cleaning", "title": { "en": "Cleaning" } },
-        { "id": "drying", "title": { "en": "Drying" } }
+        { "id": "idle", "title": { "en": "Idle", "nl": "Stand-by", "de": "Standby" } },
+        { "id": "cleaning", "title": { "en": "Cleaning", "nl": "Reinigen", "de": "Reinigung" } },
+        { "id": "drying", "title": { "en": "Drying", "nl": "Drogen", "de": "Trocknung" } }
       ]
     }
   ]

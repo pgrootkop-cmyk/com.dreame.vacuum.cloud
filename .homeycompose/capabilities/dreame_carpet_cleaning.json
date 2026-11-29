@@ -1,17 +1,17 @@
 {
   "type": "enum",
-  "title": { "en": "Carpet Cleaning" },
+  "title": { "en": "Carpet Cleaning", "nl": "Tapijtreiniging", "de": "Teppichreinigung" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "avoidance", "title": { "en": "Avoidance" } },
-    { "id": "adaptation", "title": { "en": "Adaptation" } },
-    { "id": "remove_mop", "title": { "en": "Remove Mop" } },
-    { "id": "adaptation_without_route", "title": { "en": "Adaptation without Route" } },
-    { "id": "vacuum_and_mop", "title": { "en": "Vacuum and Mop" } },
-    { "id": "ignore", "title": { "en": "Ignore" } },
-    { "id": "cross", "title": { "en": "Cross" } },
-    { "id": "not_set", "title": { "en": "Not Set" } }
+    { "id": "avoidance", "title": { "en": "Avoidance", "nl": "Vermijden", "de": "Vermeiden" } },
+    { "id": "adaptation", "title": { "en": "Adaptation", "nl": "Aanpassen", "de": "Anpassen" } },
+    { "id": "remove_mop", "title": { "en": "Remove Mop", "nl": "Dweil verwijderen", "de": "Mopp entfernen" } },
+    { "id": "adaptation_without_route", "title": { "en": "Adaptation without Route", "nl": "Aanpassen zonder route", "de": "Anpassen ohne Route" } },
+    { "id": "vacuum_and_mop", "title": { "en": "Vacuum and Mop", "nl": "Stofzuigen en dweilen", "de": "Staubsaugen und Wischen" } },
+    { "id": "ignore", "title": { "en": "Ignore", "nl": "Negeren", "de": "Ignorieren" } },
+    { "id": "cross", "title": { "en": "Cross", "nl": "Oversteken", "de": "Überqueren" } },
+    { "id": "not_set", "title": { "en": "Not Set", "nl": "Niet ingesteld", "de": "Nicht eingestellt" } }
   ]
 }

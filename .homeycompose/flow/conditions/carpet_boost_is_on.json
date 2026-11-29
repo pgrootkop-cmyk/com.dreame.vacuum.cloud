@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Carpet boost !{{is|is not}} on"
+    "en": "Carpet boost !{{is|is not}} on",
+    "nl": "Tapijtboost !{{staat|staat niet}} aan",
+    "de": "Teppich-Boost !{{ist|ist nicht}} eingeschaltet"
   },
   "titleFormatted": {
-    "en": "Carpet boost !{{is|is not}} on"
+    "en": "Carpet boost !{{is|is not}} on",
+    "nl": "Tapijtboost !{{staat|staat niet}} aan",
+    "de": "Teppich-Boost !{{ist|ist nicht}} eingeschaltet"
   },
   "hint": {
-    "en": "Check if carpet boost is enabled"
+    "en": "Check if carpet boost is enabled",
+    "nl": "Controleert of de tapijtboost aan staat",
+    "de": "Prüft, ob der Teppich-Boost eingeschaltet ist"
   },
   "args": [
     {

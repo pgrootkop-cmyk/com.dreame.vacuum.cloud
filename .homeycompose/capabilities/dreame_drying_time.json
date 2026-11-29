@@ -1,10 +1,10 @@
 {
   "type": "number",
-  "title": { "en": "Drying Time" },
+  "title": { "en": "Drying Time", "nl": "Droogtijd", "de": "Trocknungszeit" },
   "getable": true,
   "setable": true,
   "uiComponent": "slider",
-  "units": { "en": "hours" },
+  "units": { "en": "hours", "nl": "uur", "de": "Stunden" },
   "min": 2,
   "max": 4,
   "step": 1

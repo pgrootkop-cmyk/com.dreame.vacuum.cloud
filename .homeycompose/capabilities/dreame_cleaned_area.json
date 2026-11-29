@@ -1,9 +1,9 @@
 {
   "type": "number",
-  "title": { "en": "Cleaned Area" },
+  "title": { "en": "Cleaned Area", "nl": "Schoongemaakt oppervlak", "de": "Gereinigte Fläche" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "units": { "en": "m²" },
+  "units": { "en": "m²", "nl": "m²", "de": "m²" },
   "insights": true
 }

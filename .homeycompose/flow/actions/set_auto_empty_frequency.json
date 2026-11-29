@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Set auto empty frequency"
+    "en": "Set auto empty frequency",
+    "nl": "Stel de frequentie van automatisch legen in",
+    "de": "Häufigkeit der automatischen Entleerung einstellen"
   },
   "titleFormatted": {
-    "en": "Set auto empty frequency to [[frequency]]"
+    "en": "Set auto empty frequency to [[frequency]]",
+    "nl": "Stel de frequentie van automatisch legen in op [[frequency]]",
+    "de": "Häufigkeit der automatischen Entleerung auf [[frequency]] einstellen"
   },
   "hint": {
-    "en": "Options depend on your model; unsupported options show an error."
+    "en": "Options depend on your model; unsupported options show an error.",
+    "nl": "De opties hangen af van je model; niet-ondersteunde opties geven een foutmelding.",
+    "de": "Die Optionen hängen von deinem Modell ab; nicht unterstützte Optionen zeigen einen Fehler an."
   },
   "args": [
     {
@@ -18,61 +24,81 @@
       "type": "dropdown",
       "name": "frequency",
       "title": {
-        "en": "Frequency"
+        "en": "Frequency",
+        "nl": "Frequentie",
+        "de": "Häufigkeit"
       },
       "values": [
         {
           "id": "standard",
           "title": {
-            "en": "Standard"
+            "en": "Standard",
+            "nl": "Standaard",
+            "de": "Standard"
           }
         },
         {
           "id": "high",
           "title": {
-            "en": "High Frequency"
+            "en": "High Frequency",
+            "nl": "Hoge frequentie",
+            "de": "Häufig"
           }
         },
         {
           "id": "low",
           "title": {
-            "en": "Low Frequency"
+            "en": "Low Frequency",
+            "nl": "Lage frequentie",
+            "de": "Selten"
           }
         },
         {
           "id": "intelligent",
           "title": {
-            "en": "Intelligent"
+            "en": "Intelligent",
+            "nl": "Intelligent",
+            "de": "Intelligent"
           }
         },
         {
           "id": "off",
           "title": {
-            "en": "Off"
+            "en": "Off",
+            "nl": "Uit",
+            "de": "Aus"
           }
         },
         {
           "id": "every_1",
           "title": {
-            "en": "After Every Cleaning"
+            "en": "After Every Cleaning",
+            "nl": "Na elke schoonmaakbeurt",
+            "de": "Nach jeder Reinigung"
           }
         },
         {
           "id": "every_2",
           "title": {
-            "en": "After Every 2 Cleanings"
+            "en": "After Every 2 Cleanings",
+            "nl": "Na elke 2 schoonmaakbeurten",
+            "de": "Nach jeweils 2 Reinigungen"
           }
         },
         {
           "id": "every_3",
           "title": {
-            "en": "After Every 3 Cleanings"
+            "en": "After Every 3 Cleanings",
+            "nl": "Na elke 3 schoonmaakbeurten",
+            "de": "Nach jeweils 3 Reinigungen"
           }
         },
         {
           "id": "custom",
           "title": {
-            "en": "Custom Frequency"
+            "en": "Custom Frequency",
+            "nl": "Aangepaste frequentie",
+            "de": "Benutzerdefinierte Häufigkeit"
           }
         }
       ]

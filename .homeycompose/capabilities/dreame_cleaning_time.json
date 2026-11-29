@@ -1,9 +1,9 @@
 {
   "type": "number",
-  "title": { "en": "Cleaning Time" },
+  "title": { "en": "Cleaning Time", "nl": "Schoonmaaktijd", "de": "Reinigungszeit" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "units": { "en": "min" },
+  "units": { "en": "min", "nl": "min", "de": "min" },
   "insights": true
 }

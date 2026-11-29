@@ -1,14 +1,14 @@
 {
   "type": "enum",
-  "title": { "en": "Water Temperature" },
+  "title": { "en": "Water Temperature", "nl": "Watertemperatuur", "de": "Wassertemperatur" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "normal", "title": { "en": "Normal" } },
-    { "id": "mild", "title": { "en": "Mild" } },
-    { "id": "warm", "title": { "en": "Warm" } },
-    { "id": "hot", "title": { "en": "Hot" } },
-    { "id": "max", "title": { "en": "Max" } }
+    { "id": "normal", "title": { "en": "Normal", "nl": "Normaal", "de": "Normal" } },
+    { "id": "mild", "title": { "en": "Mild", "nl": "Lauw", "de": "Lauwarm" } },
+    { "id": "warm", "title": { "en": "Warm", "nl": "Warm", "de": "Warm" } },
+    { "id": "hot", "title": { "en": "Hot", "nl": "Heet", "de": "Heiß" } },
+    { "id": "max", "title": { "en": "Max", "nl": "Max", "de": "Max" } }
   ]
 }

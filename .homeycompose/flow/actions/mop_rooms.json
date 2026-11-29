@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Mop rooms"
+    "en": "Mop rooms",
+    "nl": "Dweil kamers",
+    "de": "Räume wischen"
   },
   "titleFormatted": {
-    "en": "Mop [[rooms]], water [[water]], [[repeats]]"
+    "en": "Mop [[rooms]], water [[water]], [[repeats]]",
+    "nl": "Dweil [[rooms]], water [[water]], [[repeats]]",
+    "de": "[[rooms]] wischen: Wasser [[water]], [[repeats]]"
   },
   "hint": {
-    "en": "Mop only, without vacuuming. Pick a room, a room pair, or type several room names separated by commas (for example: Kitchen, Hall) and pick that combination."
+    "en": "Mop only, without vacuuming. Pick a room, a room pair, or type several room names separated by commas (for example: Kitchen, Hall) and pick that combination.",
+    "nl": "Alleen dweilen, zonder stofzuigen. Kies een kamer of een kamerpaar, of typ meerdere kamernamen gescheiden door komma's (bijvoorbeeld: Keuken, Hal) en kies die combinatie.",
+    "de": "Nur wischen, ohne zu saugen. Wähle einen Raum oder ein Raumpaar, oder gib mehrere Raumnamen durch Kommas getrennt ein (zum Beispiel: Küche, Flur) und wähle diese Kombination."
   },
   "args": [
     {
@@ -18,37 +24,45 @@
       "type": "autocomplete",
       "name": "rooms",
       "title": {
-        "en": "Rooms"
+        "en": "Rooms",
+        "nl": "Kamers",
+        "de": "Räume"
       },
       "placeholder": {
-        "en": "Search rooms..."
+        "en": "Search rooms...",
+        "nl": "Zoek kamers...",
+        "de": "Räume suchen..."
       }
     },
     {
       "type": "dropdown",
       "name": "water",
       "title": {
-        "en": "Water volume"
+        "en": "Water volume",
+        "nl": "Waterniveau",
+        "de": "Wassermenge"
       },
       "values": [
-        { "id": "room_default", "title": { "en": "Each room's default" } },
-        { "id": "current", "title": { "en": "Current setting" } },
-        { "id": "low", "title": { "en": "Low" } },
-        { "id": "medium", "title": { "en": "Medium" } },
-        { "id": "high", "title": { "en": "High" } }
+        { "id": "room_default", "title": { "en": "Each room's default", "nl": "Standaard per kamer", "de": "Standard je Raum" } },
+        { "id": "current", "title": { "en": "Current setting", "nl": "Huidige instelling", "de": "Aktuelle Einstellung" } },
+        { "id": "low", "title": { "en": "Low", "nl": "Laag", "de": "Niedrig" } },
+        { "id": "medium", "title": { "en": "Medium", "nl": "Gemiddeld", "de": "Mittel" } },
+        { "id": "high", "title": { "en": "High", "nl": "Hoog", "de": "Hoch" } }
       ]
     },
     {
       "type": "dropdown",
       "name": "repeats",
       "title": {
-        "en": "Passes"
+        "en": "Passes",
+        "nl": "Rondes",
+        "de": "Durchgänge"
       },
       "values": [
-        { "id": "room_default", "title": { "en": "Each room's default" } },
-        { "id": "1", "title": { "en": "1 pass" } },
-        { "id": "2", "title": { "en": "2 passes" } },
-        { "id": "3", "title": { "en": "3 passes" } }
+        { "id": "room_default", "title": { "en": "Each room's default", "nl": "Standaard per kamer", "de": "Standard je Raum" } },
+        { "id": "1", "title": { "en": "1 pass", "nl": "1 ronde", "de": "1 Durchgang" } },
+        { "id": "2", "title": { "en": "2 passes", "nl": "2 rondes", "de": "2 Durchgänge" } },
+        { "id": "3", "title": { "en": "3 passes", "nl": "3 rondes", "de": "3 Durchgänge" } }
       ]
     }
   ]

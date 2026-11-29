@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Play locate sound"
+    "en": "Play locate sound",
+    "nl": "Speel zoekgeluid af",
+    "de": "Suchton abspielen"
   },
   "titleFormatted": {
-    "en": "Play locate sound"
+    "en": "Play locate sound",
+    "nl": "Speel zoekgeluid af",
+    "de": "Suchton abspielen"
   },
   "hint": {
-    "en": "The device will play a sound so you can find it"
+    "en": "The device will play a sound so you can find it",
+    "nl": "Het apparaat speelt een geluid af zodat je het kunt vinden",
+    "de": "Das Gerät spielt einen Ton ab, damit du es finden kannst"
   },
   "args": [
     {

@@ -1,19 +1,27 @@
 {
   "title": {
-    "en": "Drying progress changed"
+    "en": "Drying progress changed",
+    "nl": "Droogvoortgang is veranderd",
+    "de": "Trocknungsfortschritt hat sich geändert"
   },
   "hint": {
-    "en": "Triggers when the mop drying progress percentage changes."
+    "en": "Triggers when the mop drying progress percentage changes.",
+    "nl": "Wordt geactiveerd wanneer het voortgangspercentage van het drogen van de dweil verandert.",
+    "de": "Wird ausgelöst, wenn sich der Fortschritt der Mopp-Trocknung in Prozent ändert."
   },
   "tokens": [
     {
       "name": "progress",
       "type": "number",
       "title": {
-        "en": "Progress (%)"
+        "en": "Progress (%)",
+        "nl": "Voortgang (%)",
+        "de": "Fortschritt (%)"
       },
       "example": {
-        "en": "75"
+        "en": "75",
+        "nl": "75",
+        "de": "75"
       }
     }
   ],

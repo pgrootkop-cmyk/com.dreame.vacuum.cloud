@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Set off-peak charging hours"
+    "en": "Set off-peak charging hours",
+    "nl": "Stel de daluren voor opladen in",
+    "de": "Niedertarifzeiten zum Laden festlegen"
   },
   "titleFormatted": {
-    "en": "Set off-peak charging from [[start]] to [[end]]"
+    "en": "Set off-peak charging from [[start]] to [[end]]",
+    "nl": "Stel de daluren voor opladen in van [[start]] tot [[end]]",
+    "de": "Niedertarifzeiten zum Laden von [[start]] bis [[end]] festlegen"
   },
   "hint": {
-    "en": "Use 24-hour times, for example 22:00 and 08:00."
+    "en": "Use 24-hour times, for example 22:00 and 08:00.",
+    "nl": "Gebruik de 24-uursnotatie, bijvoorbeeld 22:00 en 08:00.",
+    "de": "Verwende das 24-Stunden-Format, zum Beispiel 22:00 und 08:00."
   },
   "args": [
     {
@@ -18,20 +24,28 @@
       "type": "text",
       "name": "start",
       "title": {
-        "en": "Start time"
+        "en": "Start time",
+        "nl": "Begintijd",
+        "de": "Startzeit"
       },
       "placeholder": {
-        "en": "22:00"
+        "en": "22:00",
+        "nl": "22:00",
+        "de": "22:00"
       }
     },
     {
       "type": "text",
       "name": "end",
       "title": {
-        "en": "End time"
+        "en": "End time",
+        "nl": "Eindtijd",
+        "de": "Endzeit"
       },
       "placeholder": {
-        "en": "08:00"
+        "en": "08:00",
+        "nl": "08:00",
+        "de": "08:00"
       }
     }
   ]

@@ -1,22 +1,32 @@
 {
   "title": {
-    "en": "The operational state changed to ..."
+    "en": "The operational state changed to ...",
+    "nl": "De bedrijfsstatus is veranderd naar ...",
+    "de": "Der Betriebszustand hat sich geändert auf ..."
   },
   "titleFormatted": {
-    "en": "The operational state changed to [[state]]"
+    "en": "The operational state changed to [[state]]",
+    "nl": "De bedrijfsstatus is veranderd naar [[state]]",
+    "de": "Der Betriebszustand hat sich geändert auf [[state]]"
   },
   "hint": {
-    "en": "Triggers when the vacuum's operational state changes (e.g. cleaning, returning, washing, drying)"
+    "en": "Triggers when the vacuum's operational state changes (e.g. cleaning, returning, washing, drying)",
+    "nl": "Wordt geactiveerd wanneer de bedrijfsstatus van de stofzuiger verandert (bijv. schoonmaken, terugkeren, dweil wassen, drogen)",
+    "de": "Wird ausgelöst, wenn sich der Betriebszustand des Saugroboters ändert (z. B. Reinigung, Rückkehr, Mopp-Reinigung, Trocknung)"
   },
   "tokens": [
     {
       "name": "state",
       "type": "string",
       "title": {
-        "en": "State"
+        "en": "State",
+        "nl": "Status",
+        "de": "Status"
       },
       "example": {
-        "en": "Returning"
+        "en": "Returning",
+        "nl": "Terugkeren naar basisstation",
+        "de": "Rückkehr zur Basisstation"
       }
     }
   ],
@@ -30,25 +40,25 @@
       "name": "state",
       "type": "dropdown",
       "values": [
-        { "id": "any", "title": { "en": "Any state" } },
-        { "id": "sweeping", "title": { "en": "Sweeping" } },
-        { "id": "idle", "title": { "en": "Idle" } },
-        { "id": "paused", "title": { "en": "Paused" } },
-        { "id": "error", "title": { "en": "Error" } },
-        { "id": "returning", "title": { "en": "Returning" } },
-        { "id": "charging", "title": { "en": "Charging" } },
-        { "id": "mopping", "title": { "en": "Mopping" } },
-        { "id": "drying", "title": { "en": "Drying" } },
-        { "id": "washing", "title": { "en": "Washing" } },
-        { "id": "sweeping_and_mopping", "title": { "en": "Sweeping & Mopping" } },
-        { "id": "auto_emptying", "title": { "en": "Emptying dust bin" } },
-        { "id": "fast_mapping", "title": { "en": "Fast mapping" } },
-        { "id": "spot_cleaning", "title": { "en": "Spot cleaning" } },
-        { "id": "shortcut", "title": { "en": "Shortcut" } },
-        { "id": "monitoring", "title": { "en": "Monitoring" } },
-        { "id": "sanitizing", "title": { "en": "Sanitizing" } },
-        { "id": "remote_control", "title": { "en": "Remote control" } },
-        { "id": "draining", "title": { "en": "Draining" } }
+        { "id": "any", "title": { "en": "Any state", "nl": "Elke status", "de": "Beliebiger Status" } },
+        { "id": "sweeping", "title": { "en": "Sweeping", "nl": "Stofzuigen", "de": "Saugen" } },
+        { "id": "idle", "title": { "en": "Idle", "nl": "Stand-by", "de": "Standby" } },
+        { "id": "paused", "title": { "en": "Paused", "nl": "Gepauzeerd", "de": "Pausiert" } },
+        { "id": "error", "title": { "en": "Error", "nl": "Fout", "de": "Fehler" } },
+        { "id": "returning", "title": { "en": "Returning", "nl": "Terugkeren naar basisstation", "de": "Rückkehr zur Basisstation" } },
+        { "id": "charging", "title": { "en": "Charging", "nl": "Opladen", "de": "Laden" } },
+        { "id": "mopping", "title": { "en": "Mopping", "nl": "Dweilen", "de": "Wischen" } },
+        { "id": "drying", "title": { "en": "Drying", "nl": "Drogen", "de": "Trocknung" } },
+        { "id": "washing", "title": { "en": "Washing", "nl": "Dweil wassen", "de": "Mopp-Reinigung" } },
+        { "id": "sweeping_and_mopping", "title": { "en": "Sweeping & Mopping", "nl": "Stofzuigen en dweilen", "de": "Staubsaugen und Wischen" } },
+        { "id": "auto_emptying", "title": { "en": "Emptying dust bin", "nl": "Automatisch legen", "de": "Automatische Entleerung" } },
+        { "id": "fast_mapping", "title": { "en": "Fast mapping", "nl": "Snel in kaart brengen", "de": "Schnelle Kartierung" } },
+        { "id": "spot_cleaning", "title": { "en": "Spot cleaning", "nl": "Gedeeltelijke reiniging", "de": "Partielle Reinigung" } },
+        { "id": "shortcut", "title": { "en": "Shortcut", "nl": "Snelkoppeling", "de": "Kurzbefehl" } },
+        { "id": "monitoring", "title": { "en": "Monitoring", "nl": "Camerabewaking", "de": "Kameraüberwachung" } },
+        { "id": "sanitizing", "title": { "en": "Sanitizing", "nl": "Ontsmetten", "de": "Desinfizieren" } },
+        { "id": "remote_control", "title": { "en": "Remote control", "nl": "Bediening op afstand", "de": "Fernsteuerung" } },
+        { "id": "draining", "title": { "en": "Draining", "nl": "Water afvoeren", "de": "Wasserableitung" } }
       ]
     }
   ]

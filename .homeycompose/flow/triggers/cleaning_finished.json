@@ -1,35 +1,39 @@
 {
   "title": {
-    "en": "Cleaning finished"
+    "en": "Cleaning finished",
+    "nl": "Schoonmaken voltooid",
+    "de": "Reinigung abgeschlossen"
   },
   "hint": {
-    "en": "Triggers when the vacuum finishes any cleaning task and returns to the dock."
+    "en": "Triggers when the vacuum finishes any cleaning task and returns to the dock.",
+    "nl": "Wordt geactiveerd wanneer de stofzuiger een schoonmaaktaak voltooit en terugkeert naar het basisstation.",
+    "de": "Wird ausgelöst, wenn der Saugroboter eine Reinigung abschließt und zur Basisstation zurückkehrt."
   },
   "highlight": true,
   "tokens": [
     {
       "name": "cleaned_area",
       "type": "number",
-      "title": { "en": "Cleaned area (m\u00B2)" },
-      "example": { "en": "42" }
+      "title": { "en": "Cleaned area (m\u00B2)", "nl": "Schoongemaakt oppervlak (m²)", "de": "Gereinigte Fläche (m²)" },
+      "example": { "en": "42", "nl": "42", "de": "42" }
     },
     {
       "name": "cleaning_time",
       "type": "number",
-      "title": { "en": "Cleaning time (min)" },
-      "example": { "en": "35" }
+      "title": { "en": "Cleaning time (min)", "nl": "Schoonmaaktijd (min)", "de": "Reinigungszeit (min)" },
+      "example": { "en": "35", "nl": "35", "de": "35" }
     },
     {
       "name": "rooms",
       "type": "string",
-      "title": { "en": "Rooms" },
-      "example": { "en": "Kitchen, Hall" }
+      "title": { "en": "Rooms", "nl": "Kamers", "de": "Räume" },
+      "example": { "en": "Kitchen, Hall", "nl": "Keuken, Hal", "de": "Küche, Flur" }
     },
     {
       "name": "mode",
       "type": "string",
-      "title": { "en": "Cleaning mode" },
-      "example": { "en": "Vacuum and mop" }
+      "title": { "en": "Cleaning mode", "nl": "Schoonmaakmodus", "de": "Reinigungsmodus" },
+      "example": { "en": "Vacuum and mop", "nl": "Stofzuigen en dweilen", "de": "Staubsaugen und Wischen" }
     }
   ],
   "args": [

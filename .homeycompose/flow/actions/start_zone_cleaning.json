@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Clean a zone"
+    "en": "Clean a zone",
+    "nl": "Maak een zone schoon",
+    "de": "Eine Zone reinigen"
   },
   "titleFormatted": {
-    "en": "Clean zone [[zone]] [[repeats]]x, then [[after_clean]]"
+    "en": "Clean zone [[zone]] [[repeats]]x, then [[after_clean]]",
+    "nl": "Maak zone [[zone]] [[repeats]]x schoon, daarna [[after_clean]]",
+    "de": "Zone [[zone]] [[repeats]]x reinigen, danach [[after_clean]]"
   },
   "hint": {
-    "en": "Start cleaning a saved zone. Configure zones in the app settings by drawing rectangles on the map."
+    "en": "Start cleaning a saved zone. Configure zones in the app settings by drawing rectangles on the map.",
+    "nl": "Begint met het schoonmaken van een opgeslagen zone. Stel zones in via de app-instellingen door rechthoeken op de kaart te tekenen.",
+    "de": "Startet die Reinigung einer gespeicherten Zone. Richte Zonen in den App-Einstellungen ein, indem du Rechtecke auf die Karte zeichnest."
   },
   "args": [
     {
@@ -18,17 +24,23 @@
       "type": "autocomplete",
       "name": "zone",
       "title": {
-        "en": "Zone"
+        "en": "Zone",
+        "nl": "Zone",
+        "de": "Zone"
       },
       "placeholder": {
-        "en": "Search zones..."
+        "en": "Search zones...",
+        "nl": "Zoek zones...",
+        "de": "Zonen suchen..."
       }
     },
     {
       "type": "number",
       "name": "repeats",
       "title": {
-        "en": "Repeats"
+        "en": "Repeats",
+        "nl": "Herhalingen",
+        "de": "Wiederholungen"
       },
       "min": 1,
       "max": 3,
@@ -38,16 +50,18 @@
       "type": "dropdown",
       "name": "after_clean",
       "title": {
-        "en": "After cleaning"
+        "en": "After cleaning",
+        "nl": "Na het schoonmaken",
+        "de": "Nach der Reinigung"
       },
       "values": [
         {
           "id": "dock",
-          "title": { "en": "Return to dock" }
+          "title": { "en": "Return to dock", "nl": "Terugkeren naar basisstation", "de": "Zur Basisstation zurückkehren" }
         },
         {
           "id": "stop",
-          "title": { "en": "Stop in place" }
+          "title": { "en": "Stop in place", "nl": "Ter plekke stoppen", "de": "An Ort und Stelle anhalten" }
         }
       ]
     }

@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Clean rooms by name"
+    "en": "Clean rooms by name",
+    "nl": "Maak kamers op naam schoon",
+    "de": "Räume nach Namen reinigen"
   },
   "titleFormatted": {
-    "en": "Clean rooms named [[names]]: [[mode]], suction [[suction]], water [[water]]"
+    "en": "Clean rooms named [[names]]: [[mode]], suction [[suction]], water [[water]]",
+    "nl": "Maak de kamers [[names]] schoon: [[mode]], zuigkracht [[suction]], water [[water]]",
+    "de": "Räume namens [[names]] reinigen: [[mode]], Saugleistung [[suction]], Wasser [[water]]"
   },
   "hint": {
-    "en": "Room names separated by commas. Works with tags and variables."
+    "en": "Room names separated by commas. Works with tags and variables.",
+    "nl": "Kamernamen gescheiden door komma's. Werkt met tags en variabelen.",
+    "de": "Raumnamen durch Kommas getrennt. Funktioniert mit Tags und Variablen."
   },
   "args": [
     {
@@ -18,54 +24,64 @@
       "type": "text",
       "name": "names",
       "title": {
-        "en": "Room names"
+        "en": "Room names",
+        "nl": "Kamernamen",
+        "de": "Raumnamen"
       },
       "placeholder": {
-        "en": "Kitchen, Hall"
+        "en": "Kitchen, Hall",
+        "nl": "Keuken, Hal",
+        "de": "Küche, Flur"
       }
     },
     {
       "type": "dropdown",
       "name": "mode",
       "title": {
-        "en": "Cleaning mode"
+        "en": "Cleaning mode",
+        "nl": "Schoonmaakmodus",
+        "de": "Reinigungsmodus"
       },
       "values": [
-        { "id": "room_default", "title": { "en": "Each room's default" } },
-        { "id": "current", "title": { "en": "Current setting" } },
-        { "id": "sweeping", "title": { "en": "Vacuum" } },
-        { "id": "sweeping_and_mopping", "title": { "en": "Vacuum and mop" } },
-        { "id": "mopping", "title": { "en": "Mop" } },
-        { "id": "mopping_after_sweeping", "title": { "en": "Vacuum, then mop" } }
+        { "id": "room_default", "title": { "en": "Each room's default", "nl": "Standaard per kamer", "de": "Standard je Raum" } },
+        { "id": "current", "title": { "en": "Current setting", "nl": "Huidige instelling", "de": "Aktuelle Einstellung" } },
+        { "id": "sweeping", "title": { "en": "Vacuum", "nl": "Stofzuigen", "de": "Saugen" } },
+        { "id": "sweeping_and_mopping", "title": { "en": "Vacuum and mop", "nl": "Stofzuigen en dweilen", "de": "Staubsaugen und Wischen" } },
+        { "id": "mopping", "title": { "en": "Mop", "nl": "Dweilen", "de": "Wischen" } },
+        { "id": "mopping_after_sweeping", "title": { "en": "Vacuum, then mop", "nl": "Dweilen na stofzuigen", "de": "Wischen nach dem Saugen" } }
       ]
     },
     {
       "type": "dropdown",
       "name": "suction",
       "title": {
-        "en": "Suction"
+        "en": "Suction",
+        "nl": "Zuigkracht",
+        "de": "Saugleistung"
       },
       "values": [
-        { "id": "room_default", "title": { "en": "Each room's default" } },
-        { "id": "current", "title": { "en": "Current setting" } },
-        { "id": "quiet", "title": { "en": "Quiet" } },
-        { "id": "standard", "title": { "en": "Standard" } },
-        { "id": "strong", "title": { "en": "Strong" } },
-        { "id": "turbo", "title": { "en": "Turbo" } }
+        { "id": "room_default", "title": { "en": "Each room's default", "nl": "Standaard per kamer", "de": "Standard je Raum" } },
+        { "id": "current", "title": { "en": "Current setting", "nl": "Huidige instelling", "de": "Aktuelle Einstellung" } },
+        { "id": "quiet", "title": { "en": "Quiet", "nl": "Stil", "de": "Leise" } },
+        { "id": "standard", "title": { "en": "Standard", "nl": "Standaard", "de": "Standard" } },
+        { "id": "strong", "title": { "en": "Strong", "nl": "Sterk", "de": "Stark" } },
+        { "id": "turbo", "title": { "en": "Turbo", "nl": "Turbo", "de": "Turbo" } }
       ]
     },
     {
       "type": "dropdown",
       "name": "water",
       "title": {
-        "en": "Water volume"
+        "en": "Water volume",
+        "nl": "Waterniveau",
+        "de": "Wassermenge"
       },
       "values": [
-        { "id": "room_default", "title": { "en": "Each room's default" } },
-        { "id": "current", "title": { "en": "Current setting" } },
-        { "id": "low", "title": { "en": "Low" } },
-        { "id": "medium", "title": { "en": "Medium" } },
-        { "id": "high", "title": { "en": "High" } }
+        { "id": "room_default", "title": { "en": "Each room's default", "nl": "Standaard per kamer", "de": "Standard je Raum" } },
+        { "id": "current", "title": { "en": "Current setting", "nl": "Huidige instelling", "de": "Aktuelle Einstellung" } },
+        { "id": "low", "title": { "en": "Low", "nl": "Laag", "de": "Niedrig" } },
+        { "id": "medium", "title": { "en": "Medium", "nl": "Gemiddeld", "de": "Mittel" } },
+        { "id": "high", "title": { "en": "High", "nl": "Hoog", "de": "Hoch" } }
       ]
     }
   ]

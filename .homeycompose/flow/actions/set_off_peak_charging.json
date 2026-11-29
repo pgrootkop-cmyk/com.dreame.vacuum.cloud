@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Turn off-peak charging on or off"
+    "en": "Turn off-peak charging on or off",
+    "nl": "Zet opladen in daluren aan of uit",
+    "de": "Laden in Niedertarifzeiten ein- oder ausschalten"
   },
   "titleFormatted": {
-    "en": "Turn off-peak charging [[state]]"
+    "en": "Turn off-peak charging [[state]]",
+    "nl": "Zet opladen in daluren [[state]]",
+    "de": "Laden in Niedertarifzeiten: [[state]]"
   },
   "hint": {
-    "en": "When on, the vacuum does most of its charging during off-peak hours. Set the hours with the 'Set off-peak charging hours' card or in the Dreame app."
+    "en": "When on, the vacuum does most of its charging during off-peak hours. Set the hours with the 'Set off-peak charging hours' card or in the Dreame app.",
+    "nl": "Als dit aan staat, laadt de stofzuiger vooral op tijdens de daluren. Stel de uren in met de kaart 'Stel de daluren voor opladen in' of in de Dreame-app.",
+    "de": "Wenn eingeschaltet, lädt der Saugroboter hauptsächlich in Niedertarifzeiten. Lege die Zeiten mit der Karte „Niedertarifzeiten zum Laden festlegen“ oder in der Dreame-App fest."
   },
   "args": [
     {
@@ -18,11 +24,13 @@
       "type": "dropdown",
       "name": "state",
       "title": {
-        "en": "State"
+        "en": "State",
+        "nl": "Status",
+        "de": "Status"
       },
       "values": [
-        { "id": "on", "title": { "en": "On" } },
-        { "id": "off", "title": { "en": "Off" } }
+        { "id": "on", "title": { "en": "On", "nl": "Aan", "de": "Ein" } },
+        { "id": "off", "title": { "en": "Off", "nl": "Uit", "de": "Aus" } }
       ]
     }
   ]

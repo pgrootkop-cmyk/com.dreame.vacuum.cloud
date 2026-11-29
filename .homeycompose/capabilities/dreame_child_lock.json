@@ -1,6 +1,6 @@
 {
   "type": "boolean",
-  "title": { "en": "Child Lock" },
+  "title": { "en": "Child Lock", "nl": "Kindervergrendeling", "de": "Kindersicherung" },
   "getable": true,
   "setable": true,
   "uiComponent": "toggle",

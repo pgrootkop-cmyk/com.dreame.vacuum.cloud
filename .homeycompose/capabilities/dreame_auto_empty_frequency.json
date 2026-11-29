@@ -1,18 +1,18 @@
 {
   "type": "enum",
-  "title": { "en": "Auto Empty Frequency" },
+  "title": { "en": "Auto Empty Frequency", "nl": "Frequentie automatisch legen", "de": "Häufigkeit der automatischen Entleerung" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "standard", "title": { "en": "Standard" } },
-    { "id": "high", "title": { "en": "High Frequency" } },
-    { "id": "low", "title": { "en": "Low Frequency" } },
-    { "id": "intelligent", "title": { "en": "Intelligent" } },
-    { "id": "off", "title": { "en": "Off" } },
-    { "id": "every_1", "title": { "en": "After Every Cleaning" } },
-    { "id": "every_2", "title": { "en": "After Every 2 Cleanings" } },
-    { "id": "every_3", "title": { "en": "After Every 3 Cleanings" } },
-    { "id": "custom", "title": { "en": "Custom Frequency" } }
+    { "id": "standard", "title": { "en": "Standard", "nl": "Standaard", "de": "Standard" } },
+    { "id": "high", "title": { "en": "High Frequency", "nl": "Hoge frequentie", "de": "Häufig" } },
+    { "id": "low", "title": { "en": "Low Frequency", "nl": "Lage frequentie", "de": "Selten" } },
+    { "id": "intelligent", "title": { "en": "Intelligent", "nl": "Intelligent", "de": "Intelligent" } },
+    { "id": "off", "title": { "en": "Off", "nl": "Uit", "de": "Aus" } },
+    { "id": "every_1", "title": { "en": "After Every Cleaning", "nl": "Na elke schoonmaakbeurt", "de": "Nach jeder Reinigung" } },
+    { "id": "every_2", "title": { "en": "After Every 2 Cleanings", "nl": "Na elke 2 schoonmaakbeurten", "de": "Nach jeweils 2 Reinigungen" } },
+    { "id": "every_3", "title": { "en": "After Every 3 Cleanings", "nl": "Na elke 3 schoonmaakbeurten", "de": "Nach jeweils 3 Reinigungen" } },
+    { "id": "custom", "title": { "en": "Custom Frequency", "nl": "Aangepaste frequentie", "de": "Benutzerdefinierte Häufigkeit" } }
   ]
 }

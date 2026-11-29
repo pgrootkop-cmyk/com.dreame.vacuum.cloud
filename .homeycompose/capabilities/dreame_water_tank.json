@@ -1,15 +1,15 @@
 {
   "type": "enum",
-  "title": { "en": "Water Tank" },
+  "title": { "en": "Water Tank", "nl": "Watertank", "de": "Wassertank" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "values": [
-    { "id": "installed", "title": { "en": "OK" } },
-    { "id": "not_installed", "title": { "en": "Not Installed" } },
-    { "id": "low_water", "title": { "en": "Low Water" } },
-    { "id": "no_water", "title": { "en": "No Water" } },
-    { "id": "checking", "title": { "en": "Checking" } },
-    { "id": "in_station", "title": { "en": "In Station" } }
+    { "id": "installed", "title": { "en": "OK", "nl": "OK", "de": "OK" } },
+    { "id": "not_installed", "title": { "en": "Not Installed", "nl": "Niet geplaatst", "de": "Nicht eingesetzt" } },
+    { "id": "low_water", "title": { "en": "Low Water", "nl": "Weinig water", "de": "Wenig Wasser" } },
+    { "id": "no_water", "title": { "en": "No Water", "nl": "Geen water", "de": "Kein Wasser" } },
+    { "id": "checking", "title": { "en": "Checking", "nl": "Controleren", "de": "Wird geprüft" } },
+    { "id": "in_station", "title": { "en": "In Station", "nl": "In basisstation", "de": "In der Basisstation" } }
   ]
 }

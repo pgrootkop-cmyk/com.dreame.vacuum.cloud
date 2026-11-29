@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Stop mop drying"
+    "en": "Stop mop drying",
+    "nl": "Stop het drogen van de dweil",
+    "de": "Mopp-Trocknung stoppen"
   },
   "titleFormatted": {
-    "en": "Stop mop drying"
+    "en": "Stop mop drying",
+    "nl": "Stop het drogen van de dweil",
+    "de": "Mopp-Trocknung stoppen"
   },
   "hint": {
-    "en": "Stop the dock's hot air drying cycle."
+    "en": "Stop the dock's hot air drying cycle.",
+    "nl": "Stopt de droogcyclus met warme lucht van het basisstation.",
+    "de": "Stoppt den Heißluft-Trocknungszyklus der Basisstation."
   },
   "args": [
     {

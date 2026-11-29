@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Suction level !{{is|is not}} ..."
+    "en": "Suction level !{{is|is not}} ...",
+    "nl": "Zuigkracht !{{is|is niet}} ...",
+    "de": "Saugleistung !{{ist|ist nicht}} ..."
   },
   "titleFormatted": {
-    "en": "Suction level !{{is|is not}} [[level]]"
+    "en": "Suction level !{{is|is not}} [[level]]",
+    "nl": "Zuigkracht !{{is|is niet}} [[level]]",
+    "de": "Saugleistung !{{ist|ist nicht}} [[level]]"
   },
   "hint": {
-    "en": "Check the current suction level"
+    "en": "Check the current suction level",
+    "nl": "Controleert de huidige zuigkracht",
+    "de": "Prüft die aktuelle Saugleistung"
   },
   "args": [
     {
@@ -18,31 +24,41 @@
       "type": "dropdown",
       "name": "level",
       "title": {
-        "en": "Level"
+        "en": "Level",
+        "nl": "Niveau",
+        "de": "Stufe"
       },
       "values": [
         {
           "id": "quiet",
           "title": {
-            "en": "Quiet"
+            "en": "Quiet",
+            "nl": "Stil",
+            "de": "Leise"
           }
         },
         {
           "id": "standard",
           "title": {
-            "en": "Standard"
+            "en": "Standard",
+            "nl": "Standaard",
+            "de": "Standard"
           }
         },
         {
           "id": "strong",
           "title": {
-            "en": "Strong"
+            "en": "Strong",
+            "nl": "Sterk",
+            "de": "Stark"
           }
         },
         {
           "id": "turbo",
           "title": {
-            "en": "Turbo"
+            "en": "Turbo",
+            "nl": "Turbo",
+            "de": "Turbo"
           }
         }
       ]

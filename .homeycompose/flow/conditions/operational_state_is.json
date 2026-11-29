@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Operational state !{{is|is not}} ..."
+    "en": "Operational state !{{is|is not}} ...",
+    "nl": "Bedrijfsstatus !{{is|is niet}} ...",
+    "de": "Betriebszustand !{{ist|ist nicht}} ..."
   },
   "titleFormatted": {
-    "en": "Operational state !{{is|is not}} [[state]]"
+    "en": "Operational state !{{is|is not}} [[state]]",
+    "nl": "Bedrijfsstatus !{{is|is niet}} [[state]]",
+    "de": "Betriebszustand !{{ist|ist nicht}} [[state]]"
   },
   "hint": {
-    "en": "Check the current operational state of the vacuum"
+    "en": "Check the current operational state of the vacuum",
+    "nl": "Controleert de huidige bedrijfsstatus van de stofzuiger",
+    "de": "Prüft den aktuellen Betriebszustand des Saugroboters"
   },
   "args": [
     {
@@ -18,24 +24,24 @@
       "name": "state",
       "type": "dropdown",
       "values": [
-        { "id": "sweeping", "title": { "en": "Sweeping" } },
-        { "id": "idle", "title": { "en": "Idle" } },
-        { "id": "paused", "title": { "en": "Paused" } },
-        { "id": "error", "title": { "en": "Error" } },
-        { "id": "returning", "title": { "en": "Returning" } },
-        { "id": "charging", "title": { "en": "Charging" } },
-        { "id": "mopping", "title": { "en": "Mopping" } },
-        { "id": "drying", "title": { "en": "Drying" } },
-        { "id": "washing", "title": { "en": "Washing" } },
-        { "id": "sweeping_and_mopping", "title": { "en": "Sweeping & Mopping" } },
-        { "id": "auto_emptying", "title": { "en": "Emptying dust bin" } },
-        { "id": "fast_mapping", "title": { "en": "Fast mapping" } },
-        { "id": "spot_cleaning", "title": { "en": "Spot cleaning" } },
-        { "id": "shortcut", "title": { "en": "Shortcut" } },
-        { "id": "monitoring", "title": { "en": "Monitoring" } },
-        { "id": "sanitizing", "title": { "en": "Sanitizing" } },
-        { "id": "remote_control", "title": { "en": "Remote control" } },
-        { "id": "draining", "title": { "en": "Draining" } }
+        { "id": "sweeping", "title": { "en": "Sweeping", "nl": "Stofzuigen", "de": "Saugen" } },
+        { "id": "idle", "title": { "en": "Idle", "nl": "Stand-by", "de": "Standby" } },
+        { "id": "paused", "title": { "en": "Paused", "nl": "Gepauzeerd", "de": "Pausiert" } },
+        { "id": "error", "title": { "en": "Error", "nl": "Fout", "de": "Fehler" } },
+        { "id": "returning", "title": { "en": "Returning", "nl": "Terugkeren naar basisstation", "de": "Rückkehr zur Basisstation" } },
+        { "id": "charging", "title": { "en": "Charging", "nl": "Opladen", "de": "Laden" } },
+        { "id": "mopping", "title": { "en": "Mopping", "nl": "Dweilen", "de": "Wischen" } },
+        { "id": "drying", "title": { "en": "Drying", "nl": "Drogen", "de": "Trocknung" } },
+        { "id": "washing", "title": { "en": "Washing", "nl": "Dweil wassen", "de": "Mopp-Reinigung" } },
+        { "id": "sweeping_and_mopping", "title": { "en": "Sweeping & Mopping", "nl": "Stofzuigen en dweilen", "de": "Staubsaugen und Wischen" } },
+        { "id": "auto_emptying", "title": { "en": "Emptying dust bin", "nl": "Automatisch legen", "de": "Automatische Entleerung" } },
+        { "id": "fast_mapping", "title": { "en": "Fast mapping", "nl": "Snel in kaart brengen", "de": "Schnelle Kartierung" } },
+        { "id": "spot_cleaning", "title": { "en": "Spot cleaning", "nl": "Gedeeltelijke reiniging", "de": "Partielle Reinigung" } },
+        { "id": "shortcut", "title": { "en": "Shortcut", "nl": "Snelkoppeling", "de": "Kurzbefehl" } },
+        { "id": "monitoring", "title": { "en": "Monitoring", "nl": "Camerabewaking", "de": "Kameraüberwachung" } },
+        { "id": "sanitizing", "title": { "en": "Sanitizing", "nl": "Ontsmetten", "de": "Desinfizieren" } },
+        { "id": "remote_control", "title": { "en": "Remote control", "nl": "Bediening op afstand", "de": "Fernsteuerung" } },
+        { "id": "draining", "title": { "en": "Draining", "nl": "Water afvoeren", "de": "Wasserableitung" } }
       ]
     }
   ]

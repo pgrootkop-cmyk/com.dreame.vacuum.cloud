@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Dust bag !{{is|is not}} full"
+    "en": "Dust bag !{{is|is not}} full",
+    "nl": "Stofzak !{{is|is niet}} vol",
+    "de": "Staubbeutel !{{ist|ist nicht}} voll"
   },
   "titleFormatted": {
-    "en": "Dust bag !{{is|is not}} full"
+    "en": "Dust bag !{{is|is not}} full",
+    "nl": "Stofzak !{{is|is niet}} vol",
+    "de": "Staubbeutel !{{ist|ist nicht}} voll"
   },
   "hint": {
-    "en": "Check if the dust bag is full"
+    "en": "Check if the dust bag is full",
+    "nl": "Controleert of de stofzak vol is",
+    "de": "Prüft, ob der Staubbeutel voll ist"
   },
   "args": [
     {

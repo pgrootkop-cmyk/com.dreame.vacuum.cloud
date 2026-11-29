@@ -1,19 +1,27 @@
 {
   "title": {
-    "en": "Cleaning time changed"
+    "en": "Cleaning time changed",
+    "nl": "Schoonmaaktijd is veranderd",
+    "de": "Reinigungszeit hat sich geändert"
   },
   "hint": {
-    "en": "Triggers when the cleaning time (in minutes) changes."
+    "en": "Triggers when the cleaning time (in minutes) changes.",
+    "nl": "Wordt geactiveerd wanneer de schoonmaaktijd (in minuten) verandert.",
+    "de": "Wird ausgelöst, wenn sich die Reinigungszeit (in Minuten) ändert."
   },
   "tokens": [
     {
       "name": "time",
       "type": "number",
       "title": {
-        "en": "Time (min)"
+        "en": "Time (min)",
+        "nl": "Tijd (min)",
+        "de": "Zeit (min)"
       },
       "example": {
-        "en": "120"
+        "en": "120",
+        "nl": "120",
+        "de": "120"
       }
     }
   ],

@@ -1,13 +1,13 @@
 {
   "type": "enum",
-  "title": { "en": "Auto Empty" },
+  "title": { "en": "Auto Empty", "nl": "Automatisch legen", "de": "Automatische Entleerung" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "values": [
-    { "id": "idle", "title": { "en": "Idle" } },
-    { "id": "active", "title": { "en": "Emptying" } },
-    { "id": "not_performed", "title": { "en": "Not Performed" } },
-    { "id": "returning", "title": { "en": "Returning to Empty" } }
+    { "id": "idle", "title": { "en": "Idle", "nl": "Stand-by", "de": "Standby" } },
+    { "id": "active", "title": { "en": "Emptying", "nl": "Legen", "de": "Entleerung" } },
+    { "id": "not_performed", "title": { "en": "Not Performed", "nl": "Niet uitgevoerd", "de": "Nicht durchgeführt" } },
+    { "id": "returning", "title": { "en": "Returning to Empty", "nl": "Terugkeren om te legen", "de": "Rückkehr zur Entleerung" } }
   ]
 }

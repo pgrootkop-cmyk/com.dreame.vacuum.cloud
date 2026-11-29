@@ -1,19 +1,25 @@
 {
   "title": {
-    "en": "Room cleaning started"
+    "en": "Room cleaning started",
+    "nl": "Schoonmaken van kamer gestart",
+    "de": "Raumreinigung gestartet"
   },
   "titleFormatted": {
-    "en": "[[room]] cleaning started"
+    "en": "[[room]] cleaning started",
+    "nl": "Schoonmaken van [[room]] gestart",
+    "de": "Reinigung von [[room]] gestartet"
   },
   "hint": {
-    "en": "Triggers when the vacuum starts cleaning a specific room"
+    "en": "Triggers when the vacuum starts cleaning a specific room",
+    "nl": "Wordt geactiveerd wanneer de stofzuiger begint met het schoonmaken van een bepaalde kamer",
+    "de": "Wird ausgelöst, wenn der Saugroboter mit der Reinigung eines bestimmten Raums beginnt"
   },
   "tokens": [
     {
       "name": "room_name",
       "type": "string",
-      "title": { "en": "Room name" },
-      "example": { "en": "Living Room" }
+      "title": { "en": "Room name", "nl": "Kamernaam", "de": "Raumname" },
+      "example": { "en": "Living Room", "nl": "Woonkamer", "de": "Wohnzimmer" }
     }
   ],
   "args": [
@@ -26,10 +32,14 @@
       "type": "autocomplete",
       "name": "room",
       "title": {
-        "en": "Room"
+        "en": "Room",
+        "nl": "Kamer",
+        "de": "Raum"
       },
       "placeholder": {
-        "en": "Any room"
+        "en": "Any room",
+        "nl": "Elke kamer",
+        "de": "Beliebiger Raum"
       }
     }
   ]

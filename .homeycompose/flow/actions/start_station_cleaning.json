@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Clean the base station"
+    "en": "Clean the base station",
+    "nl": "Maak het basisstation schoon",
+    "de": "Basisstation reinigen"
   },
   "titleFormatted": {
-    "en": "Clean the base station (washboard)"
+    "en": "Clean the base station (washboard)",
+    "nl": "Maak het basisstation schoon (wasbord)",
+    "de": "Basisstation reinigen (Waschplatte)"
   },
   "hint": {
-    "en": "Start cleaning the washboard of the base station. Only works on docks with a self-wash base."
+    "en": "Start cleaning the washboard of the base station. Only works on docks with a self-wash base.",
+    "nl": "Begint met het schoonmaken van het wasbord van het basisstation. Werkt alleen bij basisstations met zelfreiniging.",
+    "de": "Startet die Reinigung der Waschplatte der Basisstation. Funktioniert nur bei Basisstationen mit Selbstreinigung."
   },
   "args": [
     {

@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Start dock self-clean"
+    "en": "Start dock self-clean",
+    "nl": "Start zelfreiniging van het basisstation",
+    "de": "Selbstreinigung der Basisstation starten"
   },
   "titleFormatted": {
-    "en": "Start dock mop washing cycle"
+    "en": "Start dock mop washing cycle",
+    "nl": "Start de wascyclus voor de dweil in het basisstation",
+    "de": "Mopp-Reinigung in der Basisstation starten"
   },
   "hint": {
-    "en": "Start the dock's mop pad washing cycle"
+    "en": "Start the dock's mop pad washing cycle",
+    "nl": "Start de wascyclus voor de dweilpads in het basisstation",
+    "de": "Startet den Waschzyklus für die Wischpads in der Basisstation"
   },
   "args": [
     {

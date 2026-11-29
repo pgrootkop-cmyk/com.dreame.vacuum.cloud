@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Reset side brush life"
+    "en": "Reset side brush life",
+    "nl": "Reset levensduur zijborstel",
+    "de": "Lebensdauer der Seitenbürste zurücksetzen"
   },
   "titleFormatted": {
-    "en": "Reset side brush life counter"
+    "en": "Reset side brush life counter",
+    "nl": "Reset de levensduurteller van de zijborstel",
+    "de": "Lebensdauerzähler der Seitenbürste zurücksetzen"
   },
   "hint": {
-    "en": "Reset after replacing the side brush"
+    "en": "Reset after replacing the side brush",
+    "nl": "Reset na het vervangen van de zijborstel",
+    "de": "Nach dem Austausch der Seitenbürste zurücksetzen"
   },
   "deprecated": true,
   "args": [

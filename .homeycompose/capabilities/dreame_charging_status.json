@@ -1,6 +1,6 @@
 {
   "type": "string",
-  "title": { "en": "Charging Status" },
+  "title": { "en": "Charging Status", "nl": "Laadstatus", "de": "Ladestatus" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

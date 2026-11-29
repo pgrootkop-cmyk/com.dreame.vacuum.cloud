@@ -1,31 +1,37 @@
 {
   "title": {
-    "en": "Zone cleaning finished"
+    "en": "Zone cleaning finished",
+    "nl": "Schoonmaken van zone voltooid",
+    "de": "Zonenreinigung abgeschlossen"
   },
   "titleFormatted": {
-    "en": "Zone [[zone]] cleaning finished"
+    "en": "Zone [[zone]] cleaning finished",
+    "nl": "Schoonmaken van zone [[zone]] voltooid",
+    "de": "Reinigung von Zone [[zone]] abgeschlossen"
   },
   "hint": {
-    "en": "Triggers when the vacuum finishes zone cleaning. Optionally filter by zone name (only works for zones started via Flow cards)."
+    "en": "Triggers when the vacuum finishes zone cleaning. Optionally filter by zone name (only works for zones started via Flow cards).",
+    "nl": "Wordt geactiveerd wanneer de stofzuiger klaar is met het schoonmaken van een zone. Filter optioneel op zonenaam (werkt alleen voor zones die via Flow-kaarten zijn gestart).",
+    "de": "Wird ausgelöst, wenn der Saugroboter eine Zonenreinigung abschließt. Optional nach Zonennamen filtern (funktioniert nur für Zonen, die über Flow-Karten gestartet wurden)."
   },
   "tokens": [
     {
       "name": "zone_name",
       "type": "string",
-      "title": { "en": "Zone name" },
-      "example": { "en": "Under table" }
+      "title": { "en": "Zone name", "nl": "Zonenaam", "de": "Zonenname" },
+      "example": { "en": "Under table", "nl": "Onder de tafel", "de": "Unter dem Tisch" }
     },
     {
       "name": "cleaned_area",
       "type": "number",
-      "title": { "en": "Cleaned area (m\u00B2)" },
-      "example": { "en": "12" }
+      "title": { "en": "Cleaned area (m\u00B2)", "nl": "Schoongemaakt oppervlak (m²)", "de": "Gereinigte Fläche (m²)" },
+      "example": { "en": "12", "nl": "12", "de": "12" }
     },
     {
       "name": "cleaning_time",
       "type": "number",
-      "title": { "en": "Cleaning time (min)" },
-      "example": { "en": "15" }
+      "title": { "en": "Cleaning time (min)", "nl": "Schoonmaaktijd (min)", "de": "Reinigungszeit (min)" },
+      "example": { "en": "15", "nl": "15", "de": "15" }
     }
   ],
   "args": [
@@ -38,10 +44,14 @@
       "type": "autocomplete",
       "name": "zone",
       "title": {
-        "en": "Zone"
+        "en": "Zone",
+        "nl": "Zone",
+        "de": "Zone"
       },
       "placeholder": {
-        "en": "Any zone"
+        "en": "Any zone",
+        "nl": "Elke zone",
+        "de": "Beliebige Zone"
       }
     }
   ]

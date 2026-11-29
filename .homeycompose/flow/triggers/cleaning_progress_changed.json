@@ -1,19 +1,27 @@
 {
   "title": {
-    "en": "Cleaning progress changed"
+    "en": "Cleaning progress changed",
+    "nl": "Schoonmaakvoortgang is veranderd",
+    "de": "Reinigungsfortschritt hat sich geändert"
   },
   "hint": {
-    "en": "Triggers when the cleaning progress percentage changes."
+    "en": "Triggers when the cleaning progress percentage changes.",
+    "nl": "Wordt geactiveerd wanneer het voortgangspercentage van het schoonmaken verandert.",
+    "de": "Wird ausgelöst, wenn sich der Reinigungsfortschritt in Prozent ändert."
   },
   "tokens": [
     {
       "name": "progress",
       "type": "number",
       "title": {
-        "en": "Progress (%)"
+        "en": "Progress (%)",
+        "nl": "Voortgang (%)",
+        "de": "Fortschritt (%)"
       },
       "example": {
-        "en": "42"
+        "en": "42",
+        "nl": "42",
+        "de": "42"
       }
     }
   ],

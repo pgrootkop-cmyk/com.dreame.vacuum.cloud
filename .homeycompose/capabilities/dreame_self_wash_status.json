@@ -1,18 +1,18 @@
 {
   "type": "enum",
-  "title": { "en": "Dock Status" },
+  "title": { "en": "Dock Status", "nl": "Status basisstation", "de": "Status der Basisstation" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "values": [
-    { "id": "idle", "title": { "en": "Idle" } },
-    { "id": "washing", "title": { "en": "Washing Mops" } },
-    { "id": "drying", "title": { "en": "Drying" } },
-    { "id": "returning_to_wash", "title": { "en": "Returning to Wash" } },
-    { "id": "paused", "title": { "en": "Paused" } },
-    { "id": "clean_add_water", "title": { "en": "Add Water" } },
-    { "id": "adding_water", "title": { "en": "Adding Water" } },
-    { "id": "returning_to_drain", "title": { "en": "Returning to Drain" } },
-    { "id": "returning_for_dry_mop", "title": { "en": "Returning to Wet the Mop" } }
+    { "id": "idle", "title": { "en": "Idle", "nl": "Stand-by", "de": "Standby" } },
+    { "id": "washing", "title": { "en": "Washing Mops", "nl": "Dweil wassen", "de": "Mopp-Reinigung" } },
+    { "id": "drying", "title": { "en": "Drying", "nl": "Drogen", "de": "Trocknung" } },
+    { "id": "returning_to_wash", "title": { "en": "Returning to Wash", "nl": "Terugkeren om te wassen", "de": "Rückkehr zum Reinigen" } },
+    { "id": "paused", "title": { "en": "Paused", "nl": "Gepauzeerd", "de": "Pausiert" } },
+    { "id": "clean_add_water", "title": { "en": "Add Water", "nl": "Water bijvullen", "de": "Wasser nachfüllen" } },
+    { "id": "adding_water", "title": { "en": "Adding Water", "nl": "Water wordt bijgevuld", "de": "Wasser wird nachgefüllt" } },
+    { "id": "returning_to_drain", "title": { "en": "Returning to Drain", "nl": "Terugkeren voor waterafvoer", "de": "Rückkehr zur Wasserableitung" } },
+    { "id": "returning_for_dry_mop", "title": { "en": "Returning to Wet the Mop", "nl": "Terugkeren om de dweil te bevochtigen", "de": "Rückkehr zum Befeuchten des Mopps" } }
   ]
 }

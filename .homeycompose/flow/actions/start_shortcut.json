@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Run a shortcut"
+    "en": "Run a shortcut",
+    "nl": "Voer een snelkoppeling uit",
+    "de": "Einen Kurzbefehl ausführen"
   },
   "titleFormatted": {
-    "en": "Run shortcut [[shortcut]]"
+    "en": "Run shortcut [[shortcut]]",
+    "nl": "Voer snelkoppeling [[shortcut]] uit",
+    "de": "Kurzbefehl [[shortcut]] ausführen"
   },
   "hint": {
-    "en": "Run a shortcut configured in the Dreame Home app. Shortcuts appear automatically after they are created in the Dreame app."
+    "en": "Run a shortcut configured in the Dreame Home app. Shortcuts appear automatically after they are created in the Dreame app.",
+    "nl": "Voert een snelkoppeling uit die in de Dreame Home-app is ingesteld. Snelkoppelingen verschijnen automatisch nadat ze in de Dreame-app zijn aangemaakt.",
+    "de": "Führt einen Kurzbefehl aus, der in der Dreame-Home-App eingerichtet ist. Kurzbefehle erscheinen automatisch, nachdem sie in der Dreame-App erstellt wurden."
   },
   "highlight": true,
   "args": [
@@ -19,10 +25,14 @@
       "type": "autocomplete",
       "name": "shortcut",
       "title": {
-        "en": "Shortcut"
+        "en": "Shortcut",
+        "nl": "Snelkoppeling",
+        "de": "Kurzbefehl"
       },
       "placeholder": {
-        "en": "Search shortcuts..."
+        "en": "Search shortcuts...",
+        "nl": "Zoek snelkoppelingen...",
+        "de": "Kurzbefehle suchen..."
       }
     }
   ]

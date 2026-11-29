@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Clean multiple rooms"
+    "en": "Clean multiple rooms",
+    "nl": "Maak meerdere kamers schoon",
+    "de": "Mehrere Räume reinigen"
   },
   "titleFormatted": {
-    "en": "Clean rooms [[rooms]] in [[mode]] mode, [[suction]] suction, [[water]] water, [[repeats]]x"
+    "en": "Clean rooms [[rooms]] in [[mode]] mode, [[suction]] suction, [[water]] water, [[repeats]]x",
+    "nl": "Maak kamers [[rooms]] schoon: modus [[mode]], zuigkracht [[suction]], water [[water]], [[repeats]]x",
+    "de": "Räume [[rooms]] reinigen: Modus [[mode]], Saugleistung [[suction]], Wasser [[water]], [[repeats]]x"
   },
   "hint": {
-    "en": "Clean several rooms in one run. Pick a single room, a room pair or 'All rooms'; each pick replaces the previous one."
+    "en": "Clean several rooms in one run. Pick a single room, a room pair or 'All rooms'; each pick replaces the previous one.",
+    "nl": "Maakt meerdere kamers in één keer schoon. Kies één kamer, een kamerpaar of 'Alle kamers'; elke keuze vervangt de vorige.",
+    "de": "Reinigt mehrere Räume auf einmal. Wähle einen einzelnen Raum, ein Raumpaar oder „Alle Räume“; jede Auswahl ersetzt die vorherige."
   },
   "deprecated": true,
   "args": [
@@ -19,47 +25,63 @@
       "type": "autocomplete",
       "name": "rooms",
       "title": {
-        "en": "Rooms"
+        "en": "Rooms",
+        "nl": "Kamers",
+        "de": "Räume"
       },
       "placeholder": {
-        "en": "Search rooms..."
+        "en": "Search rooms...",
+        "nl": "Zoek kamers...",
+        "de": "Räume suchen..."
       }
     },
     {
       "type": "dropdown",
       "name": "mode",
       "title": {
-        "en": "Cleaning mode"
+        "en": "Cleaning mode",
+        "nl": "Schoonmaakmodus",
+        "de": "Reinigungsmodus"
       },
       "values": [
         {
           "id": "current",
           "title": {
-            "en": "Current setting"
+            "en": "Current setting",
+            "nl": "Huidige instelling",
+            "de": "Aktuelle Einstellung"
           }
         },
         {
           "id": "sweeping",
           "title": {
-            "en": "Sweeping"
+            "en": "Sweeping",
+            "nl": "Stofzuigen",
+            "de": "Saugen"
           }
         },
         {
           "id": "mopping",
           "title": {
-            "en": "Mopping"
+            "en": "Mopping",
+            "nl": "Dweilen",
+            "de": "Wischen"
           }
         },
         {
           "id": "sweeping_and_mopping",
           "title": {
-            "en": "Sweeping & Mopping"
+            "en": "Sweeping & Mopping",
+            "nl": "Stofzuigen en dweilen",
+            "de": "Staubsaugen und Wischen"
           }
         },
         {
           "id": "mopping_after_sweeping",
           "title": {
-            "en": "Vacuum then Mop"
+            "en": "Vacuum then Mop",
+            "nl": "Dweilen na stofzuigen",
+            "de": "Wischen nach dem Saugen"
           }
         }
       ]
@@ -68,31 +90,41 @@
       "type": "dropdown",
       "name": "suction",
       "title": {
-        "en": "Suction"
+        "en": "Suction",
+        "nl": "Zuigkracht",
+        "de": "Saugleistung"
       },
       "values": [
         {
           "id": "quiet",
           "title": {
-            "en": "Quiet"
+            "en": "Quiet",
+            "nl": "Stil",
+            "de": "Leise"
           }
         },
         {
           "id": "standard",
           "title": {
-            "en": "Standard"
+            "en": "Standard",
+            "nl": "Standaard",
+            "de": "Standard"
           }
         },
         {
           "id": "strong",
           "title": {
-            "en": "Strong"
+            "en": "Strong",
+            "nl": "Sterk",
+            "de": "Stark"
           }
         },
         {
           "id": "turbo",
           "title": {
-            "en": "Turbo"
+            "en": "Turbo",
+            "nl": "Turbo",
+            "de": "Turbo"
           }
         }
       ]
@@ -101,25 +133,33 @@
       "type": "dropdown",
       "name": "water",
       "title": {
-        "en": "Water Volume"
+        "en": "Water Volume",
+        "nl": "Waterniveau",
+        "de": "Wassermenge"
       },
       "values": [
         {
           "id": "low",
           "title": {
-            "en": "Low"
+            "en": "Low",
+            "nl": "Laag",
+            "de": "Niedrig"
           }
         },
         {
           "id": "medium",
           "title": {
-            "en": "Medium"
+            "en": "Medium",
+            "nl": "Gemiddeld",
+            "de": "Mittel"
           }
         },
         {
           "id": "high",
           "title": {
-            "en": "High"
+            "en": "High",
+            "nl": "Hoog",
+            "de": "Hoch"
           }
         }
       ]
@@ -128,7 +168,9 @@
       "type": "number",
       "name": "repeats",
       "title": {
-        "en": "Repeats"
+        "en": "Repeats",
+        "nl": "Herhalingen",
+        "de": "Wiederholungen"
       },
       "min": 1,
       "max": 3,

@@ -1,26 +1,32 @@
 {
   "title": {
-    "en": "Cleaning started"
+    "en": "Cleaning started",
+    "nl": "Schoonmaken gestart",
+    "de": "Reinigung gestartet"
   },
   "titleFormatted": {
-    "en": "Cleaning started"
+    "en": "Cleaning started",
+    "nl": "Schoonmaken gestart",
+    "de": "Reinigung gestartet"
   },
   "hint": {
-    "en": "Triggers when the vacuum starts a cleaning task."
+    "en": "Triggers when the vacuum starts a cleaning task.",
+    "nl": "Wordt geactiveerd wanneer de stofzuiger een schoonmaaktaak start.",
+    "de": "Wird ausgelöst, wenn der Saugroboter eine Reinigung startet."
   },
   "highlight": true,
   "tokens": [
     {
       "name": "rooms",
       "type": "string",
-      "title": { "en": "Rooms" },
-      "example": { "en": "Kitchen, Hall" }
+      "title": { "en": "Rooms", "nl": "Kamers", "de": "Räume" },
+      "example": { "en": "Kitchen, Hall", "nl": "Keuken, Hal", "de": "Küche, Flur" }
     },
     {
       "name": "mode",
       "type": "string",
-      "title": { "en": "Cleaning mode" },
-      "example": { "en": "Vacuum and mop" }
+      "title": { "en": "Cleaning mode", "nl": "Schoonmaakmodus", "de": "Reinigungsmodus" },
+      "example": { "en": "Vacuum and mop", "nl": "Stofzuigen en dweilen", "de": "Staubsaugen und Wischen" }
     }
   ],
   "args": [

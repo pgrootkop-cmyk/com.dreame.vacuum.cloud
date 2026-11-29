@@ -1,6 +1,6 @@
 {
   "type": "boolean",
-  "title": { "en": "Carpet Boost" },
+  "title": { "en": "Carpet Boost", "nl": "Tapijtboost", "de": "Teppich-Boost" },
   "getable": true,
   "setable": true,
   "uiComponent": "toggle",

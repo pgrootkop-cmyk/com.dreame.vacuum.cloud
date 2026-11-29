@@ -1,19 +1,25 @@
 {
   "title": {
-    "en": "A warning occurred"
+    "en": "A warning occurred",
+    "nl": "Er is een waarschuwing gemeld",
+    "de": "Eine Warnung ist aufgetreten"
   },
   "titleFormatted": {
-    "en": "A warning occurred"
+    "en": "A warning occurred",
+    "nl": "Er is een waarschuwing gemeld",
+    "de": "Eine Warnung ist aufgetreten"
   },
   "hint": {
-    "en": "Triggers when the vacuum reports a warning, such as a full dust bag."
+    "en": "Triggers when the vacuum reports a warning, such as a full dust bag.",
+    "nl": "Wordt geactiveerd wanneer de stofzuiger een waarschuwing meldt, zoals een volle stofzak.",
+    "de": "Wird ausgelöst, wenn der Saugroboter eine Warnung meldet, zum Beispiel einen vollen Staubbeutel."
   },
   "tokens": [
     {
       "name": "warning",
       "type": "string",
-      "title": { "en": "Warning" },
-      "example": { "en": "Dust bag full" }
+      "title": { "en": "Warning", "nl": "Waarschuwing", "de": "Warnung" },
+      "example": { "en": "Dust bag full", "nl": "Stofzak vol", "de": "Staubbeutel voll" }
     }
   ],
   "args": [

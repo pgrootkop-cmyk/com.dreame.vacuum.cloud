@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Set mop pressure"
+    "en": "Set mop pressure",
+    "nl": "Stel de dweildruk in",
+    "de": "Wischdruck einstellen"
   },
   "titleFormatted": {
-    "en": "Set mop pressure to [[pressure]]"
+    "en": "Set mop pressure to [[pressure]]",
+    "nl": "Stel de dweildruk in op [[pressure]]",
+    "de": "Wischdruck auf [[pressure]] einstellen"
   },
   "hint": {
-    "en": "Change the downward pressure applied by the mop"
+    "en": "Change the downward pressure applied by the mop",
+    "nl": "Wijzigt hoe hard de dweil op de vloer drukt",
+    "de": "Ändert, wie stark der Mopp auf den Boden drückt"
   },
   "args": [
     {
@@ -18,19 +24,25 @@
       "type": "dropdown",
       "name": "pressure",
       "title": {
-        "en": "Pressure"
+        "en": "Pressure",
+        "nl": "Druk",
+        "de": "Druck"
       },
       "values": [
         {
           "id": "light",
           "title": {
-            "en": "Light"
+            "en": "Light",
+            "nl": "Licht",
+            "de": "Leicht"
           }
         },
         {
           "id": "normal",
           "title": {
-            "en": "Normal"
+            "en": "Normal",
+            "nl": "Normaal",
+            "de": "Normal"
           }
         }
       ]

@@ -1,13 +1,15 @@
 {
   "name": {
-    "en": "Vacuum Consumables"
+    "en": "Vacuum Consumables",
+    "nl": "Verbruiksartikelen stofzuiger",
+    "de": "Saugroboter-Verbrauchsmaterial"
   },
   "settings": [
     {
       "id": "allowReset",
       "type": "checkbox",
-      "title": { "en": "Allow resetting parts" },
-      "hint": { "en": "Shows a Reset button for each part. A reset needs two taps." },
+      "title": { "en": "Allow resetting parts", "nl": "Resetten van onderdelen toestaan", "de": "Zurücksetzen von Teilen erlauben" },
+      "hint": { "en": "Shows a Reset button for each part. A reset needs two taps.", "nl": "Toont bij elk onderdeel een knop Resetten. Voor een reset tik je twee keer.", "de": "Zeigt für jedes Teil eine Schaltfläche „Zurücksetzen“. Zum Zurücksetzen zweimal tippen." },
       "value": false
     }
   ],

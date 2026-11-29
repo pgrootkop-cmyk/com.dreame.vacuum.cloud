@@ -1,12 +1,12 @@
 {
   "type": "enum",
-  "title": { "en": "Water Volume" },
+  "title": { "en": "Water Volume", "nl": "Waterniveau", "de": "Wassermenge" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "low", "title": { "en": "Low" } },
-    { "id": "medium", "title": { "en": "Medium" } },
-    { "id": "high", "title": { "en": "High" } }
+    { "id": "low", "title": { "en": "Low", "nl": "Laag", "de": "Niedrig" } },
+    { "id": "medium", "title": { "en": "Medium", "nl": "Gemiddeld", "de": "Mittel" } },
+    { "id": "high", "title": { "en": "High", "nl": "Hoog", "de": "Hoch" } }
   ]
 }

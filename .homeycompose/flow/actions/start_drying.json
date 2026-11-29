@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Start mop drying"
+    "en": "Start mop drying",
+    "nl": "Start het drogen van de dweil",
+    "de": "Mopp-Trocknung starten"
   },
   "titleFormatted": {
-    "en": "Start hot air mop drying"
+    "en": "Start hot air mop drying",
+    "nl": "Start het drogen van de dweil met warme lucht",
+    "de": "Mopp-Trocknung mit Heißluft starten"
   },
   "hint": {
-    "en": "Start the dock's hot air drying cycle"
+    "en": "Start the dock's hot air drying cycle",
+    "nl": "Start de droogcyclus met warme lucht van het basisstation",
+    "de": "Startet den Heißluft-Trocknungszyklus der Basisstation"
   },
   "args": [
     {

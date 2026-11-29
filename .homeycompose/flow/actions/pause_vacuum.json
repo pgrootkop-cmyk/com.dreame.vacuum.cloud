@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Pause the vacuum"
+    "en": "Pause the vacuum",
+    "nl": "Pauzeer de stofzuiger",
+    "de": "Saugroboter pausieren"
   },
   "titleFormatted": {
-    "en": "Pause the vacuum"
+    "en": "Pause the vacuum",
+    "nl": "Pauzeer de stofzuiger",
+    "de": "Saugroboter pausieren"
   },
   "hint": {
-    "en": "Pause the current cleaning task. The vacuum stays in place and can be resumed."
+    "en": "Pause the current cleaning task. The vacuum stays in place and can be resumed.",
+    "nl": "Pauzeert de huidige schoonmaaktaak. De stofzuiger blijft staan en kan het schoonmaken later hervatten.",
+    "de": "Pausiert die laufende Reinigung. Der Saugroboter bleibt stehen und kann die Reinigung später fortsetzen."
   },
   "highlight": true,
   "args": [

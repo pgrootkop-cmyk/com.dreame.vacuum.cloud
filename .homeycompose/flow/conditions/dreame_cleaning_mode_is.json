@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Cleaning mode !{{is|is not}} ..."
+    "en": "Cleaning mode !{{is|is not}} ...",
+    "nl": "Schoonmaakmodus !{{is|is niet}} ...",
+    "de": "Reinigungsmodus !{{ist|ist nicht}} ..."
   },
   "titleFormatted": {
-    "en": "Cleaning mode !{{is|is not}} [[mode]]"
+    "en": "Cleaning mode !{{is|is not}} [[mode]]",
+    "nl": "Schoonmaakmodus !{{is|is niet}} [[mode]]",
+    "de": "Reinigungsmodus !{{ist|ist nicht}} [[mode]]"
   },
   "hint": {
-    "en": "Check the current cleaning mode"
+    "en": "Check the current cleaning mode",
+    "nl": "Controleert de huidige schoonmaakmodus",
+    "de": "Prüft den aktuellen Reinigungsmodus"
   },
   "args": [
     {
@@ -18,31 +24,41 @@
       "type": "dropdown",
       "name": "mode",
       "title": {
-        "en": "Mode"
+        "en": "Mode",
+        "nl": "Modus",
+        "de": "Modus"
       },
       "values": [
         {
           "id": "sweeping",
           "title": {
-            "en": "Sweeping"
+            "en": "Sweeping",
+            "nl": "Stofzuigen",
+            "de": "Saugen"
           }
         },
         {
           "id": "mopping",
           "title": {
-            "en": "Mopping"
+            "en": "Mopping",
+            "nl": "Dweilen",
+            "de": "Wischen"
           }
         },
         {
           "id": "sweeping_and_mopping",
           "title": {
-            "en": "Sweeping & Mopping"
+            "en": "Sweeping & Mopping",
+            "nl": "Stofzuigen en dweilen",
+            "de": "Staubsaugen und Wischen"
           }
         },
         {
           "id": "mopping_after_sweeping",
           "title": {
-            "en": "Vacuum then Mop"
+            "en": "Vacuum then Mop",
+            "nl": "Dweilen na stofzuigen",
+            "de": "Wischen nach dem Saugen"
           }
         }
       ]

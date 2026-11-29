@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Refresh map and rooms"
+    "en": "Refresh map and rooms",
+    "nl": "Vernieuw kaart en kamers",
+    "de": "Karte und Räume aktualisieren"
   },
   "titleFormatted": {
-    "en": "Refresh map and rooms"
+    "en": "Refresh map and rooms",
+    "nl": "Vernieuw kaart en kamers",
+    "de": "Karte und Räume aktualisieren"
   },
   "hint": {
-    "en": "Load the map from the vacuum again and update the room list, for example after you changed rooms in the Dreame app."
+    "en": "Load the map from the vacuum again and update the room list, for example after you changed rooms in the Dreame app.",
+    "nl": "Laadt de kaart opnieuw van de stofzuiger en werkt de kamerlijst bij, bijvoorbeeld nadat je kamers hebt aangepast in de Dreame-app.",
+    "de": "Lädt die Karte erneut vom Saugroboter und aktualisiert die Raumliste, zum Beispiel nachdem du Räume in der Dreame-App geändert hast."
   },
   "args": [
     {

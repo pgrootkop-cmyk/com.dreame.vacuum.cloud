@@ -1,9 +1,13 @@
 {
   "title": {
-    "en": "Clear the current warning"
+    "en": "Clear the current warning",
+    "nl": "Wis de huidige waarschuwing",
+    "de": "Aktuelle Warnung löschen"
   },
   "hint": {
-    "en": "Dismiss the current warning, such as a full dust bag. Errors clear once the problem is fixed."
+    "en": "Dismiss the current warning, such as a full dust bag. Errors clear once the problem is fixed.",
+    "nl": "Wist de huidige waarschuwing, zoals een volle stofzak. Fouten verdwijnen zodra het probleem is opgelost.",
+    "de": "Verwirft die aktuelle Warnung, zum Beispiel bei einem vollen Staubbeutel. Fehler verschwinden, sobald das Problem behoben ist."
   },
   "args": [
     {

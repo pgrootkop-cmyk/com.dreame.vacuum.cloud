@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Set volume"
+    "en": "Set volume",
+    "nl": "Stel het volume in",
+    "de": "Lautstärke einstellen"
   },
   "titleFormatted": {
-    "en": "Set volume to [[volume]]%"
+    "en": "Set volume to [[volume]]%",
+    "nl": "Stel het volume in op [[volume]]%",
+    "de": "Lautstärke auf [[volume]] % einstellen"
   },
   "hint": {
-    "en": "Change the speaker volume of the vacuum"
+    "en": "Change the speaker volume of the vacuum",
+    "nl": "Wijzigt het luidsprekervolume van de stofzuiger",
+    "de": "Ändert die Lautsprecherlautstärke des Saugroboters"
   },
   "args": [
     {
@@ -18,7 +24,9 @@
       "type": "number",
       "name": "volume",
       "title": {
-        "en": "Volume"
+        "en": "Volume",
+        "nl": "Volume",
+        "de": "Lautstärke"
       },
       "min": 0,
       "max": 100,

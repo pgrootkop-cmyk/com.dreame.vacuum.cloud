@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Vacuum !{{has|has no}} error"
+    "en": "Vacuum !{{has|has no}} error",
+    "nl": "Stofzuiger heeft !{{een|geen}} fout",
+    "de": "Saugroboter hat !{{einen|keinen}} Fehler"
   },
   "titleFormatted": {
-    "en": "Vacuum !{{has|has no}} error"
+    "en": "Vacuum !{{has|has no}} error",
+    "nl": "Stofzuiger heeft !{{een|geen}} fout",
+    "de": "Saugroboter hat !{{einen|keinen}} Fehler"
   },
   "hint": {
-    "en": "Check if the vacuum has an active error"
+    "en": "Check if the vacuum has an active error",
+    "nl": "Controleert of de stofzuiger een actieve fout heeft",
+    "de": "Prüft, ob der Saugroboter einen aktiven Fehler hat"
   },
   "args": [
     {
