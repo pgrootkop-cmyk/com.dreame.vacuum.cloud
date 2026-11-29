@@ -98,5 +98,10 @@
     "en": "Fixes from the first test round\n\n- Deleting zones and waypoints works again on Android: tap × and then Delete.\n- Every room shows the settings a clean will use, also when the room has no defaults of its own.\n- Drawing a zone or placing a waypoint scrolls to the map.\n- Small layout fixes in the app settings.\n- Uses less memory.",
     "nl": "Verbeteringen uit de eerste testronde\n\n- Zones en waypoints verwijderen werkt weer op Android: tik op × en daarna op Verwijderen.\n- Elke kamer toont de instellingen waarmee wordt schoongemaakt, ook als de kamer geen eigen standaardinstellingen heeft.\n- Bij het tekenen van een zone of het plaatsen van een waypoint scrolt de pagina naar de kaart.\n- Kleine verbeteringen in de opmaak van de app-instellingen.\n- Gebruikt minder geheugen.",
     "de": "Korrekturen aus der ersten Testrunde\n\n- Zonen und Wegpunkte lassen sich unter Android wieder löschen: auf × und dann auf Löschen tippen.\n- Jeder Raum zeigt die Einstellungen, mit denen gereinigt wird, auch wenn der Raum keine eigenen Standardeinstellungen hat.\n- Beim Zeichnen einer Zone oder Setzen eines Wegpunkts scrollt die Seite zur Karte.\n- Kleine Layout-Korrekturen in den App-Einstellungen.\n- Braucht weniger Arbeitsspeicher."
+  },
+  "1.1.2": {
+    "en": "Waypoints: \"Waypoint reached\" and \"stop there\" only when the robot really is at the waypoint. If it cannot get there (for example \"Cleaning route is blocked\"), it is no longer stopped at the dock.",
+    "nl": "Waypoints: 'Waypoint bereikt' en 'daar stoppen' alleen als de robot echt bij het waypoint is. Kan hij er niet komen (bijvoorbeeld 'Schoonmaakroute geblokkeerd'), dan wordt hij niet meer bij het basisstation gestopt.",
+    "de": "Wegpunkte: „Wegpunkt erreicht“ und „dort anhalten“ nur, wenn der Roboter wirklich am Wegpunkt ist. Kommt er nicht hin (zum Beispiel „Reinigungsweg blockiert“), wird er nicht mehr an der Basisstation angehalten."
   }
 }
