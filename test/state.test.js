@@ -138,3 +138,8 @@ test('error override away from the dock only', () => {
   assert.strictEqual(S.deriveHomeyState({ state: 13, hasError: true, chargingStatus: 3 }), 'charging');
   assert.strictEqual(S.deriveOperationalState({ state: 13, hasError: true, chargingStatus: 3 }), 'charging');
 });
+
+test('washing paused (21) is a paused job at the dock, not washing (Tasshack vacuum.py)', () => {
+  assert.strictEqual(S.deriveOperationalState({ state: 21 }), 'paused');
+  assert.strictEqual(S.deriveHomeyState({ state: 21 }), 'docked');
+});
