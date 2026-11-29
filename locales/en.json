@@ -21,10 +21,6 @@
       "show_password": "Show password"
     }
   },
-  "settings": {
-    "poll_interval": "Poll interval",
-    "country": "Server region"
-  },
   "common": {
     "loading": "Loading…",
     "save": "Save",
@@ -184,8 +180,6 @@
     },
     "status": {
       "title": "Status",
-      "state": "State",
-      "battery": "Battery",
       "suction": "Suction",
       "mode": "Mode",
       "progress": "Progress",
@@ -203,7 +197,6 @@
       "title": "Rooms",
       "intro": "Rename or hide rooms, and choose how each room is cleaned by default.",
       "empty": "No rooms found yet. Tap Refresh map & rooms above.",
-      "id": "ID __id__",
       "hiddenBadge": "Hidden",
       "originalName": "Dreame name: __name__",
       "name": "Name",
@@ -224,7 +217,6 @@
       "currentSetting": "current setting"
     },
     "consumables": {
-      "title": "Consumables",
       "empty": "No consumable data yet.",
       "partsTitle": "Parts"
     },
@@ -234,14 +226,11 @@
       "allGood": "All parts OK",
       "goToParts": "Show parts",
       "battery": "Battery",
-      "state": "State",
-      "lastClean": "Last clean"
+      "state": "State"
     },
     "index": {
       "roomsOne": "1 room",
       "roomsMany": "__count__ rooms",
-      "partsDueOne": "1 part due",
-      "partsDueMany": "__count__ parts due",
       "partsOk": "Parts OK",
       "zonesOne": "1 zone",
       "zonesMany": "__count__ zones",
@@ -282,8 +271,7 @@
       "statusDetail": "__state__ · __detail__",
       "battery": "Battery __value__%",
       "noRooms": "No rooms found yet. Open the app settings and tap Refresh map & rooms.",
-      "commandFailed": "The command did not go through. Try again.",
-      "robotSettings": "Robot settings"
+      "commandFailed": "The command did not go through. Try again."
     }
   },
   "api": {

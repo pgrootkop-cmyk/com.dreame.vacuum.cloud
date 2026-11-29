@@ -21,10 +21,6 @@
       "show_password": "Wachtwoord tonen"
     }
   },
-  "settings": {
-    "poll_interval": "Ophaalinterval",
-    "country": "Serverregio"
-  },
   "common": {
     "loading": "Laden…",
     "save": "Opslaan",
@@ -184,8 +180,6 @@
     },
     "status": {
       "title": "Status",
-      "state": "Status",
-      "battery": "Accu",
       "suction": "Zuigkracht",
       "mode": "Modus",
       "progress": "Voortgang",
@@ -203,7 +197,6 @@
       "title": "Kamers",
       "intro": "Geef kamers een andere naam of verberg ze, en kies hoe elke kamer standaard wordt schoongemaakt.",
       "empty": "Nog geen kamers gevonden. Tik hierboven op 'Kaart en kamers vernieuwen'.",
-      "id": "ID __id__",
       "hiddenBadge": "Verborgen",
       "originalName": "Naam in Dreame: __name__",
       "name": "Naam",
@@ -224,7 +217,6 @@
       "currentSetting": "huidige instelling"
     },
     "consumables": {
-      "title": "Verbruiksartikelen",
       "empty": "Nog geen gegevens over verbruiksartikelen.",
       "partsTitle": "Onderdelen"
     },
@@ -234,14 +226,11 @@
       "allGood": "Alle onderdelen in orde",
       "goToParts": "Onderdelen tonen",
       "battery": "Accu",
-      "state": "Status",
-      "lastClean": "Laatste beurt"
+      "state": "Status"
     },
     "index": {
       "roomsOne": "1 kamer",
       "roomsMany": "__count__ kamers",
-      "partsDueOne": "1 onderdeel aan de beurt",
-      "partsDueMany": "__count__ onderdelen aan de beurt",
       "partsOk": "Onderdelen in orde",
       "zonesOne": "1 zone",
       "zonesMany": "__count__ zones",
@@ -282,8 +271,7 @@
       "statusDetail": "__state__ · __detail__",
       "battery": "Accu __value__%",
       "noRooms": "Nog geen kamers gevonden. Open de app-instellingen en tik op 'Kaart en kamers vernieuwen'.",
-      "commandFailed": "De opdracht is niet gelukt. Probeer het opnieuw.",
-      "robotSettings": "Robotinstellingen"
+      "commandFailed": "De opdracht is niet gelukt. Probeer het opnieuw."
     }
   },
   "api": {

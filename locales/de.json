@@ -21,10 +21,6 @@
       "show_password": "Passwort anzeigen"
     }
   },
-  "settings": {
-    "poll_interval": "Abfrageintervall",
-    "country": "Serverregion"
-  },
   "common": {
     "loading": "Wird geladen…",
     "save": "Speichern",
@@ -184,8 +180,6 @@
     },
     "status": {
       "title": "Status",
-      "state": "Zustand",
-      "battery": "Batterie",
       "suction": "Saugleistung",
       "mode": "Modus",
       "progress": "Fortschritt",
@@ -203,7 +197,6 @@
       "title": "Räume",
       "intro": "Benenne Räume um oder blende sie aus, und wähle, wie jeder Raum standardmäßig gereinigt wird.",
       "empty": "Noch keine Räume gefunden. Tippe oben auf „Karte und Räume aktualisieren“.",
-      "id": "ID __id__",
       "hiddenBadge": "Ausgeblendet",
       "originalName": "Name in Dreame: __name__",
       "name": "Name",
@@ -224,7 +217,6 @@
       "currentSetting": "aktuelle Einstellung"
     },
     "consumables": {
-      "title": "Verbrauchsmaterialien",
       "empty": "Noch keine Daten zu Verbrauchsmaterialien.",
       "partsTitle": "Teile"
     },
@@ -234,14 +226,11 @@
       "allGood": "Alle Teile in Ordnung",
       "goToParts": "Teile anzeigen",
       "battery": "Batterie",
-      "state": "Status",
-      "lastClean": "Letzte Reinigung"
+      "state": "Status"
     },
     "index": {
       "roomsOne": "1 Raum",
       "roomsMany": "__count__ Räume",
-      "partsDueOne": "1 Teil fällig",
-      "partsDueMany": "__count__ Teile fällig",
       "partsOk": "Teile in Ordnung",
       "zonesOne": "1 Zone",
       "zonesMany": "__count__ Zonen",
@@ -282,8 +271,7 @@
       "statusDetail": "__state__ · __detail__",
       "battery": "Batterie __value__ %",
       "noRooms": "Noch keine Räume gefunden. Öffne die App-Einstellungen und tippe auf „Karte und Räume aktualisieren“.",
-      "commandFailed": "Der Befehl wurde nicht ausgeführt. Versuche es erneut.",
-      "robotSettings": "Robotereinstellungen"
+      "commandFailed": "Der Befehl wurde nicht ausgeführt. Versuche es erneut."
     }
   },
   "api": {
