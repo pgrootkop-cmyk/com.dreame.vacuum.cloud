@@ -1,0 +1,26 @@
+{
+  "title": {
+    "en": "A warning occurred"
+  },
+  "titleFormatted": {
+    "en": "A warning occurred"
+  },
+  "hint": {
+    "en": "Triggers when the vacuum reports a warning, such as a full dust bag."
+  },
+  "tokens": [
+    {
+      "name": "warning",
+      "type": "string",
+      "title": { "en": "Warning" },
+      "example": { "en": "Dust bag full" }
+    }
+  ],
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=vacuum"
+    }
+  ]
+}

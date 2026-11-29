@@ -28,6 +28,16 @@
       "example": {
         "en": "5"
       }
+    },
+    {
+      "name": "hours_left",
+      "type": "number",
+      "title": {
+        "en": "Hours left"
+      },
+      "example": {
+        "en": "30"
+      }
     }
   ],
   "args": [

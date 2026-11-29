@@ -1,0 +1,33 @@
+{
+  "title": {
+    "en": "Cleaning started"
+  },
+  "titleFormatted": {
+    "en": "Cleaning started"
+  },
+  "hint": {
+    "en": "Triggers when the vacuum starts a cleaning task."
+  },
+  "highlight": true,
+  "tokens": [
+    {
+      "name": "rooms",
+      "type": "string",
+      "title": { "en": "Rooms" },
+      "example": { "en": "Kitchen, Hall" }
+    },
+    {
+      "name": "mode",
+      "type": "string",
+      "title": { "en": "Cleaning mode" },
+      "example": { "en": "Vacuum and mop" }
+    }
+  ],
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=vacuum"
+    }
+  ]
+}

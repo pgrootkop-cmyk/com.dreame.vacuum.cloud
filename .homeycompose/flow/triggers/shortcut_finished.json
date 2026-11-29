@@ -1,0 +1,36 @@
+{
+  "title": {
+    "en": "Shortcut finished"
+  },
+  "titleFormatted": {
+    "en": "Shortcut [[shortcut]] finished"
+  },
+  "hint": {
+    "en": "Triggers when a shortcut from the Dreame Home app finishes. Choose 'Any shortcut' to trigger for every shortcut."
+  },
+  "tokens": [
+    {
+      "name": "shortcut",
+      "type": "string",
+      "title": { "en": "Shortcut" },
+      "example": { "en": "Morning clean" }
+    }
+  ],
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=vacuum"
+    },
+    {
+      "type": "autocomplete",
+      "name": "shortcut",
+      "title": {
+        "en": "Shortcut"
+      },
+      "placeholder": {
+        "en": "Any shortcut"
+      }
+    }
+  ]
+}

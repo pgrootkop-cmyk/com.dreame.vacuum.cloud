@@ -5,6 +5,7 @@
   "hint": {
     "en": "Triggers when the vacuum finishes any cleaning task and returns to the dock."
   },
+  "highlight": true,
   "tokens": [
     {
       "name": "cleaned_area",
@@ -17,6 +18,18 @@
       "type": "number",
       "title": { "en": "Cleaning time (min)" },
       "example": { "en": "35" }
+    },
+    {
+      "name": "rooms",
+      "type": "string",
+      "title": { "en": "Rooms" },
+      "example": { "en": "Kitchen, Hall" }
+    },
+    {
+      "name": "mode",
+      "type": "string",
+      "title": { "en": "Cleaning mode" },
+      "example": { "en": "Vacuum and mop" }
     }
   ],
   "args": [
