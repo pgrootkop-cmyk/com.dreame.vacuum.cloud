@@ -8,6 +8,8 @@ Control your Dreame robot vacuum with Homey via the Dreame Home cloud API.
 
 > **Have a Matter-compatible Dreame vacuum?** Try [Dreame Matter Cleaner](https://homey.app/nl-be/app/com.dreame.cleaner.pro/Dreame-Matter-Cleaner/) first — it offers local control without cloud dependency. This app is mainly intended for older or non-Matter Dreame vacuums that can only be controlled via the Dreame Home cloud API.
 
+![The app settings page, and the Rooms, Map and Consumables widgets](.github/assets/overview.png)
+
 ## Usage
 
 1. Install the app from the Homey App Store
@@ -50,7 +52,7 @@ If you signed up using Google, Apple, or another third-party login, you need to 
 | **Errors & Alarms** | Errors and warnings filtered like the Dreame app (no false alarms while docked), Homey alarms for problem, stuck and dust bin full, clean water empty and dirty water full, and a "clear warning" card |
 | **Sensors** | Battery, cleaned area, cleaning time, progress, current room, last clean area/duration, total cleaned area, and the status of the dock, tanks, dust bag and mop pads |
 | **Widgets** | Live map (5 color schemes, robot and charger position), Rooms (pick rooms and start cleaning from the dashboard), Consumables (all parts with time left, optional reset) |
-| **App Settings** | Rendered map per floor, room editor, zone/waypoint editor, status overview, consumables with reset |
+| **App Settings** | Status with the next part due, every room as a care strip (mode, suction, water, passes; tap a symbol to change it), parts with a two-tap reset, the map per floor with numbered rooms, zone/waypoint editor, details |
 | **Real-time updates** | Each vacuum has its own encrypted MQTT connection to Dreame for instant updates, with adaptive polling as a fallback |
 | **Flow Cards** | 47 action cards, 21 condition cards, 23 trigger cards (plus deprecated cards that keep old flows working) |
 
@@ -107,6 +109,14 @@ Different Dreame models (and firmwares) use opposite values for these two modes,
 
 Leave it on **Detect automatically** when adding your vacuum: the app finds the server that holds your account and vacuums. Australian and New Zealand accounts live on the Singapore server, so pick **Singapore** if you choose manually.
 
+**What do the symbols under each room mean?**
+
+Each room has a care strip with four slots: cleaning mode, suction (dots), water (dots) and passes (×N). Full-strength symbols are the room's own defaults. Muted symbols are the robot's current settings, which a room clean uses when the room has no default of its own. A crossed symbol is not used by that mode (no suction when only mopping, no water when only vacuuming). Tap a symbol to change it.
+
+**How do I delete a zone or waypoint?**
+
+In the app settings, tap the × next to it and then **Delete** within 4 seconds. Switching floors is confirmed the same way.
+
 **Can I clean several rooms with one card?**
 
 Yes. In "Clean rooms", "Vacuum rooms" or "Mop rooms", type the room names separated by commas (for example `Kitchen, Hall, Office`) and pick the suggestion that combines them. To pass room names from a tag or variable, use **"Clean rooms by name"**.
@@ -117,7 +127,7 @@ This app is not affiliated with Dreame Technology. The Dreame Home API is revers
 
 ## Reporting Issues
 
-Found a bug or have a feature request? Please open an [issue](https://github.com/pgrootkop-cmyk/com.dreame.vacuum.cloud/issues) and include:
+Found a bug or have a feature request? First try the [test version](https://homey.app/a/com.dreame.vacuum.cloud/test/): it may already fix it. Still there? Open an [issue](https://github.com/pgrootkop-cmyk/com.dreame.vacuum.cloud/issues) or reply in the [forum topic](https://community.homey.app/t/152442), and include:
 
 1. **Your exact vacuum model** (e.g. Dreame X40 Ultra, L20 Ultra, L10 Pro)
 2. **A description of the problem** — what happened and what you expected
