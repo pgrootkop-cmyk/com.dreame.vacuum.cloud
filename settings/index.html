@@ -233,7 +233,6 @@
     .map-wrap { position: relative; min-height: 96px; padding: 10px; text-align: center; background: var(--dl-fill); border-radius: var(--dl-radius); }
     .map-wrap canvas { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 10px; cursor: crosshair; touch-action: none; }
     .map-wrap canvas.default-cursor { cursor: default; touch-action: auto; }
-    .map-toolbar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 10px; }
 
     /* ── Zones and waypoints ── */
     .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
@@ -271,7 +270,7 @@
     .bad { color: var(--dl-danger); }
     @media (prefers-reduced-motion: reduce) {
       .room-body, .cons-row.is-target { animation: none; }
-      .room-summary::after, .cons-fill { transition: none; }
+      .room-chev, .cons-fill { transition: none; }
       .spinner { animation-duration: 2s; }
     }
   </style>
