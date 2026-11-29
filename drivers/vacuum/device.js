@@ -24,6 +24,7 @@ const RELAY_REFRESH_MIN_MS = 5 * 60 * 1000; // at most one watchdog relay read p
 const POLL_OVERRIDE_GRACE_MS = 15 * 60 * 1000; // cache values without a timestamp / unconfirmed writes
 const OPTIMISTIC_HOLD_MS = 60 * 1000; // keep "cleaning" after a start until the robot reports
 const MQTT_AUTH_REFRESH_MIN_MS = 5 * 60 * 1000; // at most one token refresh per refused token
+const RESTORE_RETRY_MS = 60 * 1000; // retry a failed CleanGenius / waypoint restore once
 const MAP_REFRESH_INTERVAL = 10 * 60 * 1000; // map refresh while MQTT is down
 const MAP_IDLE_REFRESH_MS = 6 * 60 * 60 * 1000; // periodic map refresh while idle
 const MAP_AFTER_CLEAN_DELAY_MS = 90 * 1000; // re-read map/rooms after a finished clean
@@ -170,6 +171,7 @@ class DreameVacuumDevice extends Homey.Device {
     this._floorWaypoints = this.getStoreValue('floorWaypoints') || {};
     this._roomSettings = this.getStoreValue('roomSettings') || {};
     this._cgRestore = this.getStoreValue('cgRestore') ?? null;
+    this._restoring = Promise.resolve(); // in-flight restore after a job (start paths wait for it)
     this._optimisticState = null; // { value, at }: state set by a start command
     this._errorTriggersSeeded = false;
     this._lastAuthRefreshAt = 0;
@@ -577,11 +579,10 @@ class DreameVacuumDevice extends Homey.Device {
     if (v === null) return;
     const d = S.decodeCleaningMode(v, this._modeOptions());
     if (d.grouped) this._groupedModeRaw = v;
-    // Idle robots may report a reset value (0) here; only follow it while cleaning, or when we
-    // have no value yet (unchanged v1.0 behaviour that avoids showing the wrong mode while docked)
-    if (d.mode && (this._isCleaning() || !this.getCapabilityValue('dreame_cleaning_mode'))) {
-      await this._set('dreame_cleaning_mode', d.mode);
-    }
+    // Always follow the robot, docked too, like Tasshack (_cleaning_mode_changed): a mode chosen in
+    // the Dreame app must show up here. v1.0 only followed it while cleaning because idle robots
+    // "may report a reset value (0)"; that was never confirmed, and it hid real mode changes.
+    if (d.mode) await this._set('dreame_cleaning_mode', d.mode);
     if (d.grouped && d.washFreq !== null) {
       const freq = d.washFreq === 0 ? 'by_room' : WASH_FREQ_REVERSE[d.washFreq];
       if (freq) await this._set('dreame_mop_wash_frequency', freq);
@@ -610,10 +611,25 @@ class DreameVacuumDevice extends Homey.Device {
     return level > 26 ? 'high' : level < 6 ? 'low' : 'medium';
   }
 
-  /** Carpet cleaning: "ignore" means carpet recognition (4-33) off (Tasshack device.py:8367-8385). */
+  /** The robot's current cleaning mode (decoded 4-23), else the capability. */
+  _currentCleaningMode() {
+    const v = num(this._val('4-23'));
+    const mode = v !== null ? S.decodeCleaningMode(v, this._modeOptions()).mode : null;
+    return mode || this.getCapabilityValue('dreame_cleaning_mode');
+  }
+
+  /** The robot's current suction (4-4), else the capability. */
+  _currentSuction() {
+    return SUCTION_REVERSE[num(this._val('4-4'))] || this.getCapabilityValue('dreame_suction_level');
+  }
+
+  /**
+   * Carpet cleaning: "ignore" means carpet recognition (4-33) off (Tasshack device.py:8367-8385).
+   * Recognition is only on at 1; 3 is "off, carpet boost remembered" (device.py:9463-9467).
+   */
   async _applyCarpetCleaning() {
     const recognition = num(this._val('4-33'));
-    if (recognition === 0 && this._model.carpetOptions.includes('ignore')) {
+    if (recognition !== null && recognition !== 1 && this._model.carpetOptions.includes('ignore')) {
       await this._set('dreame_carpet_cleaning', 'ignore');
       return;
     }
@@ -980,9 +996,10 @@ class DreameVacuumDevice extends Homey.Device {
       }
       case 'waypoint_arrived': {
         const wp = e.waypoint || {};
-        if (e.stopAfter) this._sendStopInPlace('waypoint');
+        const stopped = e.stopAfter ? this._sendStopInPlace('waypoint') : null;
+        // Stop first, then restore the mode, suction and CleanGenius (Tasshack _restore_go_to_zone)
+        this._restoreAfterJob('waypoint', { after: stopped }).catch(() => {});
         this._trigger('waypoint_arrived', { waypoint_name: wp.name || '' }, { waypoint_name: wp.name || '', waypoint_id: wp.id || '' });
-        this._restoreWaypointSettings();
         return;
       }
       case 'session_finished': {
@@ -991,12 +1008,15 @@ class DreameVacuumDevice extends Homey.Device {
         const time = e.cleaningTime || 0;
         const rooms = s.rooms.map(id => this._roomName(id)).join(', ');
         this._logEvent(`cleaning finished (${area} m², ${time} min)`);
+        // Start the restore before the trigger: a flow on "cleaning finished" that starts a new
+        // job waits for it (_prepareStart). A waypoint restore that is still pending (no arrival,
+        // e.g. after an app restart mid-waypoint) is applied here too.
+        this._restoreAfterJob('session').catch(() => {});
         this._trigger('cleaning_finished', {
           cleaned_area: area, cleaning_time: time, rooms, mode: this._modeLabel(s.mode),
         });
         this._set('dreame_last_clean_area', area).catch(() => {});
         this._set('dreame_last_clean_duration', time).catch(() => {});
-        this._restoreCleanGenius().catch(err => this.error('Restore CleanGenius:', err.message));
         this._activeSegments = null;
         this._completedRooms = null;
         // Room names/shapes may have been edited in the Dreame app: re-read the map (GH #59)
@@ -1614,19 +1634,26 @@ class DreameVacuumDevice extends Homey.Device {
     }
   }
 
-  /** Paused-job flags used by start/resume (Tasshack device.py start/resume, #1942). */
+  /** Paused-job flags used by start / resume: Tasshack's predicates (see S.jobFlags). */
   _pausedJob() {
-    const task = num(this._val('4-7'));
-    const status = num(this._val('4-1'));
-    const selfWash = num(this._val('4-25'));
-    const autoEmpty = num(this._val('15-5'));
-    const state = S.normalizeState(this._val('2-1'), { oldStateEnum: this._model.oldStateEnum });
-    return {
-      paused: C.PAUSED_TASKS.has(task) || status === C.STATUS.PAUSED,
-      washingPaused: selfWash === 4 || ((selfWash === 3 || selfWash === 6 || selfWash === 7) && status === C.STATUS.PAUSED),
-      returningToEmptyPaused: autoEmpty === 3 && status === C.STATUS.PAUSED,
-      returningPaused: status === C.STATUS.PAUSED && S.isReturning({ state, status: null }),
-    };
+    return S.jobFlags({
+      state: S.normalizeState(this._val('2-1'), { oldStateEnum: this._model.oldStateEnum }),
+      status: num(this._val('4-1')),
+      taskStatus: num(this._val('4-7')),
+      selfWashStatus: num(this._val('4-25')),
+      autoEmptyStatus: num(this._val('15-5')),
+      chargingStatus: num(this._val('3-2')),
+      battery: num(this._val('3-1')),
+      hasError: this.hasError(),
+      selfWashBase: this._hasSelfWashBase(),
+    });
+  }
+
+  /** Firmware build from the stored version "x.y.z_build" (Tasshack info.version), null if unknown. */
+  _firmwareBuild() {
+    const version = this.getStoreValue('firmwareVersion');
+    const build = version ? Models.firmwareBuild(version) : null;
+    return build && build > 1 ? build : null; // 1 is the "unknown" default
   }
 
   /** Tasshack refuses to start at or below 15 % (10 % on extended-endurance models). */
@@ -1638,23 +1665,59 @@ class DreameVacuumDevice extends Homey.Device {
     }
   }
 
-  /** Start a clean, or resume a paused job (never resets a paused job's settings). */
+  /**
+   * Start a clean, or resume a paused job (never resets a paused job's settings). Same branches
+   * as Tasshack start() (device.py:4478-4505): fast mapping paused -> START_CUSTOM 21; washing or
+   * return-to-wash paused -> start_washing; return to dock / auto-empty paused -> return_to_base.
+   */
   async startCleaning({ source = 'flow' } = {}) {
     const p = this._pausedJob();
-    if (p.washingPaused) return this._station(C.STATION_OP.RESUME_WASH, 'resume washing');
-    if (p.returningToEmptyPaused || p.returningPaused) return this._action(ACTION.CHARGE, [], 'resume return to dock');
+    await this._prepareStart({ resuming: p.resumable });
+    if (p.fastMappingPaused) {
+      return this._action(ACTION.START_CUSTOM, [{ piid: 1, value: C.STATUS.FAST_MAPPING }], 'resume fast mapping');
+    }
+    if (p.washingPaused || p.returningToWashPaused) return this._resumeWashing(p);
+    if (p.returningPaused || p.returningToEmptyPaused) return this._returnToBase('resume return to dock', p);
     if (!p.paused) this._assertBattery();
     const result = await this._action(ACTION.START, [], p.paused ? 'resume' : `start (${source})`);
+    this._setOptimisticCleaning();
     await this._set('vacuumcleaner_state', 'cleaning');
     await this._set('onoff', true);
     return result;
   }
 
+  /** Resume a paused job. Never starts a new clean when nothing is paused. */
   async resumeCleaning() {
+    if (!this._pausedJob().resumable) throw new Error('Nothing to resume: the vacuum is not paused.');
     return this.startCleaning({ source: 'resume' });
   }
 
+  /**
+   * Tasshack start_washing (device.py:5413-5467): "2,1" (wash) for a paused return to wash and
+   * for washing paused in the middle of a job (task 31-33); "1,1" (resume washing) for washing
+   * paused otherwise, or START on firmware up to build 1037.
+   */
+  _resumeWashing(p) {
+    if (p.returningToWashPaused || p.midJobWashPaused) return this._station(C.STATION_OP.WASH, 'resume washing (wash)');
+    const build = this._firmwareBuild();
+    if (build !== null && build <= 1037) return this._action(ACTION.START, [], 'resume washing');
+    return this._station(C.STATION_OP.RESUME_WASH, 'resume washing');
+  }
+
+  /** Tasshack return_to_base (device.py:4717-4728): "8,1" resumes a paused return to auto-empty. */
+  _returnToBase(label, p = this._pausedJob()) {
+    const build = this._firmwareBuild();
+    if (p.returningToEmptyPaused && build !== null && build > 1037) return this._station(C.STATION_OP.RESUME_RETURN_TO_EMPTY, label);
+    return this._action(ACTION.CHARGE, [], label);
+  }
+
+  /** The state shows "cleaning" until the robot reports (see _holdOptimisticState). */
+  _setOptimisticCleaning() {
+    this._optimisticState = { value: 'cleaning', at: Date.now() };
+  }
+
   async pauseCleaning() {
+    this._optimisticState = null;
     // While the dock washes the mops (and the robot is not out cleaning), pause the wash
     if (num(this._val('4-25')) === 1 && !this._isCleaning()) return this._station(C.STATION_OP.PAUSE_WASH, 'pause washing');
     await this._action(ACTION.PAUSE, [], 'pause');
@@ -1664,6 +1727,7 @@ class DreameVacuumDevice extends Homey.Device {
 
   /** Stop the task (Tasshack device.py stop: drying -> stop drying, washboard cleaning -> charge). */
   async stopCleaning() {
+    this._optimisticState = null;
     if (num(this._val('4-25')) === 2 && !this._isCleaning()) return this.stopDrying();
     if (num(this._val('27-27')) === 1) return this._action(ACTION.CHARGE, [], 'stop washboard cleaning');
     await this._action(ACTION.STOP, [], 'stop');
@@ -1672,7 +1736,8 @@ class DreameVacuumDevice extends Homey.Device {
   }
 
   async returnToDock() {
-    await this._action(ACTION.CHARGE, [], 'return to dock');
+    this._optimisticState = null;
+    await this._returnToBase('return to dock');
     await this._set('onoff', false);
   }
 
@@ -1681,18 +1746,20 @@ class DreameVacuumDevice extends Homey.Device {
     const cache = this._mapCache;
     const pos = this._robotWorld || (cache && (cache.decoded.charger || cache.base.charger));
     if (!pos) throw new Error('The robot position is not known yet (the live map is needed for spot cleaning).');
+    this._assertBattery();
+    await this._prepareStart();
+    // Suction and water travel in the job itself; CleanGenius is not touched
     const suction = C.SUCTION_MAP[this.getCapabilityValue('dreame_suction_level')] ?? 1;
     const water = C.WATER_VOLUME_MAP[this.getCapabilityValue('dreame_water_volume')] ?? 2;
-    this._assertBattery();
     const params = JSON.stringify({ points: [[Math.round(pos.x), Math.round(pos.y), 1, suction, water]] });
-    this._session.arm({ kind: 'spot' });
+    const armed = this._session.arm({ kind: 'spot' });
     try {
       await this._action(ACTION.START_CUSTOM, [
         { piid: 1, value: C.CUSTOM_TASK.SPOT },
         { piid: C.CLEANING_PROPERTIES_PIID, value: params },
       ], 'spot clean');
     } catch (e) {
-      this._session.disarm();
+      this._session.disarm(armed);
       throw e;
     }
   }
@@ -1731,24 +1798,78 @@ class DreameVacuumDevice extends Homey.Device {
   /**
    * Explicit suction/water/mode for a job: switch CleanGenius off for this job and restore it
    * when the job finishes (like Tasshack).
+   * @returns {Promise<boolean>} true when this call switched it off (undo it if the start fails)
    */
   async _suspendCleanGenius() {
     const level = this._cleanGeniusLevel();
-    if (!level || level === 'off') return;
+    if (!level || level === 'off') return false;
     this._cgRestore = level;
     await this.setStoreValue('cgRestore', level).catch(() => {});
-    await this._setAutoSwitchProperty('SmartHost', 0);
+    try {
+      await this._setAutoSwitchProperty('SmartHost', 0);
+    } catch (e) {
+      await this._forgetCleanGeniusRestore(); // not switched off: nothing to restore
+      throw e;
+    }
     await this._set('dreame_cleangenius', 'off');
+    return true;
   }
 
+  /** Switch CleanGenius back on; the restore info is only dropped once the write succeeded. */
   async _restoreCleanGenius() {
-    if (!this._cgRestore) return;
     const level = this._cgRestore;
-    this._cgRestore = null;
-    await this.setStoreValue('cgRestore', null).catch(() => {});
-    if (C.CLEANGENIUS_MAP[level] === undefined) return;
+    if (!level) return;
+    if (C.CLEANGENIUS_MAP[level] === undefined) {
+      await this._forgetCleanGeniusRestore();
+      return;
+    }
     await this._setAutoSwitchProperty('SmartHost', C.CLEANGENIUS_MAP[level]);
+    if (this._cgRestore === level) await this._forgetCleanGeniusRestore();
     await this._set('dreame_cleangenius', level);
+  }
+
+  /**
+   * Restore what a job changed for itself: a waypoint's mode and suction, then CleanGenius.
+   * Serialised in `_restoring`, which start paths wait for (a flow on "cleaning finished" must
+   * not start its job while the restore is still writing). A failed restore keeps its info and
+   * is retried once a minute later, unless a job runs by then (its end restores instead).
+   * @param {string} reason for the log
+   * @param {{after?:Promise|null, cleanGenius?:boolean}} [opts] after: wait for it first (stop)
+   */
+  _restoreAfterJob(reason, { after = null, cleanGenius = true } = {}) {
+    const run = async () => {
+      if (after) await after.catch(() => {});
+      await this._restoreWaypointSettings();
+      if (cleanGenius) await this._restoreCleanGenius();
+    };
+    const done = this._restoring.then(run);
+    this._restoring = done.catch((err) => {
+      this.error(`Restore after ${reason}:`, err.message);
+      if (reason !== 'retry') this._scheduleRestoreRetry();
+    });
+    return done;
+  }
+
+  _scheduleRestoreRetry() {
+    if (this._restoreRetryTimer) return;
+    this._restoreRetryTimer = this._after(RESTORE_RETRY_MS, () => {
+      this._restoreRetryTimer = null;
+      if (this._session.session || this._isCleaning()) return;
+      if (!this._cgRestore && !this.getStoreValue('waypointRestore')) return;
+      this._restoreAfterJob('retry').catch(() => {});
+    });
+  }
+
+  /**
+   * Before a start: wait for an in-flight restore, then apply a waypoint restore that is still
+   * pending, like Tasshack before a new job (start / start_custom call _restore_go_to_zone,
+   * device.py:4503-4504, 4598-4599). Not when resuming: the paused job may be that waypoint.
+   */
+  async _prepareStart({ resuming = false } = {}) {
+    await this._restoring;
+    if (!resuming && this.getStoreValue('waypointRestore')) {
+      await this._restoreAfterJob('new job', { cleanGenius: false }).catch(() => {});
+    }
   }
 
   async _forgetCleanGeniusRestore() {
@@ -1794,16 +1915,36 @@ class DreameVacuumDevice extends Homey.Device {
     await this._set('dreame_water_volume', volume);
   }
 
+  /**
+   * Tasshack custom_mopping_route (types.py:3401, 3420: (MOPPING_SETTINGS or MOPPING_TYPE) and not
+   * CLEANING_ROUTE) with the custom mopping mode off (auto-switch MopEffectSwitch = 0; an unknown
+   * value counts as on, like Tasshack's custom_mopping_mode, device.py:9701-9706).
+   */
+  _customMoppingRoute() {
+    const m = this._model;
+    if (!(m.moppingSettings || m.moppingType) || m.cleaningRoute) return false;
+    const sw = this._autoSwitch ? this._autoSwitch.MopEffectSwitch : undefined;
+    return sw !== undefined && sw !== null && Number(sw) === 0;
+  }
+
   /** Write water / mop humidity to the right property for this robot (see _waterSource). */
   async _writeWater(volume) {
     const source = this._waterSource();
-    if (source === '28-1') return this._setProp(PROP.WETNESS_LEVEL, C.WETNESS_WRITE[volume], `mop humidity ${volume}`);
-    if (source === '4-105') return this._setProp(PROP.ONBOARD_WETNESS_LEVEL, C.WETNESS_WRITE[volume], `mop humidity ${volume}`);
+    if (source === '28-1' || source === '4-105') {
+      const prop = source === '28-1' ? PROP.WETNESS_LEVEL : PROP.ONBOARD_WETNESS_LEVEL;
+      if (this._customMoppingRoute()) {
+        // The level also lives in auto-switch MopEffectState; wetness is 100 / 200 / 400 here
+        // (Tasshack _update_water_level, device.py:2222-2233)
+        await this._setAutoSwitchProperty('MopEffectState', C.WATER_VOLUME_MAP[volume]);
+        return this._setProp(prop, C.WETNESS_ROUTE_WRITE[volume], `mop humidity ${volume}`);
+      }
+      return this._setProp(prop, C.WETNESS_WRITE[volume], `mop humidity ${volume}`);
+    }
     if (source === '4-23') {
       const level = C.WATER_VOLUME_MAP[volume];
       const base = this._groupedModeRaw !== undefined
         ? this._groupedModeRaw
-        : S.encodeCleaningMode(this.getCapabilityValue('dreame_cleaning_mode') || 'sweeping_and_mopping', this._modeOptions());
+        : S.encodeCleaningMode(this._currentCleaningMode() || 'sweeping_and_mopping', this._modeOptions());
       const value = ((level & 0xFF) << 16) | (base & 0xFFFF);
       await this._setProp(PROP.CLEANING_MODE, value, `mop humidity ${volume}`);
       this._groupedModeRaw = value;
@@ -1812,10 +1953,27 @@ class DreameVacuumDevice extends Homey.Device {
     return this._setProp(PROP.WATER_VOLUME, C.WATER_VOLUME_MAP[volume], 'water volume');
   }
 
-  async setCleaningMode(mode, { temporary = false } = {}) {
+  /** Vacuum-then-mop exists on this robot (the model data says so; unknown models: yes). */
+  _moppingAfterSweepingSupported() {
+    return this._model.moppingAfterSweeping !== false;
+  }
+
+  _checkCleaningMode(mode) {
     if (C.CLEANING_MODE_MAP[mode] === undefined) throw new Error(`Invalid cleaning mode: ${mode}`);
+    if (mode === 'mopping_after_sweeping' && !this._moppingAfterSweepingSupported()) {
+      throw new Error('Vacuum, then mop is not available on your vacuum.');
+    }
+  }
+
+  async setCleaningMode(mode, { temporary = false } = {}) {
+    this._checkCleaningMode(mode);
     await this._suspendCleanGenius();
     if (!temporary) await this._forgetCleanGeniusRestore();
+    await this._writeCleaningMode(mode);
+  }
+
+  /** Write the cleaning mode, keeping the wash-frequency and water bytes of a grouped 4-23. */
+  async _writeCleaningMode(mode) {
     let wire = S.encodeCleaningMode(mode, this._modeOptions());
     if (this._groupedModeRaw !== undefined) {
       wire = (this._groupedModeRaw & ~0xFF) | (wire & 0xFF); // keep wash frequency + water level bytes
@@ -1828,7 +1986,7 @@ class DreameVacuumDevice extends Homey.Device {
   async setCleaningRoute(route) {
     const v = C.CLEANING_ROUTE_MAP[route];
     if (v === undefined) throw new Error(`Invalid cleaning route: ${route}`);
-    const mode = this.getCapabilityValue('dreame_cleaning_mode');
+    const mode = this._currentCleaningMode();
     if ((route === 'deep' || route === 'intensive') && this._model.cleaningRoute
       && mode && mode !== 'mopping' && mode !== 'mopping_after_sweeping') {
       throw new Error('The Deep and Intensive routes are only available in Mopping or Vacuum, then mop mode.');
@@ -1850,7 +2008,7 @@ class DreameVacuumDevice extends Homey.Device {
       modeByte = this._groupedModeRaw & 0xFF;
       water = (this._groupedModeRaw >> 16) & 0xFF;
     } else {
-      modeByte = S.encodeCleaningMode(this.getCapabilityValue('dreame_cleaning_mode') || 'sweeping_and_mopping', this._modeOptions());
+      modeByte = S.encodeCleaningMode(this._currentCleaningMode() || 'sweeping_and_mopping', this._modeOptions());
       water = C.WATER_VOLUME_MAP[this.getCapabilityValue('dreame_water_volume')] ?? 2;
     }
     const value = ((water & 0xFF) << 16) | ((freq & 0xFF) << 8) | (modeByte & 0xFF);
@@ -1875,11 +2033,30 @@ class DreameVacuumDevice extends Homey.Device {
     if (C.CARPET_CLEANING_MAP[v] === undefined || v === 'not_set') throw new Error('Choose a carpet cleaning mode.');
     if (this._model.known && !this._model.carpetOptions.includes(v)) throw new Error('This carpet option is not available on your vacuum.');
     const recognitionSupported = this._probeSupports('4-33');
+    const recognition = num(this._val('4-33'));
     if (v === 'ignore') {
       if (!recognitionSupported) throw new Error('This carpet option is not available on your vacuum.');
-      await this._setProp(PROP.CARPET_RECOGNITION, 0, 'carpet recognition off');
+      // Off is 3 while carpet boost is on: "off, boost remembered", boost itself goes off
+      // (Tasshack set_carpet_recognition, device.py:6304-6316)
+      const boost = num(this._val('4-12')) === 1;
+      const off = boost ? 3 : 0;
+      if (recognition !== off) {
+        await this._setProp(PROP.CARPET_RECOGNITION, off, 'carpet recognition off');
+        if (boost) {
+          await this._setProp(PROP.CARPET_BOOST, 0, 'carpet boost (remembered)');
+          await this._set('dreame_carpet_boost', false);
+        }
+      }
     } else {
-      if (recognitionSupported && num(this._val('4-33')) === 0) await this._setProp(PROP.CARPET_RECOGNITION, 1, 'carpet recognition on');
+      // Recognition is only on at 1 (device.py:9463-9467); leaving 3 brings carpet boost back
+      // (set_carpet_cleaning, device.py:6291-6294)
+      if (recognitionSupported && recognition !== 1) {
+        await this._setProp(PROP.CARPET_RECOGNITION, 1, 'carpet recognition on');
+        if (recognition === 3) {
+          await this._setProp(PROP.CARPET_BOOST, 1, 'carpet boost');
+          await this._set('dreame_carpet_boost', true);
+        }
+      }
       await this._setProp(PROP.CARPET_CLEANING, C.CARPET_CLEANING_MAP[v], 'carpet cleaning');
       if (v === 'remove_mop' && this._model.mopPadUnmounting && this._probeSupports('4-45')) {
         await this._setProp(PROP.AUTO_MOUNT_MOP, 1, 'auto mount mop').catch(() => {});
@@ -1932,8 +2109,14 @@ class DreameVacuumDevice extends Homey.Device {
     if (!allowed.includes(h)) throw new Error(`Your vacuum supports drying times of ${allowed.join(', ')} hours.`);
     await this._setProp(PROP.DRYING_TIME, h, 'drying time');
     await this._set('dreame_drying_time', h);
-    // Setting a drying time switches silent drying off (Tasshack device.py:4388-4392)
-    if (this.getCapabilityValue('dreame_silent_drying') === true) await this._set('dreame_silent_drying', false);
+    // A drying time switches silent drying off on the robot (Tasshack set_drying_time,
+    // device.py:4388-4392); robots without silent drying have no such capability
+    if (!this.hasCapability('dreame_silent_drying')) return;
+    const silent = num(this._val('28-27')) === 1 || this.getCapabilityValue('dreame_silent_drying') === true;
+    if (silent) {
+      await this._setProp(PROP.SILENT_DRYING, 0, 'silent drying off');
+      await this._set('dreame_silent_drying', false);
+    }
   }
 
   async setVolume(volume) {
@@ -2043,6 +2226,7 @@ class DreameVacuumDevice extends Homey.Device {
       .filter(r => Number.isFinite(r.id) && r.id > 0);
     if (rooms.length === 0) throw new Error('No rooms selected.');
     this._assertBattery();
+    await this._prepareStart();
     if (floorMapId != null && floorMapId !== this._currentMapId) {
       await this.switchFloor(floorMapId);
       await new Promise(r => setTimeout(r, 5000)); // the robot needs ~5 s after a floor switch
@@ -2056,26 +2240,42 @@ class DreameVacuumDevice extends Homey.Device {
       suction, water, repeats, mode,
     }, current);
     const jobMode = Rooms.planMode(plan);
-    const explicit = [suction, water, mode].some(a => a && a !== 'current');
-    if (explicit) await this._suspendCleanGenius();
-    if (jobMode && jobMode !== this.getCapabilityValue('dreame_cleaning_mode')) {
-      await this.setCleaningMode(jobMode, { temporary: true });
-    }
-    const selects = Rooms.buildSegmentSelects(plan, { customizedCleaning: this._probeSupports('4-26') });
-    this._session.arm({
-      kind: 'rooms', rooms: plan.map(p => p.id), mapId: floorMapId, mode: jobMode,
-    });
+    // CleanGenius would override the job's settings, so it is switched off for the job, but only
+    // when the plan really sets one: a fixed value, or a room that has a default for it ("each
+    // room's default" without defaults is the current setting). Tasshack's clean_segment leaves
+    // CleanGenius alone (device.py:4886-4986).
+    const fixed = a => a !== null && a !== undefined && a !== 'current' && a !== 'room_default';
+    const fromRooms = (a, field) => a === 'room_default' && rooms.some(r => r.defaults && r.defaults[field] != null);
+    const explicit = fixed(suction) || fixed(water) || fixed(mode)
+      || fromRooms(suction, 'suction') || fromRooms(water, 'water') || fromRooms(mode, 'mode');
+    let suspended = false;
+    let armed = null;
     try {
+      if (explicit) suspended = await this._suspendCleanGenius();
+      // Always write the job's mode: the known mode can be stale (changed in the Dreame app while
+      // docked), and writing the mode the robot already has is harmless
+      if (jobMode) await this.setCleaningMode(jobMode, { temporary: true });
+      const selects = Rooms.buildSegmentSelects(plan, { customizedCleaning: this._probeSupports('4-26') });
+      armed = this._session.arm({
+        kind: 'rooms', rooms: plan.map(p => p.id), mapId: floorMapId, mode: jobMode,
+      });
       await this._action(ACTION.START_CUSTOM, [
         { piid: 1, value: C.CUSTOM_TASK.SEGMENT },
         { piid: C.CLEANING_PROPERTIES_PIID, value: JSON.stringify({ selects }) },
       ], `clean rooms ${plan.map(p => p.id).join(',')}`);
     } catch (e) {
-      this._session.disarm();
+      await this._undoFailedStart(armed, suspended);
       throw e;
     }
+    this._setOptimisticCleaning();
     await this._set('vacuumcleaner_state', 'cleaning');
     await this._set('onoff', true);
+  }
+
+  /** A start failed: forget its session command and switch CleanGenius back on if it did that. */
+  async _undoFailedStart(armed, suspended) {
+    if (armed) this._session.disarm(armed);
+    if (suspended) await this._restoreCleanGenius().catch(err => this.error('Restore CleanGenius:', err.message));
   }
 
   // Legacy entry points (deprecated cards keep working)
@@ -2101,18 +2301,37 @@ class DreameVacuumDevice extends Homey.Device {
 
   /** Whole home with optional mode/suction/water ('current' keeps the robot's setting). */
   async cleanWholeHome({ mode = 'current', suction = 'current', water = 'current' } = {}) {
-    if ([mode, suction, water].some(a => a && a !== 'current')) await this._suspendCleanGenius();
-    if (mode && mode !== 'current') await this.setCleaningMode(mode, { temporary: true });
-    if (suction && suction !== 'current') {
-      await this._setProp(PROP.SUCTION_LEVEL, C.SUCTION_MAP[suction], 'suction');
-      await this._set('dreame_suction_level', suction);
+    const fixed = a => a !== null && a !== undefined && a !== 'current';
+    if (fixed(mode)) this._checkCleaningMode(mode);
+    if (fixed(suction) && C.SUCTION_MAP[suction] === undefined) throw new Error(`Invalid suction level: ${suction}`);
+    if (fixed(water) && C.WATER_VOLUME_MAP[water] === undefined) throw new Error(`Invalid water volume: ${water}`);
+    const p = this._pausedJob();
+    // Before anything is changed: a start refused for the battery must not leave CleanGenius off
+    if (!p.resumable) this._assertBattery();
+    await this._prepareStart({ resuming: p.resumable });
+    let suspended = false;
+    let armed = null;
+    try {
+      if ([mode, suction, water].some(fixed)) suspended = await this._suspendCleanGenius();
+      if (fixed(mode)) await this.setCleaningMode(mode, { temporary: true });
+      if (fixed(suction)) {
+        await this._setProp(PROP.SUCTION_LEVEL, C.SUCTION_MAP[suction], 'suction');
+        await this._set('dreame_suction_level', suction);
+      }
+      if (fixed(water)) {
+        // The robot's own water property: 28-1 / 4-105 / 4-23 byte 2 / 4-5 (see _waterSource)
+        await this._writeWater(water);
+        await this._set('dreame_water_volume', water);
+      }
+      // A paused job is resumed by START: that continues the old job, it is no whole-home clean
+      if (!p.resumable) {
+        armed = this._session.arm({ kind: 'full', rooms: this.getRooms().filter(r => !r.hidden).map(r => r.id), mode: fixed(mode) ? mode : null });
+      }
+      return await this.startCleaning({ source: 'whole home' });
+    } catch (e) {
+      await this._undoFailedStart(armed, suspended);
+      throw e;
     }
-    if (water && water !== 'current') {
-      await this._setProp(PROP.WATER_VOLUME, C.WATER_VOLUME_MAP[water], 'water volume');
-      await this._set('dreame_water_volume', water);
-    }
-    this._session.arm({ kind: 'full', rooms: this.getRooms().filter(r => !r.hidden).map(r => r.id), mode: mode !== 'current' ? mode : null });
-    return this.startCleaning({ source: 'whole home' });
   }
 
   // ════════════════════════════════════════════════════════════════════════
@@ -2157,15 +2376,18 @@ class DreameVacuumDevice extends Homey.Device {
     const r = Math.max(1, Math.min(3, repeats || 1));
     const areas = zones.map(z => [Math.round(z[0]), Math.round(z[1]), Math.round(z[2]), Math.round(z[3]), r, s, w]);
     this._assertBattery();
-    await this._suspendCleanGenius(); // restored when the job finishes (like Tasshack)
-    this._session.arm({ kind: 'zone', zone: { id: zoneId || '', name: zoneName || '' }, stopAfter: !!stopAfter });
+    await this._prepareStart();
+    let suspended = false;
+    let armed = null;
     try {
+      suspended = await this._suspendCleanGenius(); // restored when the job finishes (like Tasshack)
+      armed = this._session.arm({ kind: 'zone', zone: { id: zoneId || '', name: zoneName || '' }, stopAfter: !!stopAfter });
       await this._action(ACTION.START_CUSTOM, [
         { piid: 1, value: C.CUSTOM_TASK.ZONE },
         { piid: C.CLEANING_PROPERTIES_PIID, value: JSON.stringify({ areas }) },
       ], `clean zone ${zoneName || ''}`);
     } catch (e) {
-      this._session.disarm();
+      await this._undoFailedStart(armed, suspended);
       throw e;
     }
   }
@@ -2202,49 +2424,62 @@ class DreameVacuumDevice extends Homey.Device {
 
   /**
    * Drive to a waypoint: a tiny zone clean in Sweeping + Quiet without CleanGenius (no mop wash
-   * before leaving), restoring the previous mode and suction on arrival. The restore info is
-   * persisted so an app restart cannot leave the robot in Sweeping + Quiet (07a F16).
+   * before leaving), like Tasshack's go-to-zone (_set_go_to_zone, device.py:2272-2350). The
+   * previous mode and suction are restored on arrival, at the end of the session, before another
+   * job starts, or right away when the start fails (_restore_go_to_zone, device.py:5189-5194).
+   * The restore info is persisted before anything changes, so an app restart cannot leave the
+   * robot in Sweeping + Quiet (07a F16).
    */
   async navigateToWaypoint(x, y, waypointName, waypointId, stopAfter) {
     const rx = Math.round(x);
     const ry = Math.round(y);
     const size = 50;
-    const saved = {
-      mode: this.getCapabilityValue('dreame_cleaning_mode'),
-      suction: this.getCapabilityValue('dreame_suction_level'),
+    await this._prepareStart();
+    // A restore that is still pending (it failed) is kept: the robot still has the previous
+    // waypoint's settings then, not the user's
+    const saved = this.getStoreValue('waypointRestore') || {
+      mode: this._currentCleaningMode(),
+      suction: this._currentSuction(),
     };
-    await this._suspendCleanGenius();
-    await this.setCleaningMode('sweeping', { temporary: true }).catch(e => this._warn(`[WAYPOINT] Mode: ${e.message}`));
-    await this._setProp(PROP.SUCTION_LEVEL, 0, 'suction quiet').catch(e => this._warn(`[WAYPOINT] Suction: ${e.message}`));
-    this._session.arm({ kind: 'waypoint', waypoint: { id: waypointId || '', name: waypointName || '' }, stopAfter: !!stopAfter });
+    await this.setStoreValue('waypointRestore', saved).catch(() => {});
+    let suspended = false;
+    let armed = null;
     try {
+      suspended = await this._suspendCleanGenius();
+      await this.setCleaningMode('sweeping', { temporary: true }).catch(e => this._warn(`[WAYPOINT] Mode: ${e.message}`));
+      await this._setProp(PROP.SUCTION_LEVEL, 0, 'suction quiet').catch(e => this._warn(`[WAYPOINT] Suction: ${e.message}`));
+      armed = this._session.arm({ kind: 'waypoint', waypoint: { id: waypointId || '', name: waypointName || '' }, stopAfter: !!stopAfter });
       await this._action(ACTION.START_CUSTOM, [
         { piid: 1, value: C.CUSTOM_TASK.ZONE },
         { piid: C.CLEANING_PROPERTIES_PIID, value: JSON.stringify({ areas: [[rx - size, ry - size, rx + size, ry + size, 1, 0, 1]] }) },
       ], `go to waypoint ${waypointName || ''}`);
     } catch (e) {
-      this._session.disarm();
+      if (armed) this._session.disarm(armed);
+      await this._restoreAfterJob('failed waypoint start', { cleanGenius: suspended }).catch(() => {});
       throw e;
     }
-    await this.setStoreValue('waypointRestore', saved).catch(() => {});
   }
 
   _sendStopInPlace(what) {
-    this._action(ACTION.STOP, [], `stop in place after ${what}`).catch(e => this.error(`Stop after ${what}:`, e.message));
+    return this._action(ACTION.STOP, [], `stop in place after ${what}`).catch(e => this.error(`Stop after ${what}:`, e.message));
   }
 
-  _restoreWaypointSettings() {
+  /**
+   * Put back the mode and suction a waypoint changed (only what differs, like Tasshack). Leaves
+   * CleanGenius to _restoreCleanGenius. The restore info is dropped after the writes succeeded;
+   * call through _restoreAfterJob.
+   */
+  async _restoreWaypointSettings() {
     const saved = this.getStoreValue('waypointRestore');
     if (!saved) return;
-    this.setStoreValue('waypointRestore', null).catch(() => {});
-    (async () => {
-      if (saved.mode && C.CLEANING_MODE_MAP[saved.mode] !== undefined) await this.setCleaningMode(saved.mode, { temporary: true });
-      if (saved.suction && C.SUCTION_MAP[saved.suction] !== undefined) {
-        await this._setProp(PROP.SUCTION_LEVEL, C.SUCTION_MAP[saved.suction], 'restore suction');
-        await this._set('dreame_suction_level', saved.suction);
-      }
-      await this._restoreCleanGenius();
-    })().catch(e => this.error('Restore after waypoint:', e.message));
+    if (saved.mode && C.CLEANING_MODE_MAP[saved.mode] !== undefined && saved.mode !== this._currentCleaningMode()) {
+      await this._writeCleaningMode(saved.mode);
+    }
+    if (saved.suction && C.SUCTION_MAP[saved.suction] !== undefined && saved.suction !== this._currentSuction()) {
+      await this._setProp(PROP.SUCTION_LEVEL, C.SUCTION_MAP[saved.suction], 'restore suction');
+      await this._set('dreame_suction_level', saved.suction);
+    }
+    await this.setStoreValue('waypointRestore', null).catch(() => {});
   }
 
   getShortcuts() {
@@ -2253,14 +2488,15 @@ class DreameVacuumDevice extends Homey.Device {
 
   async startShortcut(shortcutId) {
     const sc = this._shortcuts.find(s => String(s.id) === String(shortcutId));
-    this._session.arm({ kind: 'shortcut', shortcut: { id: shortcutId, name: sc ? sc.name : String(shortcutId) } });
+    await this._prepareStart();
+    const armed = this._session.arm({ kind: 'shortcut', shortcut: { id: shortcutId, name: sc ? sc.name : String(shortcutId) } });
     try {
       await this._action(ACTION.START_CUSTOM, [
         { piid: 1, value: C.CUSTOM_TASK.SHORTCUT },
         { piid: C.CLEANING_PROPERTIES_PIID, value: String(shortcutId) },
       ], `shortcut ${sc ? sc.name : shortcutId}`);
     } catch (e) {
-      this._session.disarm();
+      this._session.disarm(armed);
       throw e;
     }
   }
@@ -2596,15 +2832,17 @@ class DreameVacuumDevice extends Homey.Device {
       cleanedArea: this.getCapabilityValue('dreame_cleaned_area'),
       cleaningTime: this.getCapabilityValue('dreame_cleaning_time'),
       progress: this.hasCapability('dreame_cleaning_progress') ? this.getCapabilityValue('dreame_cleaning_progress') : null,
-      paused: p.paused || p.washingPaused,
+      paused: p.resumable, // anything "resume" continues: a paused job, wash or return
     };
   }
 
   getSupports() {
     const mop = this.hasCapability('dreame_water_tank') || this._hasSelfWashBase();
+    const modes = ['sweeping', 'mopping', 'sweeping_and_mopping'];
+    if (this._moppingAfterSweepingSupported()) modes.push('mopping_after_sweeping');
     return {
       mop,
-      cleaningModes: mop ? ['sweeping', 'mopping', 'sweeping_and_mopping', 'mopping_after_sweeping'] : ['sweeping'],
+      cleaningModes: mop ? modes : ['sweeping'],
       suctionLevels: Object.keys(C.SUCTION_MAP),
       waterLevels: mop ? Object.keys(C.WATER_VOLUME_MAP) : [],
       maxSuction: this.hasCapability('dreame_max_suction'),
