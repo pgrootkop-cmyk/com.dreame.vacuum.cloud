@@ -123,3 +123,18 @@ test('cleaning mode encoding mirrors decoding', () => {
   assert.strictEqual(S.encodeCleaningMode('sweeping_and_mopping', { selfWashBase: true }), 0);
   assert.throws(() => S.encodeCleaningMode('bogus'));
 });
+
+test('idle refinement: paused job, docked, charging, stopped', () => {
+  assert.strictEqual(S.deriveHomeyState({ state: 2, taskStatus: 8, status: 1 }), 'stopped'); // paused room clean
+  assert.strictEqual(S.deriveHomeyState({ state: 2, taskStatus: 0, status: 0, chargingStatus: 3 }), 'docked');
+  assert.strictEqual(S.deriveHomeyState({ state: 2, taskStatus: 0, status: 0, chargingStatus: 1 }), 'charging');
+  assert.strictEqual(S.deriveHomeyState({ state: 2, taskStatus: 0, status: 0, chargingStatus: 2, selfWashStatus: 2 }), 'docked'); // drying
+  assert.strictEqual(S.deriveHomeyState({ state: 2, taskStatus: 0, status: 0, chargingStatus: 2 }), 'stopped');
+});
+
+test('error override away from the dock only', () => {
+  assert.strictEqual(S.deriveHomeyState({ state: 1, hasError: true }), 'stopped');
+  assert.strictEqual(S.deriveOperationalState({ state: 1, hasError: true }), 'error');
+  assert.strictEqual(S.deriveHomeyState({ state: 13, hasError: true, chargingStatus: 3 }), 'charging');
+  assert.strictEqual(S.deriveOperationalState({ state: 13, hasError: true, chargingStatus: 3 }), 'charging');
+});

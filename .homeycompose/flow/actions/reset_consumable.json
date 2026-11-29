@@ -1,9 +1,9 @@
 {
   "title": {
-    "en": "Reset a consumable"
+    "en": "Reset a consumable counter"
   },
   "titleFormatted": {
-    "en": "Reset [[consumable]] after replacing it"
+    "en": "[[consumable]]: reset after replacement"
   },
   "hint": {
     "en": "Sets the remaining life of the part back to 100%. Use it after replacing or cleaning the part. Not every vacuum has every part."
@@ -21,26 +21,126 @@
         "en": "Consumable"
       },
       "values": [
-        { "id": "main_brush", "title": { "en": "Main brush" } },
-        { "id": "side_brush", "title": { "en": "Side brush" } },
-        { "id": "filter", "title": { "en": "Filter" } },
-        { "id": "sensor", "title": { "en": "Sensors" } },
-        { "id": "mop_pad", "title": { "en": "Mop pads" } },
-        { "id": "silver_ion", "title": { "en": "Silver ion" } },
-        { "id": "detergent", "title": { "en": "Detergent" } },
-        { "id": "squeegee", "title": { "en": "Squeegee" } },
-        { "id": "tank_filter", "title": { "en": "Water tank filter" } },
-        { "id": "dirty_water_channel", "title": { "en": "Dirty water channel" } },
-        { "id": "onboard_dirty_water_tank", "title": { "en": "Onboard dirty water tank" } },
-        { "id": "deodorizer", "title": { "en": "Deodorizer" } },
-        { "id": "wheel", "title": { "en": "Wheels" } },
-        { "id": "scale_inhibitor", "title": { "en": "Scale inhibitor" } },
-        { "id": "fluffing_roller", "title": { "en": "Fluffing roller" } },
-        { "id": "roller_mop_filter", "title": { "en": "Roller mop filter" } },
-        { "id": "water_outlet_filter", "title": { "en": "Water outlet filter" } },
-        { "id": "track", "title": { "en": "Track" } },
-        { "id": "washboard", "title": { "en": "Washboard" } },
-        { "id": "filter_cleaning", "title": { "en": "Filter cleaning" } }
+        {
+          "id": "main_brush",
+          "title": {
+            "en": "Main brush"
+          }
+        },
+        {
+          "id": "side_brush",
+          "title": {
+            "en": "Side brush"
+          }
+        },
+        {
+          "id": "filter",
+          "title": {
+            "en": "Filter"
+          }
+        },
+        {
+          "id": "sensor",
+          "title": {
+            "en": "Sensors"
+          }
+        },
+        {
+          "id": "mop_pad",
+          "title": {
+            "en": "Mop pads"
+          }
+        },
+        {
+          "id": "silver_ion",
+          "title": {
+            "en": "Silver ion"
+          }
+        },
+        {
+          "id": "detergent",
+          "title": {
+            "en": "Detergent"
+          }
+        },
+        {
+          "id": "squeegee",
+          "title": {
+            "en": "Squeegee"
+          }
+        },
+        {
+          "id": "tank_filter",
+          "title": {
+            "en": "Water tank filter"
+          }
+        },
+        {
+          "id": "dirty_water_channel",
+          "title": {
+            "en": "Dirty water channel"
+          }
+        },
+        {
+          "id": "onboard_dirty_water_tank",
+          "title": {
+            "en": "Onboard dirty water tank"
+          }
+        },
+        {
+          "id": "deodorizer",
+          "title": {
+            "en": "Deodorizer"
+          }
+        },
+        {
+          "id": "wheel",
+          "title": {
+            "en": "Wheels"
+          }
+        },
+        {
+          "id": "scale_inhibitor",
+          "title": {
+            "en": "Scale inhibitor"
+          }
+        },
+        {
+          "id": "fluffing_roller",
+          "title": {
+            "en": "Fluffing roller"
+          }
+        },
+        {
+          "id": "roller_mop_filter",
+          "title": {
+            "en": "Roller mop filter"
+          }
+        },
+        {
+          "id": "water_outlet_filter",
+          "title": {
+            "en": "Water outlet filter"
+          }
+        },
+        {
+          "id": "track",
+          "title": {
+            "en": "Track"
+          }
+        },
+        {
+          "id": "washboard",
+          "title": {
+            "en": "Washboard"
+          }
+        },
+        {
+          "id": "filter_cleaning",
+          "title": {
+            "en": "Filter cleaning"
+          }
+        }
       ]
     }
   ]

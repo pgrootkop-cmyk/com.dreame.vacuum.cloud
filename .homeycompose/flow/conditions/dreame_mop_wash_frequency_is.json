@@ -62,6 +62,18 @@
           "title": {
             "en": "Every 25 m²"
           }
+        },
+        {
+          "id": "30m2",
+          "title": {
+            "en": "Every 30 m²"
+          }
+        },
+        {
+          "id": "35m2",
+          "title": {
+            "en": "Every 35 m²"
+          }
         }
       ]
     }

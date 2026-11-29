@@ -3,7 +3,7 @@
     "en": "A consumable !{{needs|doesn't need}} replacing"
   },
   "titleFormatted": {
-    "en": "[[consumable]] !{{needs|doesn't need}} replacing"
+    "en": "[[consumable]]: replacement !{{due|not due}}"
   },
   "hint": {
     "en": "Check if a part's remaining life is at or below the consumable alert threshold from the device settings. Choose 'Any part' to check all parts."
@@ -21,27 +21,120 @@
         "en": "Consumable"
       },
       "values": [
-        { "id": "any", "title": { "en": "Any part" } },
-        { "id": "main_brush", "title": { "en": "Main brush" } },
-        { "id": "side_brush", "title": { "en": "Side brush" } },
-        { "id": "filter", "title": { "en": "Filter" } },
-        { "id": "sensor", "title": { "en": "Sensors" } },
-        { "id": "mop_pad", "title": { "en": "Mop pads" } },
-        { "id": "silver_ion", "title": { "en": "Silver ion" } },
-        { "id": "detergent", "title": { "en": "Detergent" } },
-        { "id": "squeegee", "title": { "en": "Squeegee" } },
-        { "id": "tank_filter", "title": { "en": "Water tank filter" } },
-        { "id": "dirty_water_channel", "title": { "en": "Dirty water channel" } },
-        { "id": "onboard_dirty_water_tank", "title": { "en": "Onboard dirty water tank" } },
-        { "id": "deodorizer", "title": { "en": "Deodorizer" } },
-        { "id": "wheel", "title": { "en": "Wheels" } },
-        { "id": "scale_inhibitor", "title": { "en": "Scale inhibitor" } },
-        { "id": "fluffing_roller", "title": { "en": "Fluffing roller" } },
-        { "id": "roller_mop_filter", "title": { "en": "Roller mop filter" } },
-        { "id": "water_outlet_filter", "title": { "en": "Water outlet filter" } },
-        { "id": "track", "title": { "en": "Track" } },
-        { "id": "washboard", "title": { "en": "Washboard" } },
-        { "id": "filter_cleaning", "title": { "en": "Filter cleaning" } }
+        {
+          "id": "any",
+          "title": {
+            "en": "Any part"
+          }
+        },
+        {
+          "id": "main_brush",
+          "title": {
+            "en": "Main brush"
+          }
+        },
+        {
+          "id": "side_brush",
+          "title": {
+            "en": "Side brush"
+          }
+        },
+        {
+          "id": "filter",
+          "title": {
+            "en": "Filter"
+          }
+        },
+        {
+          "id": "sensor",
+          "title": {
+            "en": "Sensors"
+          }
+        },
+        {
+          "id": "mop_pad",
+          "title": {
+            "en": "Mop pads"
+          }
+        },
+        {
+          "id": "silver_ion",
+          "title": {
+            "en": "Silver ion"
+          }
+        },
+        {
+          "id": "detergent",
+          "title": {
+            "en": "Detergent"
+          }
+        },
+        {
+          "id": "squeegee",
+          "title": {
+            "en": "Squeegee"
+          }
+        },
+        {
+          "id": "tank_filter",
+          "title": {
+            "en": "Water tank filter"
+          }
+        },
+        {
+          "id": "dirty_water_channel",
+          "title": {
+            "en": "Dirty water channel"
+          }
+        },
+        {
+          "id": "onboard_dirty_water_tank",
+          "title": {
+            "en": "Onboard dirty water tank"
+          }
+        },
+        {
+          "id": "deodorizer",
+          "title": {
+            "en": "Deodorizer"
+          }
+        },
+        {
+          "id": "wheel",
+          "title": {
+            "en": "Wheels"
+          }
+        },
+        {
+          "id": "scale_inhibitor",
+          "title": {
+            "en": "Scale inhibitor"
+          }
+        },
+        {
+          "id": "fluffing_roller",
+          "title": {
+            "en": "Fluffing roller"
+          }
+        },
+        {
+          "id": "roller_mop_filter",
+          "title": {
+            "en": "Roller mop filter"
+          }
+        },
+        {
+          "id": "water_outlet_filter",
+          "title": {
+            "en": "Water outlet filter"
+          }
+        },
+        {
+          "id": "washboard",
+          "title": {
+            "en": "Washboard"
+          }
+        }
       ]
     }
   ]

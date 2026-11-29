@@ -1,1205 +1,1192 @@
 'use strict';
 
 const Homey = require('homey');
-const zlib = require('zlib');
-const crypto = require('crypto');
 const DreameApi = require('../../lib/DreameApi');
 const DreameMqtt = require('../../lib/DreameMqtt');
+const C = require('../../lib/constants');
+const S = require('../../lib/state');
+const SessionTracker = require('../../lib/session');
+const Rooms = require('../../lib/rooms');
+const Models = require('../../lib/models');
+const MapCodec = require('../../lib/MapCodec');
 
-// SIID/PIID property constants
-const PROP = {
-  STATE:          { siid: 2, piid: 1 },
-  ERROR:          { siid: 2, piid: 2 },
-  BATTERY:        { siid: 3, piid: 1 },
-  CLEANING_TIME:  { siid: 4, piid: 2 },
-  CLEANED_AREA:   { siid: 4, piid: 3 },
-  SUCTION_LEVEL:  { siid: 4, piid: 4 },
-  WATER_VOLUME:   { siid: 4, piid: 5 },
-  CLEANING_MODE:  { siid: 4, piid: 23 },
-  MOPPING_TYPE:   { siid: 2, piid: 8 },
+const { PROP, ACTION } = C;
 
-  // Consumables
-  MAIN_BRUSH_LEFT:  { siid: 9, piid: 2 },
-  SIDE_BRUSH_LEFT:  { siid: 10, piid: 2 },
-  FILTER_LEFT:      { siid: 11, piid: 1 },
-  SENSOR_DIRTY_LEFT:{ siid: 16, piid: 1 },
-  MOP_PAD_LEFT:     { siid: 18, piid: 1 },
+// ── Timing ──────────────────────────────────────────────────────────────────
+const POLL_FAST = 5000; // MQTT down: cloud-cache poll
+const POLL_ACTIVE = 30000; // MQTT up + cleaning (backup)
+const POLL_IDLE = 60000; // MQTT up + idle (safety net)
+const COMMAND_DEBOUNCE_MS = 10000; // skip polls right after a command (cloud cache lags)
+const MQTT_STALE_CLEANING_MS = 2 * 60 * 1000; // silent MQTT while cleaning -> fast polling
+const MQTT_SILENT_IDLE_MS = 10 * 60 * 1000; // silent MQTT while idle -> relay refresh
+const RELAY_REFRESH_MIN_MS = 5 * 60 * 1000; // at most one watchdog relay read per 5 min
+const POLL_OVERRIDE_GRACE_MS = 15 * 60 * 1000; // cloud cache never overrides fresher robot data
+const MAP_REFRESH_INTERVAL = 10 * 60 * 1000; // map refresh while MQTT is down
+const MAP_IDLE_REFRESH_MS = 6 * 60 * 60 * 1000; // periodic map refresh while idle
+const MAP_AFTER_CLEAN_DELAY_MS = 90 * 1000; // re-read map/rooms after a finished clean
+const MQTT_RESTART_DELAY = 30 * 60 * 1000; // full MQTT restart after giving up
+const KEEP_ALIVE_MS = 60 * 1000; // dock sensor heartbeat on DOCK_STATUS models
+const SESSION_TICK_MS = 30 * 1000;
+const PROBE_VERSION = 7; // v7: robust relay probe + model data (re-probe on upgrade)
 
-  // Dock/Station
-  SELF_WASH_BASE:   { siid: 4, piid: 34 },
-  SELF_WASH_STATUS: { siid: 4, piid: 25 },
-  AUTO_EMPTY_STATUS:{ siid: 15, piid: 5 },
-  LOW_WATER_WARNING:{ siid: 4, piid: 41 },
-  WATER_TANK:       { siid: 4, piid: 6 },   // Tasshack primary water tank status
-  DUST_BAG_STATUS:  { siid: 27, piid: 3 },
-  CLEAN_WATER_TANK: { siid: 27, piid: 1 },
-  DIRTY_WATER_TANK: { siid: 27, piid: 2 },
-  CLEANING_PROGRESS:{ siid: 4, piid: 63 },
+// Props read via the relay when MQTT is silent or the cloud cache misses them
+const CORE_PROPS = [PROP.STATE, PROP.ERROR, PROP.BATTERY, PROP.CHARGING_STATUS, PROP.STATUS, PROP.TASK_STATUS, PROP.FAULTS];
+const CORE_KEYS = new Set(['2-1', '3-1', '4-1', '4-7']);
 
-  // Toggles
-  CARPET_BOOST:     { siid: 4, piid: 12 },
-  DND_ENABLED:      { siid: 5, piid: 1 },
-  CHILD_LOCK:       { siid: 4, piid: 27 },
-  RESUME_CLEANING:  { siid: 4, piid: 11 },
-  TIGHT_MOPPING:    { siid: 4, piid: 29 },
-  SILENT_DRYING:    { siid: 28, piid: 27 },
+// Always present
+const BASE_CAPABILITIES = [
+  'onoff', 'vacuumcleaner_state', 'measure_battery', 'dreame_suction_level', 'dreame_cleaning_mode',
+  'dreame_water_volume', 'dreame_cleaned_area', 'dreame_cleaning_time', 'dreame_cleaning_progress',
+  'dreame_carpet_boost', 'dreame_dnd', 'dreame_error', 'dreame_current_room', 'dreame_main_brush_left',
+  'dreame_side_brush_left', 'dreame_filter_left', 'dreame_sensor_dirty_left', 'alarm_problem', 'alarm_stuck',
+  'alarm_bin_full', 'dreame_last_clean_area', 'dreame_last_clean_duration', 'button.refresh_map',
+];
 
-  // Auto-switch settings (JSON key-value store for CleanGenius, route, etc.)
-  AUTO_SWITCH_SETTINGS: { siid: 4, piid: 50 },
-  // CleanGenius mode (vacuum&mop vs vacuum-then-mop)
-  CLEANGENIUS_MODE: { siid: 28, piid: 5 },
-  // Task type (standard/custom/smart/etc.)
-  TASK_TYPE: { siid: 4, piid: 58 },
-
-  // Enum settings
-  CARPET_SENSITIVITY:   { siid: 4, piid: 28 },
-  CARPET_CLEANING:      { siid: 4, piid: 36 },
-  MOP_WASH_LEVEL:       { siid: 4, piid: 46 },
-  DRYING_TIME:          { siid: 4, piid: 40 },
-  VOLUME:               { siid: 7, piid: 1 },
-  WATER_TEMPERATURE:    { siid: 28, piid: 8 },
-  AUTO_EMPTY_FREQUENCY: { siid: 15, piid: 2 },
-  MOP_PRESSURE:         { siid: 28, piid: 86 },
-
-  // Read-only status
-  CHARGING_STATUS:      { siid: 3, piid: 2 },
-  DRYING_PROGRESS:      { siid: 4, piid: 64 },
-  DRAINAGE_STATUS:      { siid: 4, piid: 60 },
-  DETERGENT_STATUS:     { siid: 27, piid: 4 },
-  HOT_WATER_STATUS:     { siid: 27, piid: 15 },
-  DOCK_CLEANING_STATUS: { siid: 4, piid: 61 },
-
-  // Substatus properties
-  STATUS:               { siid: 4, piid: 1 },
-  TASK_STATUS:          { siid: 4, piid: 7 },
-  MOP_PAD_INSTALLED:    { siid: 4, piid: 53 },
-  DUST_COLLECTION:      { siid: 15, piid: 3 },
-
-  // Shortcuts
-  QUICK_COMMAND: { siid: 4, piid: 48 },
-
-  // Lifetime stats
-  FIRST_CLEANING_DATE: { siid: 12, piid: 1 },
-  TOTAL_CLEANED_AREA:  { siid: 12, piid: 4 },
-
-  // Map data - cloud requires object name approach, not direct property read
-  MAP_DATA: { siid: 6, piid: 1 },
-  MAP_OBJECT_NAME: { siid: 6, piid: 2 },
-  MAP_EXTEND_DATA: { siid: 6, piid: 4 },  // Tasshack: MAP_EXTEND_DATA (piid 3 is OBJECT_NAME — sending map commands there triggers a new mapping run)
-  MAP_LIST: { siid: 6, piid: 8 },  // Tasshack: MAP_LIST (saved maps metadata)
-  MULTI_FLOOR_MAP: { siid: 6, piid: 7 },  // Boolean read-only: device supports multi-floor
+// Capabilities that exist only when the robot reports the property (relay probe)
+const PROBE_CAPABILITIES = {
+  '4-27': ['dreame_child_lock'],
+  '4-11': ['dreame_resume_cleaning'],
+  '4-29': ['dreame_tight_mopping'],
+  '28-27': ['dreame_silent_drying'],
+  '4-28': ['dreame_carpet_sensitivity'],
+  '4-36': ['dreame_carpet_cleaning'],
+  '4-46': ['dreame_mop_wash_level'],
+  '4-40': ['dreame_drying_time'],
+  '7-1': ['dreame_volume'],
+  '28-8': ['dreame_water_temperature'],
+  '28-86': ['dreame_mop_pressure'],
+  '3-2': ['dreame_charging_status'],
+  '4-64': ['dreame_drying_progress'],
+  '4-60': ['dreame_drainage_status'],
+  '27-4': ['dreame_detergent_status', 'alarm_generic.detergent'],
+  '27-15': ['dreame_hot_water_status'],
+  '12-4': ['dreame_total_cleaned_area'],
+  '4-1': ['dreame_status'],
+  '4-7': ['dreame_task_status'],
+  '4-53': ['dreame_mop_pad_installed'],
+  '15-3': ['dreame_dust_collection_available'],
+  '15-5': ['dreame_dust_collection'],
+  '27-2': ['dreame_dirty_water_tank', 'alarm_generic.dirty_water'],
+  '27-3': ['dreame_dust_bag'],
+  '18-1': ['dreame_mop_pad_left'],
+  '4-25': ['dreame_self_wash_status'],
+  '3-3': ['dreame_off_peak_charging'],
 };
 
-// SIID/AIID action constants
-const ACTION = {
-  START:         { siid: 2, aiid: 1 },
-  PAUSE:         { siid: 2, aiid: 2 },
-  CHARGE:        { siid: 3, aiid: 1 },
-  START_CUSTOM:  { siid: 4, aiid: 1 },
-  STOP:          { siid: 4, aiid: 2 },
-  LOCATE:        { siid: 7, aiid: 1 },
-  START_AUTO_EMPTY: { siid: 15, aiid: 1 },
-  RESET_MAIN_BRUSH: { siid: 9, aiid: 1 },
-  RESET_SIDE_BRUSH: { siid: 10, aiid: 1 },
-  RESET_FILTER:     { siid: 11, aiid: 1 },
-  RESET_SENSOR:     { siid: 16, aiid: 1 },
-  RESET_MOP_PAD:    { siid: 18, aiid: 1 },
-  CLEAR_WARNING:    { siid: 4, aiid: 3 },
-  START_WASHING:    { siid: 4, aiid: 4 },
-  REQUEST_MAP:      { siid: 6, aiid: 1 },
-  UPDATE_MAP_DATA:  { siid: 6, aiid: 2 },  // Floor switch + map editing
+// Everything the one-time relay probe asks the robot for
+const PROBE_PROPS = (() => {
+  const keys = new Set([
+    ...Object.keys(PROBE_CAPABILITIES), '4-50', '28-5', '4-58', '4-48', '15-1', '15-2', '27-1', '4-6',
+    '4-61', '4-41', '4-26', '4-45', '4-18', '14-4', '2-1', '3-1', '4-63', '4-23', '4-33', '5-1', '5-4',
+    '4-51', '4-52', '28-1', '4-105', '28-22', '27-27', '4-5',
+    ...C.CONSUMABLES.flatMap(c => [`${c.percent.siid}-${c.percent.piid}`, `${c.hours.siid}-${c.hours.piid}`]),
+  ]);
+  return [...keys].map((k) => {
+    const [siid, piid] = k.split('-').map(Number);
+    return { siid, piid };
+  });
+})();
+
+const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+const key = (p) => `${p.siid}-${p.piid}`;
+const SUCTION_REVERSE = C.invert(C.SUCTION_MAP);
+const WATER_REVERSE = C.invert(C.WATER_VOLUME_MAP);
+const CG_REVERSE = C.invert(C.CLEANGENIUS_MAP);
+const CG_MODE_REVERSE = C.invert(C.CLEANGENIUS_MODE_MAP);
+const ROUTE_REVERSE = C.invert(C.CLEANING_ROUTE_MAP);
+const WASH_FREQ_REVERSE = C.invert(C.MOP_WASH_FREQ_MAP);
+const CARPET_SENS_REVERSE = C.invert(C.CARPET_SENSITIVITY_MAP);
+const CARPET_CLEAN_REVERSE = C.invert(C.CARPET_CLEANING_MAP);
+const WASH_LEVEL_REVERSE = C.invert(C.MOP_WASH_LEVEL_MAP);
+const WATER_TEMP_REVERSE = C.invert(C.WATER_TEMP_MAP);
+const PRESSURE_REVERSE = C.invert(C.MOP_PRESSURE_MAP);
+const MOPPING_TYPE_REVERSE = C.invert(C.MOPPING_TYPE_MAP);
+const WATER_SELF_WASH_STATUSES = new Set([1, 2, 3, 10]); // 4-6 values meaning tank or mop installed
+const CONSUMABLE_BY_PERCENT = new Map(C.CONSUMABLES.map(c => [key(c.percent), c]));
+const CONSUMABLE_BY_HOURS = new Map(C.CONSUMABLES.map(c => [key(c.hours), c]));
+const MODE_LABELS = {
+  sweeping: 'Vacuum', mopping: 'Mop', sweeping_and_mopping: 'Vacuum and mop', mopping_after_sweeping: 'Vacuum, then mop',
 };
-
-// Dreame state → Homey vacuumcleaner_state mapping
-// State mapping aligned with Tasshack DreameVacuumState (new enum, used by X50 Ultra+)
-// Values 1-18 are identical in old/new enums; 19+ follow the new enum.
-const STATE_MAP = {
-  1: 'cleaning',   // SWEEPING
-  2: 'stopped',    // IDLE
-  3: 'stopped',    // PAUSED
-  4: 'stopped',    // ERROR
-  5: 'docked',     // RETURNING
-  6: 'charging',   // CHARGING
-  7: 'cleaning',   // MOPPING
-  8: 'docked',     // DRYING
-  9: 'docked',     // WASHING (self-clean)
-  10: 'docked',    // RETURNING_TO_WASH
-  11: 'docked',    // BUILDING_MAP
-  12: 'cleaning',  // SWEEPING_AND_MOPPING
-  13: 'charging',  // CHARGING_COMPLETED
-  14: 'docked',    // UPGRADING
-  15: 'docked',    // CLEAN_SUMMON
-  16: 'docked',    // STATION_RESET
-  17: 'docked',    // RETURNING_INSTALL_MOP
-  18: 'docked',    // RETURNING_REMOVE_MOP
-  19: 'cleaning',  // WATER_CHECK
-  20: 'docked',    // CLEAN_ADD_WATER
-  21: 'docked',    // WASHING_PAUSED
-  22: 'docked',    // AUTO_EMPTYING
-  23: 'stopped',   // REMOTE_CONTROL
-  24: 'charging',  // SMART_CHARGING
-  25: 'cleaning',  // SECOND_CLEANING
-  26: 'cleaning',  // HUMAN_FOLLOWING
-  27: 'cleaning',  // SPOT_CLEANING
-  28: 'docked',    // RETURNING_AUTO_EMPTY
-  29: 'docked',    // WAITING_FOR_TASK
-  30: 'docked',    // STATION_CLEANING
-  31: 'docked',    // RETURNING_TO_DRAIN
-  32: 'docked',    // DRAINING
-  33: 'docked',    // AUTO_WATER_DRAINING
-  34: 'docked',    // EMPTYING
-  35: 'docked',    // DUST_BAG_DRYING
-  36: 'docked',    // DUST_BAG_DRYING_PAUSED
-  37: 'cleaning',  // HEADING_TO_EXTRA_CLEANING
-  38: 'cleaning',  // EXTRA_CLEANING
-  // High-value states (X50 Ultra+)
-  95: 'stopped',   // FINDING_PET_PAUSED
-  96: 'cleaning',  // FINDING_PET
-  97: 'cleaning',  // SHORTCUT
-  98: 'cleaning',  // MONITORING
-  99: 'stopped',   // MONITORING_PAUSED
-  101: 'cleaning', // INITIAL_DEEP_CLEANING
-  102: 'stopped',  // INITIAL_DEEP_CLEANING_PAUSED
-  103: 'cleaning', // SANITIZING
-  104: 'cleaning', // SANITIZING_WITH_DRY
-  105: 'docked',   // CHANGING_MOP
-  106: 'docked',   // CHANGING_MOP_PAUSED
-  107: 'cleaning', // FLOOR_MAINTAINING
-  108: 'stopped',  // FLOOR_MAINTAINING_PAUSED
-};
-
-// Self-wash base status mapping
-const SELF_WASH_MAP = {
-  0: 'idle', 1: 'washing', 2: 'drying', 3: 'returning_to_wash',
-  4: 'paused', 5: 'clean_add_water', 6: 'adding_water', 7: 'returning_to_wash',
-};
-
-// Auto empty status mapping
-const AUTO_EMPTY_MAP = { 0: 'idle', 1: 'active', 2: 'not_performed' };
-
-// Water tank status mapping
-const WATER_TANK_MAP = { 0: 'installed', 1: 'not_installed', 2: 'low_water', 3: 'no_water' };
-
-// Dirty water tank mapping
-const DIRTY_WATER_TANK_MAP = { 0: 'installed', 1: 'not_installed_or_full' };
-
-// Dust bag mapping
-const DUST_BAG_MAP = { 0: 'installed', 1: 'not_installed', 2: 'full' };
-
-// Suction level mapping: enum id ↔ Dreame value
-const SUCTION_MAP = { quiet: 0, standard: 1, strong: 2, turbo: 3 };
-const SUCTION_REVERSE = { 0: 'quiet', 1: 'standard', 2: 'strong', 3: 'turbo' };
-
-// Cleaning mode mapping
-const CLEANING_MODE_MAP = { sweeping: 0, mopping: 1, sweeping_and_mopping: 2, mopping_after_sweeping: 3 };
-const CLEANING_MODE_REVERSE = { 0: 'sweeping', 1: 'mopping', 2: 'sweeping_and_mopping', 3: 'mopping_after_sweeping' };
-
-// Water volume mapping
-const WATER_VOLUME_MAP = { low: 1, medium: 2, high: 3 };
-const WATER_VOLUME_REVERSE = { 1: 'low', 2: 'medium', 3: 'high' };
-
-// CleanGenius level mapping
-const CLEANGENIUS_MAP = { off: 0, routine: 1, deep: 2 };
-const CLEANGENIUS_REVERSE = { 0: 'off', 1: 'routine', 2: 'deep' };
-
-// CleanGenius mode mapping (only when CleanGenius is active)
-const CLEANGENIUS_MODE_MAP = { vacuum_and_mop: 2, mop_after_vacuum: 3 };
-const CLEANGENIUS_MODE_REVERSE = { 2: 'vacuum_and_mop', 3: 'mop_after_vacuum' };
-
-// Cleaning route mapping
-const CLEANING_ROUTE_MAP = { standard: 1, intensive: 2, deep: 3, quick: 4 };
-const CLEANING_ROUTE_REVERSE = { 1: 'standard', 2: 'intensive', 3: 'deep', 4: 'quick' };
-
-// Mop wash frequency mapping (values = area in m², 0 = by room)
-const MOP_WASH_FREQ_MAP = { by_room: 0, '5m2': 5, '10m2': 10, '15m2': 15, '20m2': 20, '25m2': 25 };
-const MOP_WASH_FREQ_REVERSE = { 0: 'by_room', 5: '5m2', 10: '10m2', 15: '15m2', 20: '20m2', 25: '25m2' };
-
-// Carpet sensitivity mapping
-const CARPET_SENSITIVITY_MAP = { low: 1, medium: 2, high: 3 };
-const CARPET_SENSITIVITY_REVERSE = { 1: 'low', 2: 'medium', 3: 'high' };
-
-// Carpet cleaning mode
-const CARPET_CLEANING_MAP = { avoidance: 1, adaptation: 2, remove_mop: 3, vacuum_and_mop: 5, ignore: 6 };
-const CARPET_CLEANING_REVERSE = { 1: 'avoidance', 2: 'adaptation', 3: 'remove_mop', 5: 'vacuum_and_mop', 6: 'ignore' };
-
-// Mop wash level
-const MOP_WASH_LEVEL_MAP = { deep: 0, daily: 1, water_saving: 2 };
-const MOP_WASH_LEVEL_REVERSE = { 0: 'deep', 1: 'daily', 2: 'water_saving' };
-
-// Water temperature
-const WATER_TEMP_MAP = { normal: 0, mild: 1, warm: 2, hot: 3, max: 4 };
-const WATER_TEMP_REVERSE = { 0: 'normal', 1: 'mild', 2: 'warm', 3: 'hot', 4: 'max' };
-
-// Auto empty frequency
-const AUTO_EMPTY_FREQ_MAP = { standard: 0, high: 1, low: 2, intelligent: 4 };
-const AUTO_EMPTY_FREQ_REVERSE = { 0: 'standard', 1: 'high', 2: 'low', 4: 'intelligent' };
-
-// Mopping type (scrub mode)
-const MOPPING_TYPE_MAP = { standard: 0, deep: 1, quick: 2 };
-const MOPPING_TYPE_REVERSE = { 0: 'standard', 1: 'deep', 2: 'quick' };
-
-// Mop pressure
-const MOP_PRESSURE_MAP = { light: 0, normal: 1 };
-const MOP_PRESSURE_REVERSE = { 0: 'light', 1: 'normal' };
-
-// Charging status
-const CHARGING_STATUS_MAP = { 1: 'charging', 2: 'not_charging', 3: 'completed', 5: 'returning' };
-
-// Drainage status
-const DRAINAGE_STATUS_MAP = { 0: 'idle', 1: 'draining', 2: 'completed', 3: 'failed' };
-
-// Detergent status
-const DETERGENT_STATUS_MAP = { 0: 'installed', 1: 'disabled', 2: 'low' };
-
-// Hot water status
-const HOT_WATER_STATUS_MAP = { 0: 'disabled', 1: 'enabled' };
-
-// Dock cleaning status
-const DOCK_CLEANING_STATUS_MAP = { 0: 'idle', 1: 'cleaning', 2: 'drying' };
-
-// Vacuum substatus (siid:4, piid:1)
-const STATUS_REVERSE = {
-  0: 'Idle', 1: 'Paused', 2: 'Cleaning', 3: 'Returning', 4: 'Part Cleaning',
-  5: 'Follow Wall', 6: 'Charging', 7: 'OTA', 12: 'Error', 13: 'Remote Control',
-  14: 'Sleeping', 17: 'Standby', 18: 'Segment Cleaning', 19: 'Zone Cleaning',
-  20: 'Spot Cleaning', 21: 'Fast Mapping', 22: 'Cruising Path', 23: 'Cruising Point',
-  24: 'Summon Clean', 25: 'Shortcut', 26: 'Person Follow', 1501: 'Water Check',
-};
-
-// STATUS values that mean an active cleaning task is running (used to sync
-// vacuumcleaner_state when the STATE property is unmapped/stale — GH #51)
-const ACTIVE_CLEANING_STATUSES = new Set([2, 4, 18, 19, 20, 24, 25]);
-
-// Task status values for an active (not paused) cleaning task
-const ACTIVE_TASK_STATUSES = new Set([1, 2, 3, 4]);
-
-// Task status (siid:4, piid:7)
-const TASK_STATUS_REVERSE = {
-  0: 'Completed', 1: 'Auto Cleaning', 2: 'Zone Cleaning', 3: 'Segment Cleaning',
-  4: 'Spot Cleaning', 5: 'Fast Mapping', 6: 'Auto Cleaning Paused',
-  7: 'Zone Cleaning Paused', 8: 'Segment Cleaning Paused', 9: 'Spot Cleaning Paused',
-  20: 'Cruising Path', 21: 'Cruising Path Paused', 22: 'Cruising Point',
-  25: 'Returning Install Mop', 26: 'Returning Remove Mop', 27: 'Station Cleaning',
-};
-
-// Dust collection availability (siid:15, piid:3)
-const DUST_COLLECTION_MAP = { 0: 'not_available', 1: 'available', 2: 'overuse', 3: 'never' };
-
-// Prop key to capability mapping for probe-based removal
-const PROP_TO_CAPABILITY = {
-  '4-27': 'dreame_child_lock',
-  '4-11': 'dreame_resume_cleaning',
-  '4-29': 'dreame_tight_mopping',
-  '28-27': 'dreame_silent_drying',
-  '4-28': 'dreame_carpet_sensitivity',
-  '4-36': 'dreame_carpet_cleaning',
-  '4-46': 'dreame_mop_wash_level',
-  '4-40': 'dreame_drying_time',
-  '7-1': 'dreame_volume',
-  '28-8': 'dreame_water_temperature',
-  '15-2': 'dreame_auto_empty_frequency',
-  '2-8': 'dreame_mopping_type',
-  '28-86': 'dreame_mop_pressure',
-  '3-2': 'dreame_charging_status',
-  '4-64': 'dreame_drying_progress',
-  '4-60': 'dreame_drainage_status',
-  '27-4': 'dreame_detergent_status',
-  '27-15': 'dreame_hot_water_status',
-  '4-61': 'dreame_dock_cleaning_status',
-  '12-4': 'dreame_total_cleaned_area',
-  '4-1': 'dreame_status',
-  '4-7': 'dreame_task_status',
-  '4-53': 'dreame_mop_pad_installed',
-  '15-3': 'dreame_dust_collection_available',
-  '27-2': 'dreame_dirty_water_tank',
-  '27-3': 'dreame_dust_bag',
-  '18-1': 'dreame_mop_pad_left',
-};
-
-// Grouped value encoding for self-wash-base cleaning mode (siid:4, piid:23)
-// Devices with mop_pad_lifting use 2-bit mask (values 0-3), others use 1-bit (values 0-1)
-function splitGroupedMode(value, mopPadLifting) {
-  return {
-    mode: mopPadLifting ? (value & 0x03) : (value & 0x01),
-    washFreq: (value >> 8) & 0xFF,
-    waterLevel: (value >> 16) & 0xFF,
-  };
-}
-
-function combineGroupedMode(mode, washFreq, waterLevel) {
-  return ((waterLevel & 0xFF) << 16) | ((washFreq & 0xFF) << 8) | (mode & 0xFF);
-}
-
-// On mop_pad_lifting devices (combo dock), wire values 0 and 2 are swapped:
-// Wire 0 = Sweeping & Mopping (enum 2), Wire 2 = Sweeping (enum 0)
-// This matches Tasshack device.py lines 965-980 and 1952-1976.
-// Some units report the opposite (L20 Ultra, forum #108), so the swap can be
-// overridden per device via the "cleaning_mode_swap" setting — see _swapModes().
-function swapMopPadLiftingMode(wireValue) {
-  if (wireValue === 0) return 2;
-  if (wireValue === 2) return 0;
-  return wireValue;
-}
-
-// Dock status codes reported as error codes but not actual errors
-const DOCK_INFO_CODES = new Set([30, 38, 54, 56, 57, 61, 70, 71, 74, 75]);
-
-// Error code descriptions
-// Error codes aligned with Tasshack DreameVacuumErrorCode enum (types.py)
-const ERROR_CODES = {
-  0: 'No error',
-  1: 'Drop sensor error',
-  2: 'Cliff sensor error',
-  3: 'Bumper stuck',
-  4: 'Gesture sensor error',
-  5: 'Bumper stuck (repeat)',
-  6: 'Drop sensor error (repeat)',
-  7: 'Optical flow error',
-  8: 'Dust bin not installed',
-  9: 'Water tank not installed',
-  10: 'Water tank empty',
-  11: 'Dust bin full',
-  12: 'Main brush stuck',
-  13: 'Side brush stuck',
-  14: 'Fan error',
-  15: 'Left wheel motor error',
-  16: 'Right wheel motor error',
-  17: 'Turn suffocate',
-  18: 'Forward suffocate',
-  19: 'Charging base not found',
-  20: 'Battery low',
-  21: 'Charge fault',
-  22: 'Battery percentage error',
-  23: 'Heart error',
-  24: 'Camera blocked',
-  25: 'Move error',
-  26: 'Optical flow shielding',
-  27: 'Infrared shielding',
-  28: 'Charge no electric',
-  29: 'Battery fault',
-  30: 'Fan speed error',
-  31: 'Left wheel speed error',
-  32: 'Right wheel speed error',
-  33: 'Accelerometer error',
-  34: 'Gyro error',
-  35: 'XV7001 error',
-  36: 'Left magnet error',
-  37: 'Right magnet error',
-  38: 'Optical flow error',
-  39: 'Infrared fault',
-  40: 'Camera fault',
-  41: 'Strong magnet detected',
-  42: 'Water pump error',
-  43: 'RTC error',
-  44: 'Auto key trigger',
-  46: 'Camera idle',
-  47: 'Robot blocked',
-  48: 'LDS error',
-  49: 'LDS bumper error',
-  50: 'Water pump error',
-  51: 'Filter blocked',
-  54: 'Edge sensor error',
-  55: 'Carpet error',
-  56: 'Laser error',
-  57: 'Edge sensor error',
-  58: 'Ultrasonic error',
-  59: 'No-go zone',
-  61: 'Route error',
-  62: 'Route error',
-  63: 'Robot blocked',
-  64: 'Robot blocked',
-  65: 'Restricted area',
-  66: 'Restricted area',
-  67: 'Restricted area',
-  68: 'Remove mop pad',
-  69: 'Mop pad removed',
-  70: 'Mop pad removed',
-  71: 'Mop pad stopped rotating',
-  72: 'Mop pad stopped rotating',
-  74: 'Mop install failed',
-  75: 'Low battery, turning off',
-  76: 'Dirty tank not installed',
-  78: 'Robot in hidden room',
-  79: 'LDS failed to lift',
-  80: 'Robot stuck',
-  81: 'Robot stuck (repeat)',
-  82: 'Slippery floor',
-  90: 'Robot stuck',
-  91: 'Robot stuck on table legs',
-  92: 'Robot stuck in narrow passage',
-  93: 'Robot stuck on threshold',
-  94: 'Robot stuck in low-lying area',
-  95: 'Robot stuck on ramp',
-  96: 'Robot stuck on obstacle',
-  97: 'Robot stuck on pet',
-  98: 'Robot stuck on slippery surface',
-  99: 'Robot stuck on carpet',
-  101: 'Dust bin full',
-  102: 'Dust bin open',
-  103: 'Dust bin open',
-  104: 'Dust bin full',
-  121: 'Dust bag full',
-  200: 'Robot stuck on curtain',
-};
-
-// Detailed operational state names (for triggers/conditions) — Dreame STATE (2-1) values
-// Operational state mapping aligned with Tasshack DreameVacuumState (new enum)
-const OPERATIONAL_STATE_MAP = {
-  1: 'sweeping', 2: 'idle', 3: 'paused', 4: 'error', 5: 'returning',
-  6: 'charging', 7: 'mopping', 8: 'drying', 9: 'washing', 10: 'returning',
-  11: 'fast_mapping', 12: 'sweeping_and_mopping', 13: 'charging', 14: 'idle',
-  15: 'idle', 16: 'idle', 17: 'returning', 18: 'returning',
-  19: 'sweeping',          // WATER_CHECK
-  20: 'washing',           // CLEAN_ADD_WATER
-  21: 'washing',           // WASHING_PAUSED
-  22: 'auto_emptying',     // AUTO_EMPTYING
-  23: 'remote_control',    // REMOTE_CONTROL
-  24: 'charging',          // SMART_CHARGING
-  25: 'sweeping',          // SECOND_CLEANING
-  26: 'sweeping',          // HUMAN_FOLLOWING
-  27: 'spot_cleaning',     // SPOT_CLEANING
-  28: 'returning',         // RETURNING_AUTO_EMPTY
-  29: 'idle',              // WAITING_FOR_TASK
-  30: 'washing',           // STATION_CLEANING
-  31: 'returning',         // RETURNING_TO_DRAIN
-  32: 'draining',          // DRAINING
-  33: 'draining',          // AUTO_WATER_DRAINING
-  34: 'auto_emptying',     // EMPTYING
-  35: 'drying',            // DUST_BAG_DRYING
-  36: 'drying',            // DUST_BAG_DRYING_PAUSED
-  37: 'sweeping',          // HEADING_TO_EXTRA_CLEANING
-  38: 'sweeping',          // EXTRA_CLEANING
-  // High-value states (X50 Ultra+)
-  95: 'paused',            // FINDING_PET_PAUSED
-  96: 'monitoring',        // FINDING_PET
-  97: 'shortcut',          // SHORTCUT
-  98: 'monitoring',        // MONITORING
-  99: 'paused',            // MONITORING_PAUSED
-  101: 'sweeping',         // INITIAL_DEEP_CLEANING
-  102: 'paused',           // INITIAL_DEEP_CLEANING_PAUSED
-  103: 'sanitizing',       // SANITIZING
-  104: 'sanitizing',       // SANITIZING_WITH_DRY
-  105: 'idle',             // CHANGING_MOP
-  106: 'idle',             // CHANGING_MOP_PAUSED
-  107: 'sweeping',         // FLOOR_MAINTAINING
-  108: 'paused',           // FLOOR_MAINTAINING_PAUSED
-};
-
-// Friendly operational state labels for trigger tokens
-const OPERATIONAL_STATE_LABELS = {
-  sweeping: 'Sweeping', idle: 'Idle', paused: 'Paused', error: 'Error',
-  returning: 'Returning', charging: 'Charging', mopping: 'Mopping',
-  drying: 'Drying', washing: 'Washing', sweeping_and_mopping: 'Sweeping & Mopping',
-  auto_emptying: 'Emptying dust bin', fast_mapping: 'Fast mapping',
-  spot_cleaning: 'Spot cleaning', shortcut: 'Shortcut', monitoring: 'Monitoring',
-  sanitizing: 'Sanitizing', remote_control: 'Remote control', draining: 'Draining',
-};
-
-// Error codes that indicate the robot is stuck/blocked (Tasshack: 80-81, 90-99, 200)
-const STUCK_ERROR_CODES = new Set([47, 63, 64, 80, 81, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 200]);
-// Error codes that indicate the dust bin is full (Tasshack: 11, 101, 104, 121)
-const BIN_FULL_ERROR_CODES = new Set([11, 101, 104, 121]);
-
-const COMMAND_DEBOUNCE_MS = 10000;
-
-// Adaptive polling intervals (ms)
-const POLL_FAST = 5000;        // MQTT disconnected (fallback)
-const POLL_ACTIVE = 30000;     // MQTT connected + cleaning (backup, cloud cache)
-const POLL_IDLE = 60000;       // MQTT connected + idle (safety net)
-const MQTT_STALE_MS = 120000;  // If no MQTT message for 2min during cleaning, fall back to fast poll
-const MAP_REFRESH_INTERVAL = 600000; // 10min — periodic map refresh via HTTP when MQTT is down
-const MQTT_RESTART_DELAY = 1800000;  // 30min — full MQTT restart after giving up
-
-// Segment/room type names from Dreame protocol, localized
-const SEGMENT_TYPE_NAMES = {
-  en: {
-    0: 'Room', 1: 'Living Room', 2: 'Primary Bedroom', 3: 'Study',
-    4: 'Kitchen', 5: 'Dining Hall', 6: 'Bathroom', 7: 'Balcony',
-    8: 'Corridor', 9: 'Utility Room', 10: 'Closet', 11: 'Meeting Room',
-    12: 'Office', 13: 'Fitness Area', 14: 'Recreation Area', 15: 'Secondary Bedroom',
-  },
-  nl: {
-    0: 'Kamer', 1: 'Woonkamer', 2: 'Slaapkamer', 3: 'Studeerkamer',
-    4: 'Keuken', 5: 'Eetkamer', 6: 'Badkamer', 7: 'Balkon',
-    8: 'Gang', 9: 'Bijkeuken', 10: 'Kast', 11: 'Vergaderruimte',
-    12: 'Kantoor', 13: 'Fitnessruimte', 14: 'Recreatieruimte', 15: 'Tweede slaapkamer',
-  },
-  de: {
-    0: 'Raum', 1: 'Wohnzimmer', 2: 'Schlafzimmer', 3: 'Arbeitszimmer',
-    4: 'Küche', 5: 'Esszimmer', 6: 'Badezimmer', 7: 'Balkon',
-    8: 'Flur', 9: 'Hauswirtschaftsraum', 10: 'Abstellraum', 11: 'Besprechungsraum',
-    12: 'Büro', 13: 'Fitnessraum', 14: 'Freizeitraum', 15: 'Zweites Schlafzimmer',
-  },
-  fr: {
-    0: 'Pièce', 1: 'Salon', 2: 'Chambre principale', 3: 'Bureau',
-    4: 'Cuisine', 5: 'Salle à manger', 6: 'Salle de bain', 7: 'Balcon',
-    8: 'Couloir', 9: 'Buanderie', 10: 'Placard', 11: 'Salle de réunion',
-    12: 'Bureau', 13: 'Salle de sport', 14: 'Salle de loisirs', 15: 'Chambre secondaire',
-  },
-};
-
-function getSegmentTypeName(type, lang) {
-  const names = SEGMENT_TYPE_NAMES[lang] || SEGMENT_TYPE_NAMES.en;
-  return names[type] || SEGMENT_TYPE_NAMES.en[type];
-}
-
-// Map data header size (27 bytes: map_id, frame_id, frame_type, robot/charger pos, grid, width, height, left, top)
-const MAP_HEADER_SIZE = 27;
-
-// AES-CBC IV for map decryption, keyed by model suffix (from Tasshack DEVICE_INFO)
-const MODEL_MAP_IV = {
-  qFKhvoAqRFTPfKN6: ['r2209'],
-  OFULk9To37qRdXY3: ['c102cn', 'c102gl', 'd103cn', 'd110ch', 'r2210'],
-  dndRQ3z8ACjDdDMo: ['r2211o'],
-  NRwnBj5FsNPgBNbT: null, // Default IV for most modern models (r2212+, r2235+, r2253*, r2449*, etc.)
-  '4sCv3Q2BtbWVBIB2': ['r2216o'],
-  ojxGnogHfVuefVfx: ['r2240'],
-  '3F0ji4ufBMaH1ThM': ['r2243', 'r2312', 'r2312a', 'r2328', 'r2380', 'r2380r', 'r2388', 'r2422', 'r2422a', 'r2422b', 'r2422c', 'r2458a', 'r2458h', 'r2459a', 'r2459h', 'r2459k', 'r2459r', 'r2463r', 'r2478r', 'r2478v', 'r2479r', 'r2490', 'r2491', 'r2491a', 'r2491b', 'r2491d', 'r2493', 'r2493a', 'r2497'],
-  nf3Zi2Mq8jD5AAOm: ['r2250'],
-  FmnfaI2pbem0k75t: ['r2251a', 'r2251o', 'r2257o', 'r2317', 'r2345a', 'r2345h', 'r2363', 'r2363a', 'r2363n', 'r2364', 'r2364a', 'r2382a', 'r2382k', 'r2382r', 'r2383a', 'r2383k', 'r2386', 'r2471', 'r2563b', 'r2563v'],
-  wRy05fYLQJMRH6Mj: ['r2254'],
-  '8qnS9dqgT3CppGe1': ['p2140', 'p2140a', 'p2140o', 'p2140p', 'p2140q'],
-  '6PFiLPYMHLylp7RR': ['p2114a', 'p2114o'],
-  RNO4p35b2QKaovHC: ['p2149o'],
-};
-
-/**
- * Get the AES-CBC IV for a given vacuum model suffix.
- * Returns the IV string (16 chars) or null if no IV needed.
- */
-function getMapIvForModel(model) {
-  if (!model) return null;
-  const suffix = model.replace('dreame.vacuum.', '');
-  // Check specific model lists first
-  for (const [iv, models] of Object.entries(MODEL_MAP_IV)) {
-    if (models === null) continue; // Skip the default entry
-    if (models.includes(suffix)) return iv;
-  }
-  // Default IV for modern models (r2212+) that use encryption
-  return 'NRwnBj5FsNPgBNbT';
-}
-
-/**
- * Extract map_id from raw map binary (Int16LE at offset 0 of decompressed data).
- * Returns null on failure.
- */
-function extractMapId(raw, aesKey, modelIv) {
-  if (!raw || raw === '') return null;
-  try {
-    let mapStr = String(raw).replace(/_/g, '/').replace(/-/g, '+');
-    if (!aesKey && mapStr.includes(',')) {
-      const parts = mapStr.split(',');
-      mapStr = parts[0];
-      aesKey = parts[1];
-    }
-    let buf = Buffer.from(mapStr, 'base64');
-    if (aesKey) {
-      try {
-        const keyHash = crypto.createHash('sha256').update(aesKey).digest('hex').substring(0, 32);
-        const iv = modelIv ? Buffer.from(modelIv, 'utf8') : Buffer.alloc(16, 0);
-        const decipher = crypto.createDecipheriv('aes-256-cbc', Buffer.from(keyHash, 'utf8'), iv);
-        decipher.setAutoPadding(true);
-        buf = Buffer.concat([decipher.update(buf), decipher.final()]);
-      } catch { buf = Buffer.from(mapStr, 'base64'); }
-    }
-    try { buf = zlib.inflateSync(buf); } catch { try { buf = zlib.inflateRawSync(buf); } catch { return null; } }
-    if (buf.length < 4) return null;
-    return buf.readInt16LE(0);
-  } catch { return null; }
-}
-
-/**
- * Parse room/segment info from raw MAP_DATA property value.
- * MAP_DATA is base64 (URL-safe), optionally AES-encrypted, zlib-compressed.
- * After the binary image pixels there's a JSON object with seg_inf (segment info).
- */
-function extractRoomsFromSegInf(segInf, log, lang) {
-  const rooms = [];
-  // Parse room info from seg_inf entries
-
-  for (const [idStr, info] of Object.entries(segInf)) {
-    const id = parseInt(idStr, 10);
-    if (isNaN(id) || id <= 0) continue;
-
-    const type = info.type !== undefined ? info.type : 0;
-    const index = info.index !== undefined ? info.index : 0;
-
-    let customName = null;
-    if (info.name) {
-      try {
-        customName = Buffer.from(info.name, 'base64').toString('utf8');
-      } catch {
-        customName = null;
-      }
-    }
-
-    let name;
-    if (customName) {
-      name = customName;
-    } else if (type !== 0 && getSegmentTypeName(type, lang)) {
-      name = getSegmentTypeName(type, lang);
-      if (index > 0) name = `${name} ${index + 1}`;
-    } else {
-      const roomLabel = (SEGMENT_TYPE_NAMES[lang] || SEGMENT_TYPE_NAMES.en)[0] || 'Room';
-      name = `${roomLabel} ${id}`;
-    }
-
-    rooms.push({ id, name, customName, type, index });
-  }
-
-  rooms.sort((a, b) => a.id - b.id);
-  // Rooms parsed successfully
-  return rooms;
-}
-
-function parseMapRooms(raw, logger, aesKey, modelIv, lang) {
-  const log = logger || (() => {});
-  if (!raw || raw === '') {
-    return [];
-  }
-
-  try {
-    let mapStr = String(raw);
-
-    // URL-safe base64 → standard base64
-    mapStr = mapStr.replace(/_/g, '/').replace(/-/g, '+');
-
-    // Key may be appended after comma (inline MQTT data)
-    if (!aesKey && mapStr.includes(',')) {
-      const parts = mapStr.split(',');
-      mapStr = parts[0];
-      aesKey = parts[1];
-    }
-
-    let buf = Buffer.from(mapStr, 'base64');
-    log(`[MAP] Raw buffer: ${buf.length} bytes, hasKey: ${!!aesKey}`);
-
-    // AES-256-CBC decrypt if key is present
-    if (aesKey) {
-      try {
-        const keyHash = crypto.createHash('sha256').update(aesKey).digest('hex').substring(0, 32);
-        // IV from model-specific lookup (16-char string → 16 bytes UTF-8)
-        const iv = modelIv ? Buffer.from(modelIv, 'utf8') : Buffer.alloc(16, 0);
-        const decipher = crypto.createDecipheriv('aes-256-cbc', Buffer.from(keyHash, 'utf8'), iv);
-        decipher.setAutoPadding(true);
-        buf = Buffer.concat([decipher.update(buf), decipher.final()]);
-        log(`[MAP] AES decrypted: ${buf.length} bytes`);
-      } catch (e) {
-        log(`[MAP] AES decrypt failed: ${e.message}, trying without`);
-        buf = Buffer.from(mapStr, 'base64');
-      }
-    }
-
-    // Zlib decompress (try zlib format first, then raw deflate)
-    try {
-      buf = zlib.inflateSync(buf);
-    } catch (e1) {
-      try {
-        buf = zlib.inflateRawSync(buf);
-      } catch (e2) {
-        log(`[MAP] Inflate failed: ${e1.message}`);
-        return [];
-      }
-    }
-
-    if (buf.length < MAP_HEADER_SIZE) {
-      log(`[MAP] Buffer too small: ${buf.length} < ${MAP_HEADER_SIZE}`);
-      return [];
-    }
-
-    const width = buf.readInt16LE(19);
-    const height = buf.readInt16LE(21);
-    const imageSize = MAP_HEADER_SIZE + (width * height);
-    log(`[MAP] Decoded: ${width}x${height}, buf=${buf.length}, imageSize=${imageSize}`);
-
-    if (buf.length <= imageSize) {
-      log(`[MAP] No JSON after pixels (buf=${buf.length} <= imageSize=${imageSize})`);
-      return [];
-    }
-
-    const jsonStr = buf.slice(imageSize).toString('utf8');
-    const dataJson = JSON.parse(jsonStr);
-    const jsonKeys = Object.keys(dataJson).join(',');
-    log(`[MAP] JSON keys: ${jsonKeys}`);
-
-    const frameMap = !!(dataJson.fsm && dataJson.fsm === 1);
-    const savedMapStatus = dataJson.ris !== undefined ? dataJson.ris : -1;
-    const frameType = buf.readUInt8(4); // 73=I-frame, 80=P-frame
-    const isSavedMap = frameType === 73 && !frameMap && savedMapStatus === -1
-      && !dataJson.rpur && !dataJson.iscleanlog;
-
-    // Extract segment IDs from pixel data first (matching Tasshack approach)
-    const segmentIds = new Set();
-    const pixelData = buf.slice(MAP_HEADER_SIZE, MAP_HEADER_SIZE + (width * height));
-
-    if (frameMap) {
-      // Frame map: segment_id = pixel >> 2 (63=wall, 62=floor, 61=unknown)
-      for (let i = 0; i < pixelData.length; i++) {
-        const pixel = pixelData[i];
-        if (pixel > 0) {
-          const segId = pixel >> 2;
-          if (segId > 0 && segId < 61) segmentIds.add(segId);
-        }
-      }
-    } else if (savedMapStatus !== 1 && savedMapStatus !== 0) {
-      // Saved map / normal I-frame: segment_id = pixel & 0x3F, bit 7 = wall
-      for (let i = 0; i < pixelData.length; i++) {
-        const pixel = pixelData[i];
-        if (pixel > 0 && !(pixel >> 7)) {
-          const segId = pixel & 0x3F;
-          if (segId > 0) segmentIds.add(segId);
-        }
-      }
-    }
-
-    // Build rooms from pixel segments, enriched with seg_inf metadata
-    const segInf = dataJson.seg_inf || {};
-    const roomMap = new Map(); // id -> room object
-
-    if (segmentIds.size > 0 && segmentIds.size < 61) {
-      log(`[MAP] Pixel segments: ${segmentIds.size}, seg_inf entries: ${Object.keys(segInf).length}`);
-      for (const id of segmentIds) {
-        const info = segInf[String(id)] || {};
-        const type = info.type !== undefined ? info.type : 0;
-        const index = info.index !== undefined ? info.index : 0;
-        let customName = null;
-        if (info.name) {
-          try { customName = Buffer.from(info.name, 'base64').toString('utf8'); } catch { /* ignore */ }
-        }
-        let name;
-        if (customName) {
-          name = customName;
-        } else if (type !== 0 && getSegmentTypeName(type, lang)) {
-          name = getSegmentTypeName(type, lang);
-          if (index > 0) name = `${name} ${index + 1}`;
-        } else {
-          const roomLabel = (SEGMENT_TYPE_NAMES[lang] || SEGMENT_TYPE_NAMES.en)[0] || 'Room';
-          name = `${roomLabel} ${id}`;
-        }
-        roomMap.set(id, { id, name, customName, type, index });
-      }
-    } else if (Object.keys(segInf).length > 0) {
-      // No pixel segments found — use seg_inf directly
-      const rooms = extractRoomsFromSegInf(segInf, log, lang);
-      log(`[MAP] seg_inf only: ${Object.keys(segInf).length} entries, ${rooms.length} rooms`);
-      for (const r of rooms) roomMap.set(r.id, r);
-    }
-
-    // Always check rism (saved map) — it may contain additional rooms not in this frame
-    // Tasshack merges saved_map_data.segments into map_data.segments
-    if (dataJson.rism) {
-      log(`[MAP] Processing rism (${String(dataJson.rism).length} chars)`);
-      const savedRooms = parseMapRooms(dataJson.rism, log, aesKey, modelIv, lang);
-      log(`[MAP] Saved map (rism) has ${savedRooms.length} rooms`);
-      for (const sr of savedRooms) {
-        if (roomMap.has(sr.id)) {
-          // Enrich existing room with saved map metadata (names, types) if missing
-          const existing = roomMap.get(sr.id);
-          // Merge metadata from saved map into pixel-discovered room
-          if (!existing.customName && sr.customName) existing.customName = sr.customName;
-          if (existing.type === 0 && sr.type !== 0) existing.type = sr.type;
-          if (existing.index === 0 && sr.index !== 0) existing.index = sr.index;
-          // Recalculate name from merged data (saved map has better metadata)
-          if (sr.customName) {
-            existing.name = sr.customName;
-          } else if (sr.type !== 0 || sr.name !== existing.name) {
-            existing.name = sr.name;
-          }
-        } else {
-          // Add rooms from saved map that aren't in current frame
-          roomMap.set(sr.id, sr);
-        }
-      }
-    }
-
-    if (roomMap.size > 0) {
-      const rooms = [...roomMap.values()].sort((a, b) => a.id - b.id);
-      log(`[MAP] Total rooms after merge: ${rooms.length}`);
-      return rooms;
-    }
-
-    return [];
-  } catch (e) {
-    log(`[MAP] Parse error: ${e.message}`);
-    return [];
-  }
-}
 
 class DreameVacuumDevice extends Homey.Device {
 
+  // ════════════════════════════════════════════════════════════════════════
+  // Lifecycle
+  // ════════════════════════════════════════════════════════════════════════
+
   async onInit() {
-    this._did = this.getData().id;
+    this._did = String(this.getData().id);
+    this._deleted = false;
     this._bindDomain = this.getStoreValue('bindDomain') || '';
+    this._props = new Map(); // 'siid-piid' -> { value, ts, source }
+    this._unsupportedProps = new Set(this.getStoreValue('unsupportedProps') || []);
+    this._probeComplete = !!this.getStoreValue('probeComplete');
+    this._applyChain = Promise.resolve();
     this._pollInterval = null;
-    this._lastCommandTime = 0;
-    this._pollCycle = 0;
-    this._forceNextPoll = false;
-    this._lastTriggeredError = null;
-    this._consumableLowNotified = {};
-    this._rooms = this.getStoreValue('rooms') || [];
-    this._cleaningRoomIds = [];
-    this._mqttConnected = false;
-    this._lastMqttMessage = 0;
     this._currentPollInterval = POLL_FAST;
-    this._mqttListeners = null; // track our own listeners for cleanup
-    this._mapRefreshTimer = null;
-    this._mqttRetryTimer = null; // track connect retry timer
-    this._mqttRestartTimer = null; // track full restart timer
-    this._refreshingToken = false; // guard concurrent token refresh
-    this._operationalState = 'idle'; // track detailed state for triggers
-    this._isStuck = false;           // track stuck status for triggers
-    this._lastWaterTankInstalled = null; // track water tank for change triggers
-    this._robotPositionRaw = null;    // live robot position (raw Dreame coords) from P-frames
-    this._robotCurrentRoomId = null;  // segment ID the robot is currently in
-    this._hasDocWaterTank = this.getStoreValue('hasDocWaterTank') || false;
-    this._rismCache = null;           // cached decoded rism buffer for fast room lookups
-    this._mopPadLifting = this.getStoreValue('mopPadLifting') || false; // combo dock: swap cleaning mode 0↔2
+    this._polling = false;
+    this._pollCycle = 0;
+    this._lastCommandTime = 0;
+    this._lastRelayRefresh = 0;
+    this._coreMissStreak = 0;
+    this._mqttConnected = false;
+    this._mqttConnectedAt = 0;
+    this._mqttListeners = null;
+    this._timers = new Set();
+    this._commandLog = [];
+    this._loggedOnce = new Set();
+    this._listenersRegistered = new Set();
+    this._triggerState = {}; // last values for edge-triggered cards
+    this._consumables = {}; // key -> { percent, hours }
+    this._robotWorld = null; // { x, y } live robot position (map world units)
+    this._robotCurrentRoomId = null;
+    this._chargerRoomId = null;
+    this._activeSegments = null;
+    this._completedRooms = null;
+    this._mapCache = null; // { decoded, base, mapId }
+    this._lastMapRequest = 0;
     this._shortcuts = this.getStoreValue('shortcuts') || [];
     this._zones = this.getStoreValue('zones') || [];
-    this._wasCleaningSession = false; // track cleaning→charging for finished trigger
-    this._wasZoneCleaning = false;    // track zone cleaning for zone finished trigger
-    this._lastZoneName = null;        // zone name for trigger token
-    this._lastZoneId = null;          // zone id for trigger matching
     this._waypoints = this.getStoreValue('waypoints') || [];
-    this._multiFloor = this.getStoreValue('multiFloor') || false;
-    this._currentMapId = this.getStoreValue('currentMapId') || null;
-    this._floorMaps = this.getStoreValue('floorMaps') || {};   // {[mapId]: {mapId, name, rooms[], mapObjectName}}
-    // Strip stale mapRawBase64 from floorMaps (moved to separate per-floor store keys)
-    let floorMapsClean = false;
-    for (const f of Object.values(this._floorMaps)) {
-      if (f.mapRawBase64) { delete f.mapRawBase64; floorMapsClean = true; }
-    }
-    if (floorMapsClean) this.setStoreValue('floorMaps', this._floorMaps).catch(this.error);
-    this._floorZones = this.getStoreValue('floorZones') || {};  // {[mapId]: zone[]}
-    this._floorWaypoints = this.getStoreValue('floorWaypoints') || {}; // {[mapId]: waypoint[]}
-    this.log(`[INIT] multiFloor=${this._multiFloor}, floors=${Object.keys(this._floorMaps).length}, rooms=${this._rooms.length}`);
-    this._wasCruisingPoint = false;   // track waypoint navigation for trigger
-    this._lastWaypointName = null;    // waypoint name for trigger token
-    this._lastWaypointId = null;      // waypoint id for trigger matching
-    this._lastDreameState = null;     // raw dreame state value for transition detection
-    this._lastDreameStatus = null;    // raw STATUS (4-1) value for zone completion detection
-    this._stopAfterZone = false;      // stop in place after zone cleaning (set by flow card)
-    this._stopAfterWaypoint = false;  // stop in place after waypoint arrival (set by flow card)
+    this._rooms = this.getStoreValue('rooms') || [];
+    this._multiFloor = !!this.getStoreValue('multiFloor');
+    this._currentMapId = this.getStoreValue('currentMapId') ?? null;
+    this._floorMaps = this.getStoreValue('floorMaps') || {};
+    this._floorZones = this.getStoreValue('floorZones') || {};
+    this._floorWaypoints = this.getStoreValue('floorWaypoints') || {};
+    this._roomSettings = this.getStoreValue('roomSettings') || {};
+    this._cgRestore = this.getStoreValue('cgRestore') ?? null;
+    this._operationalState = null;
+    this._session = new SessionTracker();
 
-    // Remove orphaned capabilities from previous versions (v0.0.24-v0.0.29 multi-floor)
-    const orphanedCapabilities = ['dreame_current_floor'];
-    for (const cap of orphanedCapabilities) {
-      if (this.hasCapability(cap)) {
-        await this.removeCapability(cap).catch(this.error);
-      }
-    }
+    this._loadModelInfo();
+    this.log(`[INIT] ${this.getStoreValue('model') || 'unknown model'}, multiFloor=${this._multiFloor}, floors=${Object.keys(this._floorMaps).length}, rooms=${this._rooms.length}, probe=${this._probeComplete ? 'done' : 'pending'}`);
 
-    // Ensure all capabilities are present (for devices paired before new capabilities were added)
-    const requiredCapabilities = [
-      'onoff', 'vacuumcleaner_state', 'measure_battery', 'dreame_suction_level',
-      'dreame_cleaning_mode', 'dreame_water_volume', 'dreame_cleaned_area',
-      'dreame_cleaning_time', 'dreame_cleaning_progress', 'dreame_carpet_boost',
-      'dreame_dnd', 'dreame_cleangenius', 'dreame_cleaning_route', 'dreame_mop_wash_frequency',
-      'dreame_self_wash_status', 'dreame_dust_collection',
-      'dreame_water_tank',
-      'dreame_main_brush_left', 'dreame_side_brush_left', 'dreame_filter_left',
-      'dreame_sensor_dirty_left', 'dreame_error',
-      'dreame_current_room',
-    ];
-    for (const cap of requiredCapabilities) {
-      if (!this.hasCapability(cap)) {
-        await this.addCapability(cap);
-      }
-    }
-
-    // Probeable capabilities: added initially, removed after probe if unsupported
-    const probeableCapabilities = [
-      'dreame_child_lock', 'dreame_resume_cleaning', 'dreame_tight_mopping',
-      'dreame_silent_drying', 'dreame_carpet_sensitivity', 'dreame_carpet_cleaning',
-      'dreame_mopping_type', 'dreame_mop_wash_level', 'dreame_drying_time', 'dreame_volume',
-      'dreame_water_temperature', 'dreame_auto_empty_frequency', 'dreame_mop_pressure',
-      'dreame_charging_status', 'dreame_drying_progress', 'dreame_drainage_status',
-      'dreame_detergent_status', 'dreame_hot_water_status', 'dreame_dock_cleaning_status',
-      'dreame_total_cleaned_area',
-      'dreame_status', 'dreame_task_status', 'dreame_mop_pad_installed',
-      'dreame_dust_collection_available',
-      'dreame_water_tank', 'dreame_dirty_water_tank', 'dreame_dust_bag',
-      'dreame_mop_pad_left',
-    ];
-    for (const cap of probeableCapabilities) {
-      if (!this.hasCapability(cap)) {
-        await this.addCapability(cap);
-      }
-    }
-
-    // Probe-once: detect which advanced properties the device supports
-    // Re-probe when new probeable props are added (version bump resets probe)
-    const probeVersion = this.getStoreValue('probeVersion') || 0;
-    if (probeVersion < 6) { // v6: probe via relay — cloud-cache probe marked supported props unsupported
-      // Clear previous marks: v1.0.0 derived them from the cloud-cache endpoint, which
-      // returns error codes for cache misses, wrongly disabling features (shortcuts,
-      // CleanGenius, combo-dock detection) on affected devices.
+    if (this.getStoreValue('probeVersion') !== PROBE_VERSION) {
+      // Earlier probes could complete on an empty relay answer and wrongly mark properties
       this._unsupportedProps = new Set();
       this._probeComplete = false;
       await this.setStoreValue('unsupportedProps', []);
-      await this.setStoreValue('probeVersion', 6);
       await this.setStoreValue('probeComplete', false);
-    } else {
-      this._unsupportedProps = new Set(this.getStoreValue('unsupportedProps') || []);
-      this._probeComplete = this.getStoreValue('probeComplete') || false;
+      await this.setStoreValue('probeVersion', PROBE_VERSION);
     }
 
-    // Register capability listeners
-    this.registerCapabilityListener('onoff', this._onOnOff.bind(this));
-    this.registerCapabilityListener('vacuumcleaner_state', this._onVacuumState.bind(this));
-    this.registerCapabilityListener('dreame_suction_level', this._onSuctionLevel.bind(this));
-    this.registerCapabilityListener('dreame_cleaning_mode', this._onCleaningMode.bind(this));
-    this.registerCapabilityListener('dreame_water_volume', this._onWaterVolume.bind(this));
-    this.registerCapabilityListener('dreame_carpet_boost', this._onCarpetBoost.bind(this));
-    this.registerCapabilityListener('dreame_dnd', this._onDnd.bind(this));
-    if (this.hasCapability('dreame_cleangenius')) {
-      this.registerCapabilityListener('dreame_cleangenius', this._onCleanGenius.bind(this));
-    }
-    if (this.hasCapability('dreame_cleaning_route')) {
-      this.registerCapabilityListener('dreame_cleaning_route', this._onCleaningRoute.bind(this));
-    }
-    if (this.hasCapability('dreame_mop_wash_frequency')) {
-      this.registerCapabilityListener('dreame_mop_wash_frequency', this._onMopWashFrequency.bind(this));
-    }
+    await this._setupCapabilities();
+    this._registerCapabilityListeners();
 
-    // Listeners for new probeable writable capabilities
-    if (this.hasCapability('dreame_child_lock')) {
-      this.registerCapabilityListener('dreame_child_lock', this._onChildLock.bind(this));
-    }
-    if (this.hasCapability('dreame_resume_cleaning')) {
-      this.registerCapabilityListener('dreame_resume_cleaning', this._onResumeCleaning.bind(this));
-    }
-    if (this.hasCapability('dreame_tight_mopping')) {
-      this.registerCapabilityListener('dreame_tight_mopping', this._onTightMopping.bind(this));
-    }
-    if (this.hasCapability('dreame_silent_drying')) {
-      this.registerCapabilityListener('dreame_silent_drying', this._onSilentDrying.bind(this));
-    }
-    if (this.hasCapability('dreame_carpet_sensitivity')) {
-      this.registerCapabilityListener('dreame_carpet_sensitivity', this._onCarpetSensitivity.bind(this));
-    }
-    if (this.hasCapability('dreame_carpet_cleaning')) {
-      this.registerCapabilityListener('dreame_carpet_cleaning', this._onCarpetCleaning.bind(this));
-    }
-    if (this.hasCapability('dreame_mopping_type')) {
-      this.registerCapabilityListener('dreame_mopping_type', this._onMoppingType.bind(this));
-    }
-    if (this.hasCapability('dreame_mop_wash_level')) {
-      this.registerCapabilityListener('dreame_mop_wash_level', this._onMopWashLevel.bind(this));
-    }
-    if (this.hasCapability('dreame_drying_time')) {
-      this.registerCapabilityListener('dreame_drying_time', this._onDryingTime.bind(this));
-    }
-    if (this.hasCapability('dreame_volume')) {
-      this.registerCapabilityListener('dreame_volume', this._onVolume.bind(this));
-    }
-    if (this.hasCapability('dreame_water_temperature')) {
-      this.registerCapabilityListener('dreame_water_temperature', this._onWaterTemperature.bind(this));
-    }
-    if (this.hasCapability('dreame_auto_empty_frequency')) {
-      this.registerCapabilityListener('dreame_auto_empty_frequency', this._onAutoEmptyFrequency.bind(this));
-    }
-    if (this.hasCapability('dreame_mop_pressure')) {
-      this.registerCapabilityListener('dreame_mop_pressure', this._onMopPressure.bind(this));
-    }
-
-    // Refresh device info (broker host, owner uid, firmware build) on every start; stored
-    // values are used when the cloud is unreachable
     await this._fetchDeviceInfo();
+    this._loadModelInfo();
 
     // The server region belongs to the account (app setting): mirror it in the device setting
-    // (also migrates the removed 'de' option)
     const appRegion = this.homey.app.getRegion();
     if (this.getSetting('country') !== appRegion) {
       await this.setSettings({ country: appRegion }).catch(this.error);
     }
 
-    // Start polling (HTTP as primary on Cloud, fallback on Local)
+    // Decode the cached map once (rooms, charger room, live room lookups)
+    this._loadCachedMap();
+
     this.restartPolling();
+    if (this.homey.platform === 'local') this._connectMqtt();
 
-    // Connect MQTT for real-time updates (Local platform only — Cloud lacks raw socket support)
-    if (this.homey.platform === 'local') {
-      this._connectMqtt();
+    this._every(SESSION_TICK_MS, () => this._dispatchSessionEvents(this._session.tick()));
+    this._every(MAP_IDLE_REFRESH_MS, () => { if (!this._isCleaning()) this.refreshMap().catch(() => {}); });
+    if (this._model.dockStatus) this._every(KEEP_ALIVE_MS, () => this._keepAlive().catch(() => {}));
+    this._after(5000, () => this._probeMultiFloor().catch(e => this._warn(`[FLOOR] Probe failed: ${e.message}`)));
+  }
+
+  async onUninit() {
+    this._teardown();
+  }
+
+  onDeleted() {
+    this._deleted = true;
+    this._teardown();
+    this.homey.app.releaseMqtt(this._did);
+  }
+
+  _teardown() {
+    this.stopPolling();
+    this._stopMapRefreshTimer();
+    this._cancelMqttRetryTimer();
+    this._cancelMqttRestartTimer();
+    for (const t of this._timers) {
+      this.homey.clearTimeout(t);
+      this.homey.clearInterval(t);
     }
+    this._timers.clear();
+    this._removeMqttListeners();
+  }
 
-    // Multi-floor: probe via relay (cloud-cache doesn't include siid 6 properties)
-    // Run independently of poll cycle to avoid debounce blocking
-    this.homey.setTimeout(() => {
-      this._probeMultiFloor().catch(e => this._diag(`[FLOOR] Probe failed: ${e.message}`, null, 'error'));
-    }, 5000); // 5s delay to let login/token settle
+  _after(ms, fn) {
+    const t = this.homey.setTimeout(() => {
+      this._timers.delete(t);
+      if (!this._deleted) fn();
+    }, ms);
+    this._timers.add(t);
+    return t;
+  }
+
+  _every(ms, fn) {
+    const t = this.homey.setInterval(() => { if (!this._deleted) fn(); }, ms);
+    this._timers.add(t);
+    return t;
+  }
+
+  _loadModelInfo() {
+    this._model = Models.getModelInfo(this.getStoreValue('model') || '', this.getStoreValue('firmwareVersion'));
   }
 
   /**
-   * Fetch device info from the cloud: MQTT broker host (bindDomain), the owner's uid
-   * (masterUid, used in the MQTT topic; differs from the login uid for shared devices) and
-   * the firmware build (gates some model capabilities, e.g. the new state enum).
+   * Device info from the cloud: MQTT broker (bindDomain), owner uid (masterUid, used in the MQTT
+   * topic; differs from the login uid for shared devices) and firmware build.
    */
   async _fetchDeviceInfo() {
     try {
       const api = this.homey.app.getApi();
-      if (!api) return;
-
+      if (!api || api.authFailure) return;
       const info = await api.getDeviceInfo(this._did);
       if (info.bindDomain && info.bindDomain !== this._bindDomain) {
         this._bindDomain = info.bindDomain;
         await this.setStoreValue('bindDomain', this._bindDomain);
       }
-      if (info.masterUid && info.masterUid !== this.getStoreValue('masterUid')) {
+      if (info.masterUid && String(info.masterUid) !== this.getStoreValue('masterUid')) {
         await this.setStoreValue('masterUid', String(info.masterUid));
       }
-      const ver = info.ver || info.fw_ver || (info.version && String(info.version));
-      if (ver && ver !== this.getStoreValue('firmwareVersion')) {
+      let ver = info.fw_ver || info.ver;
+      try {
+        const otc = await api.getDeviceOtcInfo(this._did);
+        if (otc && otc.fw_ver) ver = otc.fw_ver;
+      } catch (_) { /* optional */ }
+      if (ver && String(ver) !== this.getStoreValue('firmwareVersion')) {
         await this.setStoreValue('firmwareVersion', String(ver));
       }
-      if (info.model && !this.getStoreValue('model')) {
-        await this.setStoreValue('model', info.model);
-      }
+      if (info.model && !this.getStoreValue('model')) await this.setStoreValue('model', info.model);
     } catch (err) {
       this.error('Failed to fetch device info:', err.message);
     }
   }
 
-  /**
-   * Log a diagnostic message (visible via homey app run --remote).
-   */
-  _diag(message, extra, level = 'info') {
-    if (level === 'error' || level === 'fatal') this.error(`[DIAG] ${message}`);
-    else if (level === 'warning') this.log(`[DIAG:WARN] ${message}`);
-    // Suppress debug and info in production to reduce memory/stdout usage
+  // ════════════════════════════════════════════════════════════════════════
+  // Logging
+  // ════════════════════════════════════════════════════════════════════════
+
+  _warn(message) {
+    this.log(`[DIAG:WARN] ${message}`);
+  }
+
+  /** Log a message only once per key (e.g. an unknown state value). */
+  _warnOnce(id, message) {
+    if (this._loggedOnce.has(id)) return;
+    this._loggedOnce.add(id);
+    this._warn(message);
   }
 
   /**
-   * Log an error (visible via homey app run --remote).
+   * Every command sent to the robot is logged (visible in diagnostic reports) and kept in a
+   * small ring buffer, so "did the app start the robot?" questions can be answered (forum #134).
    */
-  _diagError(err, extra, level = 'error') {
-    this.error(`[DIAG:ERR] ${err.message || err}`);
+  _logCommand(text) {
+    const line = `${new Date().toISOString()} ${text}`;
+    this._commandLog.push(line);
+    if (this._commandLog.length > 30) this._commandLog.shift();
+    this.log(`[CMD] ${text}`);
   }
 
-  _getApi() {
-    const api = this.homey.app.getApi();
-    if (!api) {
-      throw new Error('API not initialized. Please repair the device.');
+  _logEvent(text) {
+    this.log(`[EVENT] ${text}`);
+  }
+
+  getCommandLog() {
+    return [...this._commandLog];
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // Capabilities
+  // ════════════════════════════════════════════════════════════════════════
+
+  async _setupCapabilities() {
+    for (const cap of BASE_CAPABILITIES) {
+      if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
     }
-    return api;
+    await this._syncProbeCapabilities();
+  }
+
+  /** Add or remove the property-dependent capabilities based on the probe result. */
+  async _syncProbeCapabilities() {
+    const supported = (k) => !this._probeComplete || !this._unsupportedProps.has(k);
+    const want = new Map();
+    for (const [k, caps] of Object.entries(PROBE_CAPABILITIES)) {
+      for (const cap of caps) want.set(cap, (want.get(cap) || false) || supported(k));
+    }
+    want.set('dreame_water_tank', supported('27-1') || supported('4-6'));
+    want.set('alarm_tank_empty', supported('27-1') || supported('4-41'));
+    want.set('dreame_dock_cleaning_status', supported('4-25') || supported('4-61'));
+    const autoSwitch = supported('4-50');
+    want.set('dreame_cleangenius', autoSwitch);
+    want.set('dreame_cleaning_route', autoSwitch);
+    want.set('dreame_mop_wash_frequency', autoSwitch && supported('4-25'));
+    want.set('dreame_auto_drying', autoSwitch && supported('4-25'));
+    want.set('dreame_max_suction', autoSwitch && this._model.maxSuctionPower);
+    want.set('dreame_mopping_type', autoSwitch && supported('4-25') && this._model.moppingTypeAvailable);
+    want.set('dreame_mop_pressure', supported('28-86') && (this._model.mopPressure || !this._model.known));
+    want.set('dreame_mop_pad_installed', supported('4-53') || supported('4-6'));
+    want.set('dreame_auto_empty_frequency', (this._model.autoEmptyMode || this._model.intelligentAutoEmpty) ? supported('15-1') : supported('15-2'));
+    want.set('dreame_current_floor', this.isMultiFloor());
+
+    for (const [cap, shouldHave] of want) {
+      if (shouldHave && !this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
+      else if (!shouldHave && this.hasCapability(cap)) await this.removeCapability(cap).catch(this.error);
+    }
+    // Drying time range differs per model (Tasshack: 1-3, 2-4, 3-5 h, custom lists, 2-12 h)
+    if (this.hasCapability('dreame_drying_time')) {
+      const times = this._model.dryingTimes;
+      await this.setCapabilityOptions('dreame_drying_time', {
+        min: Math.min(...times), max: Math.max(...times), step: 1,
+      }).catch(() => {});
+    }
+  }
+
+  _registerCapabilityListeners() {
+    const listen = (cap, fn) => {
+      if (!this.hasCapability(cap) || this._listenersRegistered.has(cap)) return;
+      this._listenersRegistered.add(cap);
+      this.registerCapabilityListener(cap, fn.bind(this));
+    };
+    listen('onoff', async (v) => (v ? this.startCleaning({ source: 'onoff' }) : this.returnToDock()));
+    listen('vacuumcleaner_state', this._onVacuumState);
+    listen('dreame_suction_level', this.setSuctionLevel);
+    listen('dreame_cleaning_mode', this.setCleaningMode);
+    listen('dreame_water_volume', this.setWaterVolume);
+    listen('dreame_carpet_boost', (v) => this._setProp(PROP.CARPET_BOOST, v ? 1 : 0, 'carpet boost'));
+    listen('dreame_dnd', (v) => this.setDnd(v));
+    listen('dreame_cleangenius', (v) => this.setCleanGenius(v));
+    listen('dreame_cleaning_route', this.setCleaningRoute);
+    listen('dreame_mop_wash_frequency', this.setMopWashFrequency);
+    listen('dreame_child_lock', (v) => this._setProp(PROP.CHILD_LOCK, v ? 1 : 0, 'child lock'));
+    listen('dreame_resume_cleaning', (v) => this._setProp(PROP.RESUME_CLEANING, v ? 1 : 0, 'resume cleaning'));
+    listen('dreame_tight_mopping', (v) => this._setProp(PROP.TIGHT_MOPPING, v ? 1 : 0, 'tight mopping'));
+    listen('dreame_silent_drying', (v) => this._setProp(PROP.SILENT_DRYING, v ? 1 : 0, 'silent drying'));
+    listen('dreame_carpet_sensitivity', this.setCarpetSensitivity);
+    listen('dreame_carpet_cleaning', this.setCarpetCleaning);
+    listen('dreame_mopping_type', this.setMoppingType);
+    listen('dreame_mop_wash_level', this.setMopWashLevel);
+    listen('dreame_drying_time', this.setDryingTime);
+    listen('dreame_volume', this.setVolume);
+    listen('dreame_water_temperature', this.setWaterTemperature);
+    listen('dreame_auto_empty_frequency', this.setAutoEmptyFrequency);
+    listen('dreame_mop_pressure', this.setMopPressure);
+    listen('dreame_off_peak_charging', (v) => this.setOffPeakCharging(v));
+    listen('dreame_auto_drying', (v) => this.setAutoDrying(v));
+    listen('dreame_max_suction', (v) => this.setMaxSuction(v));
+    listen('button.refresh_map', () => this.refreshMap());
+  }
+
+  async _set(cap, value) {
+    if (value === undefined || !this.hasCapability(cap)) return;
+    if (this.getCapabilityValue(cap) === value) return;
+    await this.setCapabilityValue(cap, value).catch(e => this.error(`Set ${cap}:`, e.message));
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // Property pipeline
+  // ════════════════════════════════════════════════════════════════════════
+
+  /**
+   * Record property results and apply them (serialised).
+   * Source priority: 'relay' (robot) and 'mqtt' (push) beat 'poll' (cloud cache): a cached value
+   * never overrides robot data that is less than 15 minutes old, and a poll that was requested
+   * before a push is dropped (Tasshack push-time filter).
+   */
+  _ingest(results, source, requestedAt = Date.now()) {
+    if (!Array.isArray(results)) return this._applyChain;
+    const now = Date.now();
+    const changed = new Set();
+    for (const r of results) {
+      if (!r || r.siid === undefined || r.piid === undefined) continue;
+      const k = key(r);
+      if (r.code !== undefined && r.code !== 0) continue;
+      const prev = this._props.get(k);
+      if (source === 'poll' && prev && prev.source !== 'poll') {
+        if (prev.ts > requestedAt || now - prev.ts < POLL_OVERRIDE_GRACE_MS) continue;
+      }
+      this._props.set(k, { value: r.value, ts: now, source });
+      changed.add(k);
+    }
+    if (changed.size === 0) return this._applyChain;
+    return this._enqueue(() => this._apply(changed));
+  }
+
+  _enqueue(fn) {
+    this._applyChain = this._applyChain.then(fn).catch(e => this.error('[APPLY]', e && e.stack ? e.stack : e));
+    return this._applyChain;
+  }
+
+  _val(k) {
+    const p = this._props.get(k);
+    return p ? p.value : undefined;
+  }
+
+  async _apply(changed) {
+    if (this._deleted) return;
+    for (const k of changed) {
+      try {
+        await this._applySimple(k, this._val(k));
+      } catch (e) {
+        this.error(`[APPLY] ${k}:`, e.message);
+      }
+    }
+    await this._commit();
+  }
+
+  /** Map one property to its capability (no cross-property logic here). */
+  async _applySimple(k, value) {
+    const v = num(value);
+    switch (k) {
+      case '3-1': if (v !== null) await this._set('measure_battery', Math.max(0, Math.min(100, v))); return;
+      case '4-2':
+        if (v === null) return;
+        await this._set('dreame_cleaning_time', v);
+        this._triggerOnChange('cleaning_time_changed', v, { time: v });
+        return;
+      case '4-3': if (v !== null) await this._set('dreame_cleaned_area', v); return;
+      case '4-4': if (SUCTION_REVERSE[v]) await this._set('dreame_suction_level', SUCTION_REVERSE[v]); return;
+      case '4-5': // water volume on robots without a self-wash base (others: 4-23 byte 2 or wetness)
+        if (this._waterSource() === '4-5' && WATER_REVERSE[v]) await this._set('dreame_water_volume', WATER_REVERSE[v]);
+        return;
+      case '28-1': case '4-105': // mop humidity (wetness level) on wetness models
+        if (this._waterSource() === k && v !== null) await this._set('dreame_water_volume', this._wetnessToWater(v));
+        return;
+      case '4-6': // robot water tank; the dock tank (27-1) wins when present
+        if (v === null) return;
+        if (!this._props.has('27-1')) {
+          await this._set('dreame_water_tank', v === 0 ? 'not_installed' : v === 99 ? 'in_station' : 'installed');
+        }
+        // Mop installed: from 4-6 unless the robot unmounts its mop (then 4-53)
+        if (!this._model.mopPadUnmounting) await this._set('dreame_mop_pad_installed', WATER_SELF_WASH_STATUSES.has(v));
+        return;
+      case '4-12': await this._set('dreame_carpet_boost', !!v); return;
+      case '5-1': if (!this._props.has('5-4')) await this._set('dreame_dnd', !!v); return;
+      case '5-4': await this._applyDndTask(value); return;
+      case '4-33': await this._applyCarpetCleaning(); return;
+      case '4-27': await this._set('dreame_child_lock', !!v); return;
+      case '4-11': await this._set('dreame_resume_cleaning', !!v); return;
+      case '4-29': await this._set('dreame_tight_mopping', !!v); return;
+      case '28-27': await this._set('dreame_silent_drying', !!v); return;
+      case '4-23': await this._applyCleaningMode(v); return;
+      case '4-28': if (CARPET_SENS_REVERSE[v]) await this._set('dreame_carpet_sensitivity', CARPET_SENS_REVERSE[v]); return;
+      case '4-36': await this._applyCarpetCleaning(); return;
+      case '4-46': if (WASH_LEVEL_REVERSE[v]) await this._set('dreame_mop_wash_level', WASH_LEVEL_REVERSE[v]); return;
+      case '28-8': if (WATER_TEMP_REVERSE[v]) await this._set('dreame_water_temperature', WATER_TEMP_REVERSE[v]); return;
+      case '28-86': if (PRESSURE_REVERSE[v]) await this._set('dreame_mop_pressure', PRESSURE_REVERSE[v]); return;
+      case '4-40': if (v !== null) await this._set('dreame_drying_time', v); return;
+      case '7-1': if (v !== null) await this._set('dreame_volume', v); return;
+      case '15-1': case '15-2': await this._applyAutoEmptyMode(k, v); return;
+      case '3-2': if (C.CHARGING_STATUS[v]) await this._set('dreame_charging_status', C.CHARGING_STATUS[v]); return;
+      case '4-64':
+        if (v === null) return;
+        await this._set('dreame_drying_progress', v);
+        this._triggerOnChange('drying_progress_changed', v, { progress: v });
+        return;
+      case '4-60': if (C.DRAINAGE_STATUS[v]) await this._set('dreame_drainage_status', C.DRAINAGE_STATUS[v]); return;
+      case '27-4': if (C.DETERGENT_STATUS[v]) await this._set('dreame_detergent_status', C.DETERGENT_STATUS[v]); return;
+      case '27-15': if (C.HOT_WATER_STATUS[v]) await this._set('dreame_hot_water_status', C.HOT_WATER_STATUS[v]); return;
+      case '4-25':
+        if (!C.SELF_WASH_STATUS[v]) return;
+        await this._set('dreame_self_wash_status', C.SELF_WASH_STATUS[v]);
+        // Dock state follows the self-wash status (4-61 rarely updates; forum #80)
+        await this._updateDockState(v === 1 || v === 5 ? 'cleaning' : v === 2 ? 'drying' : 'idle');
+        return;
+      case '4-61':
+        if (this._props.has('4-25') || !C.DOCK_CLEANING_STATUS[v]) return;
+        await this._updateDockState(C.DOCK_CLEANING_STATUS[v]);
+        return;
+      case '4-63':
+        if (v === null) return;
+        await this._set('dreame_cleaning_progress', v);
+        this._triggerOnChange('cleaning_progress_changed', v, { progress: v });
+        return;
+      case '12-4': if (v !== null) await this._set('dreame_total_cleaned_area', v); return;
+      case '4-1':
+        if (C.STATUS_LABELS[v]) await this._set('dreame_status', C.STATUS_LABELS[v]);
+        else if (v !== null) this._warnOnce(`status-${v}`, `[STATUS] Unknown STATUS value ${v}`);
+        return;
+      case '4-7':
+        if (C.TASK_STATUS_LABELS[v]) await this._set('dreame_task_status', C.TASK_STATUS_LABELS[v]);
+        else if (v !== null) this._warnOnce(`task-${v}`, `[STATUS] Unknown TASK_STATUS value ${v}`);
+        return;
+      case '4-53': // only meaningful on mop-unmounting robots, where 0 means installed (Tasshack device.py)
+        if (v === null || !this._model.mopPadUnmounting) return;
+        await this._set('dreame_mop_pad_installed', v === 0);
+        return;
+      case '15-3': if (C.DUST_COLLECTION[v]) await this._set('dreame_dust_collection_available', C.DUST_COLLECTION[v]); return;
+      case '15-5': if (C.AUTO_EMPTY_STATUS[v]) await this._set('dreame_dust_collection', C.AUTO_EMPTY_STATUS[v]); return;
+      case '27-1': await this._applyCleanWaterTank(v); return;
+      case '27-2': if (C.DIRTY_WATER_TANK_STATUS[v]) await this._set('dreame_dirty_water_tank', C.DIRTY_WATER_TANK_STATUS[v]); return;
+      case '27-3': if (C.DUST_BAG_STATUS[v]) await this._set('dreame_dust_bag', C.DUST_BAG_STATUS[v]); return;
+      case '4-50': await this._applyAutoSwitch(value); return;
+      case '28-5': this._cleanGeniusMode = CG_MODE_REVERSE[v] || this._cleanGeniusMode; return;
+      case '4-48': await this._applyShortcuts(value); return;
+      case '3-3': await this._applyOffPeak(value); return;
+      case '6-7': await this._applyMultiFloorFlag(value); return;
+      case '6-8': await this._applyMapList(value); return;
+      default:
+        if (CONSUMABLE_BY_PERCENT.has(k)) await this._applyConsumable(CONSUMABLE_BY_PERCENT.get(k), 'percent', v);
+        else if (CONSUMABLE_BY_HOURS.has(k)) await this._applyConsumable(CONSUMABLE_BY_HOURS.get(k), 'hours', v);
+    }
+  }
+
+  async _applyCleaningMode(v) {
+    if (v === null) return;
+    const d = S.decodeCleaningMode(v, this._modeOptions());
+    if (d.grouped) this._groupedModeRaw = v;
+    // Idle robots may report a reset value (0) here; only follow it while cleaning, or when we
+    // have no value yet (unchanged v1.0 behaviour that avoids showing the wrong mode while docked)
+    if (d.mode && (this._isCleaning() || !this.getCapabilityValue('dreame_cleaning_mode'))) {
+      await this._set('dreame_cleaning_mode', d.mode);
+    }
+    if (d.grouped && d.washFreq !== null) {
+      const freq = d.washFreq === 0 ? 'by_room' : WASH_FREQ_REVERSE[d.washFreq];
+      if (freq) await this._set('dreame_mop_wash_frequency', freq);
+    }
+    if (d.grouped && this._waterSource() === '4-23') {
+      const water = WATER_REVERSE[(v >> 16) & 0xFF];
+      if (water) await this._set('dreame_water_volume', water);
+    }
   }
 
   /**
-   * Connect to Dreame MQTT broker for real-time property updates.
+   * Where the robot keeps its water / mop humidity (Tasshack device.py:2211-2268, 8151-8177):
+   * wetness models in 28-1 (or 4-105), other self-wash robots in byte 2 of 4-23, others in 4-5.
    */
-  async _connectMqtt() {
+  _waterSource() {
+    if (this._model.wetness || this._probeSupports('28-1') || this._probeSupports('4-105')) {
+      if (this._model.onboardWetness || (!this._probeSupports('28-1') && this._probeSupports('4-105'))) return '4-105';
+      return '28-1';
+    }
+    if (this._hasSelfWashBase()) return '4-23';
+    return '4-5';
+  }
+
+  _wetnessToWater(level) {
+    if (level > 32) return level > 200 ? 'high' : level < 200 ? 'low' : 'medium';
+    return level > 26 ? 'high' : level < 6 ? 'low' : 'medium';
+  }
+
+  /** Carpet cleaning: "ignore" means carpet recognition (4-33) off (Tasshack device.py:8367-8385). */
+  async _applyCarpetCleaning() {
+    const recognition = num(this._val('4-33'));
+    if (recognition === 0 && this._model.carpetOptions.includes('ignore')) {
+      await this._set('dreame_carpet_cleaning', 'ignore');
+      return;
+    }
+    const v = num(this._val('4-36'));
+    if (v === null) return;
+    const id = v === 6 ? 'adaptation' : CARPET_CLEAN_REVERSE[v];
+    if (id && id !== 'not_set') await this._set('dreame_carpet_cleaning', id);
+  }
+
+  async _applyDndTask(value) {
+    let list;
+    try { list = typeof value === 'string' ? JSON.parse(value) : value; } catch (_) { return; }
+    if (!Array.isArray(list)) return;
+    this._dndTask = list;
+    await this._set('dreame_dnd', !!(list[0] && list[0].en));
+  }
+
+  _modeOptions() {
+    return {
+      mopPadLifting: this._mopPadLifting(),
+      selfWashBase: this._hasSelfWashBase(),
+      swapOverride: this.getSetting('cleaning_mode_swap') || 'auto',
+    };
+  }
+
+  /** Tasshack's mop_pad_lifting: model capability, or a self-wash base with auto-empty. */
+  _mopPadLifting() {
+    if (this._model.known) {
+      if (this._model.mopPadLifting) return true;
+      if (this._model.mopPadUnmounting && this._hasSelfWashBase() && this._probeSupports('4-45')) return true;
+      const dustCollection = num(this._val('15-3'));
+      return this._hasSelfWashBase() && this._model.autoEmptying && this._probeSupports('15-3') && dustCollection !== 3;
+    }
+    // Unknown (new) model: positive evidence from the probe only
+    return this._hasSelfWashBase() && this._probeSupports('15-3') && num(this._val('15-3')) !== 3;
+  }
+
+  _hasSelfWashBase() {
+    return !this._model.washlessBase && (this._props.has('4-25') || (this._probeComplete && !this._unsupportedProps.has('4-25')));
+  }
+
+  _probeSupports(k) {
+    return this._probeComplete ? !this._unsupportedProps.has(k) : this._props.has(k);
+  }
+
+  async _applyAutoEmptyMode(k, v) {
+    if (v === null) return;
+    let id = null;
+    if (k === '15-1' && this._model.intelligentAutoEmpty) id = C.invert(C.AUTO_EMPTY_V2_MAP)[v];
+    else if (k === '15-1' && this._model.autoEmptyMode) id = C.invert(C.AUTO_EMPTY_V1_MAP)[v];
+    else if (k === '15-2' && !this._model.autoEmptyMode && !this._model.intelligentAutoEmpty) id = C.invert(C.AUTO_EMPTY_FREQUENCY_MAP)[v];
+    if (id) await this._set('dreame_auto_empty_frequency', id);
+  }
+
+  async _applyCleanWaterTank(v) {
+    if (!C.CLEAN_WATER_TANK_STATUS[v]) return;
+    await this._set('dreame_water_tank', C.CLEAN_WATER_TANK_STATUS[v]);
+    if (v === 3) return; // checking: no triggers
+    const installed = v !== 1;
+    const prev = this._triggerState.tankInstalled;
+    this._triggerState.tankInstalled = installed;
+    if (prev !== undefined && prev !== installed) {
+      this._trigger('water_tank_changed', { status: installed ? 'Placed' : 'Removed' }, { action: installed ? 'placed' : 'removed' });
+    }
+  }
+
+  async _applyAutoSwitch(value) {
+    let settings = {};
     try {
-      const api = this.homey.app.getApi();
-      if (!api) {
+      const parsed = typeof value === 'string' ? JSON.parse(value) : value;
+      if (Array.isArray(parsed)) for (const s of parsed) settings[s.k] = s.v;
+      else if (parsed && parsed.k) settings[parsed.k] = parsed.v;
+      else if (parsed && typeof parsed === 'object') settings = parsed;
+    } catch (e) {
+      this._warnOnce('autoswitch-parse', `[AUTOSWITCH] Cannot parse ${String(value).slice(0, 80)}`);
+      return;
+    }
+    this._autoSwitch = { ...(this._autoSwitch || {}), ...settings };
+    if (settings.SmartHost !== undefined && CG_REVERSE[settings.SmartHost]) await this._set('dreame_cleangenius', CG_REVERSE[settings.SmartHost]);
+    if (settings.CleanRoute !== undefined && ROUTE_REVERSE[settings.CleanRoute]) await this._set('dreame_cleaning_route', ROUTE_REVERSE[settings.CleanRoute]);
+    if (settings.AutoDry !== undefined) await this._set('dreame_auto_drying', !!Number(settings.AutoDry));
+    if (settings.SuctionMax !== undefined) await this._set('dreame_max_suction', !!Number(settings.SuctionMax));
+    if (settings.CleanType !== undefined && MOPPING_TYPE_REVERSE[settings.CleanType]) {
+      await this._set('dreame_mopping_type', MOPPING_TYPE_REVERSE[settings.CleanType]);
+    }
+  }
+
+  async _applyShortcuts(value) {
+    if (typeof value !== 'string' || !value.trim().startsWith('[')) return;
+    let list;
+    try { list = JSON.parse(value); } catch (_) { return; }
+    const previous = new Map(this._shortcuts.map(s => [String(s.id), s]));
+    this._shortcuts = list.map((s, i) => {
+      let name = `Shortcut ${s.id || i + 1}`;
+      if (s.name) {
+        try { name = Buffer.from(s.name, 'base64').toString('utf-8') || name; } catch (_) { name = s.name; }
+      }
+      // Tasshack: running when state is "0" or "1"
+      const running = s.state !== undefined && (String(s.state) === '0' || String(s.state) === '1');
+      return {
+        id: s.id, name, index: i + 1, running,
+      };
+    });
+    await this.setStoreValue('shortcuts', this._shortcuts).catch(this.error);
+    for (const s of this._shortcuts) {
+      const before = previous.get(String(s.id));
+      if (before && before.running && !s.running) {
+        this._logEvent(`shortcut finished: ${s.name}`);
+        this._trigger('shortcut_finished', { shortcut: s.name }, { shortcut_id: String(s.id) });
+      }
+    }
+  }
+
+  async _applyOffPeak(value) {
+    let cfg = null;
+    try { cfg = typeof value === 'string' ? JSON.parse(value) : value; } catch (_) { /* ignore */ }
+    if (!cfg || typeof cfg !== 'object') return;
+    this._offPeak = { enable: !!cfg.enable, startTime: cfg.startTime || '22:00', endTime: cfg.endTime || '08:00' };
+    await this._set('dreame_off_peak_charging', this._offPeak.enable);
+  }
+
+  async _applyConsumable(def, field, v) {
+    if (v === null) return;
+    const entry = this._consumables[def.key] || {};
+    entry[field] = v;
+    this._consumables[def.key] = entry;
+    if (field !== 'percent') return;
+    if (def.capability) await this._set(def.capability, v);
+    const threshold = this.getSetting('consumable_threshold') || 10;
+    const low = v <= threshold;
+    const was = this._triggerState[`consumable:${def.key}`];
+    this._triggerState[`consumable:${def.key}`] = low;
+    if (low && was === false) {
+      this._trigger('consumable_low', { consumable: def.name, percentage: v, hours_left: entry.hours ?? 0 });
+    }
+  }
+
+  async _updateDockState(dockState) {
+    if (!this.hasCapability('dreame_dock_cleaning_status')) return;
+    const previous = this.getCapabilityValue('dreame_dock_cleaning_status');
+    if (previous === dockState) return;
+    await this._set('dreame_dock_cleaning_status', dockState);
+    if (previous) {
+      this._trigger('dock_state_changed', { state: dockState.charAt(0).toUpperCase() + dockState.slice(1) }, { state: dockState });
+    }
+  }
+
+  // ── Derived state, errors, alarms and the session tracker ──
+
+  _computeError() {
+    const ch = num(this._val('3-2'));
+    return S.filterError(this._val('2-2'), {
+      faults: this._val('4-18'),
+      ignoredWarnings: this._model.ignoredWarnings,
+      legacyWarnings: this._model.legacyWarnings,
+      selfWashBase: this._hasSelfWashBase(),
+      charging: ch === 1 || ch === 3,
+    });
+  }
+
+  _snapshot(err) {
+    const state = S.normalizeState(this._val('2-1'), { oldStateEnum: this._model.oldStateEnum });
+    const snap = {
+      state,
+      hasError: !!(err && err.isError),
+      selfWashStatus: num(this._val('4-25')),
+      status: num(this._val('4-1')),
+      taskStatus: num(this._val('4-7')),
+      taskStatusSupported: !(this._probeComplete && this._unsupportedProps.has('4-7')),
+      chargingStatus: num(this._val('3-2')),
+      cleanedArea: num(this._val('4-3')),
+      cleaningTime: num(this._val('4-2')),
+      currentRoomId: this._robotCurrentRoomId,
+      activeSegments: this._activeSegments,
+      completedRooms: this._completedRooms,
+      allRoomIds: this.getRooms().filter(r => !r.hidden).map(r => r.id),
+      mapId: this._currentMapId,
+    };
+    snap.homeyState = S.deriveHomeyState(snap) || this.getCapabilityValue('vacuumcleaner_state');
+    snap.atDock = S.isAtDock(snap);
+    snap.returning = S.isReturning(snap);
+    return snap;
+  }
+
+  async _commit() {
+    if (this._deleted) return;
+    const err = this._computeError();
+    const snap = this._snapshot(err);
+    if (snap.state !== null && !S.isKnownState(snap.state)) {
+      this._warnOnce(`state-${snap.state}`, `[STATE] Unknown STATE value ${snap.state} (status ${snap.status}, task ${snap.taskStatus})`);
+    }
+
+    const prevHomey = this.getCapabilityValue('vacuumcleaner_state');
+    if (snap.homeyState && snap.homeyState !== prevHomey) {
+      await this._set('vacuumcleaner_state', snap.homeyState);
+      await this._set('onoff', snap.homeyState === 'cleaning' || snap.homeyState === 'spot_cleaning');
+      this._logEvent(`state ${prevHomey} -> ${snap.homeyState} (raw ${snap.state}, status ${snap.status}, task ${snap.taskStatus})`);
+    }
+
+    const op = S.deriveOperationalState(snap);
+    if (op && op !== this._operationalState) {
+      const first = this._operationalState === null;
+      this._operationalState = op;
+      if (!first) this._trigger('operational_state_changed', { state: C.OPERATIONAL_STATE_LABELS[op] || op }, { state: op });
+    }
+
+    await this._applyErrors(err);
+    await this._applyCurrentRoom(snap);
+    this._dispatchSessionEvents(this._session.update(snap));
+    this._adjustPolling();
+  }
+
+  async _applyErrors(err) {
+    this._error = err;
+    await this._set('dreame_error', err.code ? err.text : 'None');
+
+    const prevCode = this._triggerState.errorCode || 0;
+    this._triggerState.errorCode = err.code;
+    if (err.code && err.code !== prevCode) {
+      if (err.isError) this._trigger('dreame_error_occurred', { error: err.text });
+      else this._trigger('dreame_warning_occurred', { warning: err.text });
+      this._logEvent(`${err.isError ? 'error' : 'warning'} ${err.code} (device ${err.deviceCode}): ${err.text}`);
+    }
+    const wasStuck = !!this._triggerState.stuck;
+    this._triggerState.stuck = err.stuck;
+    if (err.stuck && !wasStuck) this._trigger('robot_stuck', { error: err.text });
+    if (!err.stuck && wasStuck) this._trigger('robot_stuck_resolved', {});
+    const wasBinFull = !!this._triggerState.binFull;
+    this._triggerState.binFull = err.binFull;
+    if (err.binFull && !wasBinFull) this._trigger('dust_bin_full', {});
+
+    const alarms = S.deriveAlarms(err, {
+      cleanWaterTank: this._props.has('27-1') ? num(this._val('27-1')) : undefined,
+      dirtyWaterTank: this._props.has('27-2') ? num(this._val('27-2')) : undefined,
+      detergentStatus: this._props.has('27-4') ? num(this._val('27-4')) : undefined,
+      lowWaterWarning: this._props.has('4-41') ? num(this._val('4-41')) : undefined,
+    });
+    for (const [cap, value] of Object.entries(alarms)) await this._set(cap, value);
+
+    // Low water (Tasshack: dock tank 27-1 low, or 4-41 warning on self-wash robots without
+    // automatic water refilling); fires once per episode
+    const lowWarning = num(this._val('4-41'));
+    const low = num(this._val('27-1')) === 2
+      || (this._hasSelfWashBase() && num(this._val('4-51')) !== 1 && lowWarning !== null && lowWarning >= 2 && lowWarning <= 6);
+    const wasLow = this._triggerState.lowWater;
+    this._triggerState.lowWater = low;
+    if (low && wasLow === false) this._trigger('low_water_warning', { status: 'Low Water' });
+  }
+
+  _lowWater() {
+    return !!this._triggerState.lowWater;
+  }
+
+  async _applyCurrentRoom(snap) {
+    let name;
+    if (snap.homeyState === 'cleaning' || snap.homeyState === 'spot_cleaning') {
+      if (this._robotCurrentRoomId == null) return;
+      name = this._roomName(this._robotCurrentRoomId);
+    } else if (snap.atDock || snap.homeyState === 'charging') {
+      name = this._chargerRoomId != null ? this._roomName(this._chargerRoomId) : '-';
+    } else {
+      name = '-';
+    }
+    await this._set('dreame_current_room', name);
+  }
+
+  _roomName(id) {
+    const room = this.getRooms().find(r => r.id === Number(id));
+    return room ? room.name : `Room ${id}`;
+  }
+
+  // ── Triggers ──
+
+  _trigger(cardId, tokens = {}, state = {}) {
+    try {
+      this.homey.flow.getDeviceTriggerCard(cardId).trigger(this, tokens, state)
+        .catch(e => this.error(`Trigger ${cardId}:`, e.message));
+    } catch (e) {
+      this.error(`Trigger ${cardId} unavailable:`, e.message);
+    }
+  }
+
+  /** Fire a card only when its value changes (never for the first value). */
+  _triggerOnChange(cardId, value, tokens) {
+    const prev = this._triggerState[cardId];
+    this._triggerState[cardId] = value;
+    if (prev === undefined || prev === value) return;
+    this._trigger(cardId, tokens);
+  }
+
+  _dispatchSessionEvents(events) {
+    for (const e of events || []) {
+      try {
+        this._handleSessionEvent(e);
+      } catch (err) {
+        this.error(`[SESSION] ${e.type}:`, err.message);
+      }
+    }
+  }
+
+  _handleSessionEvent(e) {
+    switch (e.type) {
+      case 'session_started': {
+        const s = e.session;
+        const rooms = s.rooms.map(id => this._roomName(id)).join(', ');
+        this._logEvent(`cleaning started (${s.source}, ${s.kind}${rooms ? `: ${rooms}` : ''})`);
+        this._trigger('cleaning_started', { rooms, mode: this._modeLabel(s.mode) });
         return;
       }
+      case 'room_started':
+      case 'room_finished': {
+        const started = e.type === 'room_started';
+        const name = this._roomName(e.roomId);
+        const state = { room_id: e.roomId, map_id: e.mapId };
+        this._logEvent(`room ${started ? 'started' : 'finished'}: ${name}`);
+        this._trigger(started ? 'room_cleaning_started' : 'room_cleaning_finished', { room_name: name }, state);
+        this._trigger(started ? 'room_cleaning_started_by_id' : 'room_cleaning_finished_by_id', { room_name: name, room_id: String(e.roomId) }, state);
+        return;
+      }
+      case 'zone_finished': {
+        const zone = e.zone || {};
+        if (e.stopAfter) this._sendStopInPlace('zone');
+        this._trigger('zone_cleaning_finished', {
+          cleaned_area: num(this._val('4-3')) || 0, cleaning_time: num(this._val('4-2')) || 0, zone_name: zone.name || '',
+        }, { zone_name: zone.name || '', zone_id: zone.id || '' });
+        return;
+      }
+      case 'waypoint_arrived': {
+        const wp = e.waypoint || {};
+        if (e.stopAfter) this._sendStopInPlace('waypoint');
+        this._trigger('waypoint_arrived', { waypoint_name: wp.name || '' }, { waypoint_name: wp.name || '', waypoint_id: wp.id || '' });
+        this._restoreWaypointSettings();
+        return;
+      }
+      case 'session_finished': {
+        const s = e.session;
+        const area = e.cleanedArea || 0;
+        const time = e.cleaningTime || 0;
+        const rooms = s.rooms.map(id => this._roomName(id)).join(', ');
+        this._logEvent(`cleaning finished (${area} m², ${time} min)`);
+        this._trigger('cleaning_finished', {
+          cleaned_area: area, cleaning_time: time, rooms, mode: this._modeLabel(s.mode),
+        });
+        this._set('dreame_last_clean_area', area).catch(() => {});
+        this._set('dreame_last_clean_duration', time).catch(() => {});
+        this._restoreCleanGenius().catch(err => this.error('Restore CleanGenius:', err.message));
+        this._activeSegments = null;
+        this._completedRooms = null;
+        // Room names/shapes may have been edited in the Dreame app: re-read the map (GH #59)
+        this._after(MAP_AFTER_CLEAN_DELAY_MS, () => this.refreshMap().catch(() => {}));
+        return;
+      }
+      case 'returned_to_dock':
+        this._trigger('returned_to_dock', {});
+        return;
+      default:
+    }
+  }
 
-      // Ensure a valid token (refresh first, password login only when needed) and a uid
+  _modeLabel(mode) {
+    const m = mode || this.getCapabilityValue('dreame_cleaning_mode');
+    return MODE_LABELS[m] || '';
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // Polling
+  // ════════════════════════════════════════════════════════════════════════
+
+  _isCleaning() {
+    const s = this.getCapabilityValue('vacuumcleaner_state');
+    return s === 'cleaning' || s === 'spot_cleaning';
+  }
+
+  _lastMqttActivity() {
+    const client = this.homey.app.getMqtt(this._did);
+    return Math.max(client ? client.lastMessageAt : 0, this._mqttConnectedAt);
+  }
+
+  _getOptimalPollInterval() {
+    if (!this._mqttConnected) return POLL_FAST;
+    if (this._isCleaning()) return Date.now() - this._lastMqttActivity() > MQTT_STALE_CLEANING_MS ? POLL_FAST : POLL_ACTIVE;
+    return POLL_IDLE;
+  }
+
+  _adjustPolling() {
+    if (this._deleted) return;
+    const optimal = this._getOptimalPollInterval();
+    if (optimal !== this._currentPollInterval || !this._pollInterval) {
+      this._currentPollInterval = optimal;
+      this.stopPolling();
+      this._pollInterval = this.homey.setInterval(() => this._poll(), optimal);
+    }
+  }
+
+  restartPolling() {
+    this.stopPolling();
+    this._currentPollInterval = this._getOptimalPollInterval();
+    this._pollInterval = this.homey.setInterval(() => this._poll(), this._currentPollInterval);
+    this._poll({ force: true });
+  }
+
+  stopPolling() {
+    if (this._pollInterval) {
+      this.homey.clearInterval(this._pollInterval);
+      this._pollInterval = null;
+    }
+  }
+
+  _forceRefresh() {
+    this._after(3000, () => this._poll({ force: true }));
+  }
+
+  _pollProps() {
+    const ok = (p) => !this._unsupportedProps.has(key(p));
+    const props = [
+      PROP.STATE, PROP.ERROR, PROP.BATTERY, PROP.CLEANING_TIME, PROP.CLEANED_AREA, PROP.SUCTION_LEVEL,
+      PROP.WATER_VOLUME, PROP.WATER_TANK, PROP.CLEANING_MODE, PROP.SELF_WASH_BASE_STATUS, PROP.CLEANING_PROGRESS,
+      PROP.CARPET_BOOST, PROP.DND, PROP.STATUS, PROP.TASK_STATUS, PROP.CHARGING_STATUS, PROP.FAULTS,
+      PROP.AUTO_SWITCH_SETTINGS, PROP.CLEANGENIUS_MODE, PROP.TASK_TYPE,
+      PROP.CHILD_LOCK, PROP.RESUME_CLEANING, PROP.TIGHT_MOPPING, PROP.SILENT_DRYING, PROP.CARPET_SENSITIVITY,
+      PROP.CARPET_CLEANING, PROP.MOPPING_TYPE, PROP.MOP_WASH_LEVEL, PROP.DRYING_TIME, PROP.VOLUME,
+      PROP.WATER_TEMPERATURE, PROP.MOP_PRESSURE, PROP.DRYING_PROGRESS, PROP.DRAINAGE_STATUS,
+      PROP.DOCK_CLEANING_STATUS, PROP.CARPET_RECOGNITION, PROP.WETNESS_LEVEL, PROP.ONBOARD_WETNESS_LEVEL,
+    ].filter(ok).filter(p => key(p) !== '2-8');
+
+    this._pollCycle = (this._pollCycle + 1) % 12;
+    if (this._pollCycle === 1) {
+      props.push(...[
+        PROP.AUTO_EMPTY_STATUS, PROP.LOW_WATER_WARNING, PROP.SHORTCUTS, PROP.CLEAN_WATER_TANK_STATUS,
+        PROP.DIRTY_WATER_TANK_STATUS, PROP.DUST_BAG_STATUS, PROP.DETERGENT_STATUS, PROP.HOT_WATER_STATUS,
+        PROP.MOP_PAD_INSTALLED, PROP.DUST_COLLECTION, PROP.TOTAL_CLEANED_AREA, PROP.OFF_PEAK_CHARGING,
+        PROP.AUTO_DUST_COLLECTING, PROP.AUTO_EMPTY_FREQUENCY, PROP.DND_TASK, PROP.AUTO_WATER_REFILLING,
+        ...C.CONSUMABLES.flatMap(c => [c.percent, c.hours]),
+      ].filter(ok));
+    }
+    return props;
+  }
+
+  async _poll({ force = false } = {}) {
+    if (this._deleted || this._polling) return;
+    if (!force && Date.now() - this._lastCommandTime < COMMAND_DEBOUNCE_MS) return;
+    const api = this.homey.app.getApi();
+    if (!api || api.authFailure) return;
+
+    this._polling = true;
+    try {
+      // One-time relay probe (never while cleaning: relay reads disturbed runs on X50 Ultra)
+      if (!this._probeComplete && !this._isCleaning()) await this._runProbe(api);
+      const props = this._pollProps();
+      const requestedAt = Date.now();
+      const results = await api.getPropertiesFromCloud(this._did, props);
+      this._noteCacheMisses(results);
+      await this._ingest(results, 'poll', requestedAt);
+      await this._watchdog(api);
+      if (!this.getAvailable() && !api.authFailure) await this.setAvailable().catch(this.error);
+    } catch (err) {
+      this.error('Poll failed:', err.message);
+      if (err instanceof DreameApi.DreameAuthError) {
+        await this.setUnavailable(`${err.message} Use Repair to sign in again.`).catch(this.error);
+      }
+    } finally {
+      this._polling = false;
+      this._adjustPolling();
+    }
+  }
+
+  _noteCacheMisses(results) {
+    const misses = (results || []).filter(r => r && r.code !== 0 && CORE_KEYS.has(`${r.siid}-${r.piid}`));
+    if (misses.length) {
+      this._coreMissStreak++;
+      if (this._coreMissStreak === 3) this._warn(`[POLL] Cloud cache has no value for ${misses.map(r => `${r.siid}-${r.piid}`).join(', ')}; reading from the robot`);
+    } else {
+      this._coreMissStreak = 0;
+    }
+  }
+
+  /**
+   * Freshness backstop: read the core properties from the robot (relay) when MQTT has been silent
+   * for a while or the cloud cache misses them. Never while cleaning.
+   */
+  async _watchdog(api) {
+    if (this._isCleaning() || !this._bindDomain) return;
+    const now = Date.now();
+    if (now - this._lastRelayRefresh < RELAY_REFRESH_MIN_MS) return;
+    const silent = !this._mqttConnected || now - this._lastMqttActivity() > MQTT_SILENT_IDLE_MS;
+    if (!silent && this._coreMissStreak < 3) return;
+    this._lastRelayRefresh = now;
+    try {
+      const results = await api.getProperties(this._did, this._bindDomain, CORE_PROPS.filter(p => !this._unsupportedProps.has(key(p))));
+      await this._ingest(results, 'relay', now);
+    } catch (e) {
+      this._warn(`[WATCHDOG] Relay read failed: ${e.message}`);
+    }
+  }
+
+  /**
+   * One-time relay probe. Only completes on a real answer from the robot (a property list that
+   * covers the request, with STATE and battery readable), so an offline robot can no longer
+   * mark everything as supported (which permanently swapped the cleaning modes).
+   */
+  async _runProbe(api) {
+    if (!this._bindDomain) return;
+    let results;
+    try {
+      results = await api.getProperties(this._did, this._bindDomain, PROBE_PROPS);
+    } catch (e) {
+      this._warnOnce('probe-fail', `[PROBE] Robot did not answer the capability probe (${e.message}); will retry`);
+      return;
+    }
+    const byKey = new Map(results.map(r => [`${r.siid}-${r.piid}`, r]));
+    const coverage = byKey.size / PROBE_PROPS.length;
+    const coreOk = ['2-1', '3-1'].every(k => byKey.has(k) && byKey.get(k).code === 0);
+    if (coverage < 0.8 || !coreOk) {
+      this._warnOnce('probe-incomplete', `[PROBE] Incomplete answer (${byKey.size}/${PROBE_PROPS.length}, core ${coreOk}); will retry`);
+      return;
+    }
+    const unsupported = PROBE_PROPS.map(key).filter(k => !byKey.has(k) || byKey.get(k).code !== 0);
+    this._unsupportedProps = new Set(unsupported);
+    this._probeComplete = true;
+    await this.setStoreValue('unsupportedProps', unsupported);
+    await this.setStoreValue('probeComplete', true);
+    await this._ingest(results, 'relay');
+    await this._syncProbeCapabilities();
+    this._registerCapabilityListeners();
+    this._warn(`[PROBE] Done: ${PROBE_PROPS.length - unsupported.length}/${PROBE_PROPS.length} properties supported; mopPadLifting=${this._mopPadLifting()}, selfWash=${this._hasSelfWashBase()}, customizedCleaning=${!this._unsupportedProps.has('4-26')}`);
+  }
+
+  /** Dock sensors only report while a client keeps 14-4 alive (Tasshack DOCK_STATUS models). */
+  async _keepAlive() {
+    if (this._isCleaning() || !this._bindDomain || this._unsupportedProps.has('14-4')) return;
+    const api = this.homey.app.getApi();
+    if (!api || api.authFailure) return;
+    const [r] = await api.getProperties(this._did, this._bindDomain, [PROP.KEEP_ALIVE]);
+    if (r && r.code === 0 && Number(r.value) === 0 && num(this._val('2-1')) !== 14) {
+      await api.setProperties(this._did, this._bindDomain, [{ ...PROP.KEEP_ALIVE, value: 1 }]).catch(() => {});
+    }
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // MQTT
+  // ════════════════════════════════════════════════════════════════════════
+
+  async _connectMqtt() {
+    if (this._deleted) return;
+    try {
+      const api = this.homey.app.getApi();
+      if (!api || api.authFailure) return;
       await api.ensureSession();
       if (!api.uid) await api.login();
 
-      const uid = api.uid;
-      // Topic country = the region the user selected (as Tasshack and the Dreame app do); the
-      // region returned by the login is subscribed as well when it differs.
-      const country = api.country || this.homey.settings.get('country') || 'eu';
-      const region = api.region || country;
+      const country = api.country || this.homey.app.getRegion();
       const model = this.getStoreValue('model') || '';
-      const masterUid = this.getStoreValue('masterUid') || '';
-
-      if (!uid || !api.accessToken || !this._bindDomain) {
+      if (!api.uid || !api.accessToken || !this._bindDomain) {
         if (!this._bindDomain) await this._fetchDeviceInfo();
         this._cancelMqttRetryTimer();
         this._mqttRetryTimer = this.homey.setTimeout(() => this._connectMqtt(), 15000);
         return;
       }
 
-      const mqttClient = this.homey.app.getMqtt(this._did);
-
-      // Remove previous listeners from this device (prevent leaks)
-      this._removeMqttListeners(mqttClient);
-
-      // Create bound listeners we can track and remove later
+      const client = this.homey.app.getMqtt(this._did);
+      this._removeMqttListeners(client);
       const listeners = {
         properties: (did, params) => {
-          if (did === this._did || !did) {
-            this._handleMqttProperties(params);
-          }
+          if (String(did) === this._did) this._handleMqttProperties(params);
         },
         connected: () => {
           this._mqttConnected = true;
-          this._lastMqttMessage = Date.now();
-          const cachedRooms = this._rooms ? this._rooms.length : 0;
-          this._diag(`[MQTT] Connected, ${cachedRooms} cached rooms`, null, 'info');
-          this._adjustPolling();
+          this._mqttConnectedAt = Date.now();
+          this.log('[MQTT] Connected');
           this._stopMapRefreshTimer();
-          this._requestMapViaMqtt();
-
-          // Set charger room if currently docked and current_room is empty
-          const curState = this.getCapabilityValue('vacuumcleaner_state');
-          const curRoom = this.getCapabilityValue('dreame_current_room');
-          if ((curState === 'docked' || curState === 'charging') && (!curRoom || curRoom === '-')) {
-            this._detectChargerRoom();
-          }
-
-          // If no 6-3 arrives within 60s, log it and try HTTP fallback
-          this._mapResponseTimeout = this.homey.setTimeout(() => {
-            if (!this._rooms || this._rooms.length === 0) {
-              this._diag('[MAP] No 6-3 received after 60s, trying HTTP fallback', null, 'warning');
-              this._refreshMapViaHttp().catch(() => {});
-            }
-          }, 60000);
+          this._adjustPolling();
+          if (!this._isCleaning()) this.refreshMap().catch(() => {});
         },
         disconnected: () => {
           this._mqttConnected = false;
-          this._diag('[MQTT] Disconnected', null, 'warning');
+          this._warn('[MQTT] Disconnected');
           this._adjustPolling();
           this._startMapRefreshTimer();
         },
         auth_error: () => {
-          this.log('[MQTT] Auth error — refreshing token');
-          this._diag('[MQTT] Auth error', null, 'error');
           this._mqttConnected = false;
           this._adjustPolling();
           this._handleMqttAuthError();
         },
         gave_up: () => {
-          this.log('[MQTT] Gave up reconnecting — relying on HTTP polling, will retry in 30min');
-          this._diag('[MQTT] Gave up reconnecting', null, 'fatal');
           this._mqttConnected = false;
+          this._warn('[MQTT] Gave up reconnecting; relying on polling, retrying in 30 min');
           this._adjustPolling();
           this._startMapRefreshTimer();
           this._scheduleMqttRestart();
         },
       };
-      this._mqttListeners = { client: mqttClient, listeners };
+      this._mqttListeners = { client, listeners };
+      for (const [event, fn] of Object.entries(listeners)) client.on(event, fn);
 
-      mqttClient.on('properties', listeners.properties);
-      mqttClient.on('connected', listeners.connected);
-      mqttClient.on('disconnected', listeners.disconnected);
-      mqttClient.on('auth_error', listeners.auth_error);
-      mqttClient.on('gave_up', listeners.gave_up);
-
-      this._diag('[MQTT] Connecting', { uid, model, region, broker: this._bindDomain }, 'debug');
-      await mqttClient.connect({
-        uid,
-        masterUid,
+      await client.connect({
+        uid: api.uid,
+        masterUid: this.getStoreValue('masterUid') || '',
         accessToken: api.accessToken,
         bindDomain: this._bindDomain,
         did: this._did,
         model,
         country,
-        region,
+        region: api.region || country,
       });
-      // Token renewal is handled app-wide (app._scheduleTokenRefresh)
     } catch (e) {
       this.error('[MQTT] Connect error:', e.message);
-      this._diagError(e, { context: 'mqtt_connect' });
       this._startMapRefreshTimer();
       this._cancelMqttRetryTimer();
-      if (DreameMqtt.isAuthError(e)) {
-        // The broker refused the token (e.g. a stale token after re-pairing): refresh it
-        // first instead of retrying with the same token every 30 s
-        this._handleMqttAuthError().catch(() => {});
-      }
+      if (DreameMqtt.isAuthError(e)) this._handleMqttAuthError().catch(() => {});
       this._mqttRetryTimer = this.homey.setTimeout(() => this._connectMqtt(), 30000);
     }
   }
@@ -1211,15 +1198,10 @@ class DreameVacuumDevice extends Homey.Device {
     }
   }
 
-  /**
-   * Schedule a full MQTT restart after giving up.
-   * Fresh login + reconnect attempt after 30 minutes.
-   */
   _scheduleMqttRestart() {
     this._cancelMqttRestartTimer();
     this._mqttRestartTimer = this.homey.setTimeout(() => {
       this._mqttRestartTimer = null;
-      this.log('[MQTT] Attempting full restart after cooldown');
       this._restartMqtt();
     }, MQTT_RESTART_DELAY);
   }
@@ -1231,19 +1213,73 @@ class DreameVacuumDevice extends Homey.Device {
     }
   }
 
-  /**
-   * The cloud rejected the account credentials (app-wide). Stop hammering the cloud and show
-   * the reason; polls fail fast (no network) while the API's auth latch is set.
-   */
+  async _restartMqtt() {
+    try {
+      const api = this.homey.app.getApi();
+      if (!api || api.authFailure) return;
+      await api.refreshAccessToken();
+      await this._fetchDeviceInfo();
+      this._removeMqttListeners();
+      this._stopMapRefreshTimer();
+      await this._connectMqtt();
+    } catch (e) {
+      this.error('[MQTT] Full restart failed:', e.message);
+      this._scheduleMqttRestart();
+    }
+  }
+
+  _removeMqttListeners(mqttClient) {
+    if (!this._mqttListeners) return;
+    const { client, listeners } = this._mqttListeners;
+    const target = mqttClient || client;
+    if (target) for (const [event, fn] of Object.entries(listeners)) target.removeListener(event, fn);
+    this._mqttListeners = null;
+  }
+
+  async _handleMqttAuthError() {
+    if (this._refreshingToken) return;
+    this._refreshingToken = true;
+    try {
+      const api = this.homey.app.getApi();
+      if (!api || api.authFailure) return;
+      await api.refreshAccessToken(); // the new token reaches all MQTT clients via the app
+      this.homey.app.getMqtt(this._did).updateToken(api.accessToken);
+    } catch (e) {
+      this.error('[MQTT] Token refresh failed:', e.message);
+    } finally {
+      this._refreshingToken = false;
+    }
+  }
+
+  _handleMqttProperties(params) {
+    const results = [];
+    for (const p of params || []) {
+      const k = `${p.siid}-${p.piid}`;
+      if (k === '6-1' && p.value) {
+        this._handleMapFrame(p.value);
+        continue;
+      }
+      if (k === '6-3' && p.value) {
+        this._downloadMapData(String(p.value)).catch(e => this._warn(`[MAP] Download failed: ${e.message}`));
+        continue;
+      }
+      results.push({
+        siid: p.siid, piid: p.piid, value: p.value, code: 0,
+      });
+    }
+    if (results.length) this._ingest(results, 'mqtt');
+  }
+
+  /** The cloud rejected the account credentials: stop retrying and show why. */
   onAuthFailure(err) {
     this._cancelMqttRetryTimer();
     this._cancelMqttRestartTimer();
-    const mqttClient = this.homey.app.getMqtt(this._did);
-    if (mqttClient) mqttClient.disconnect();
+    const client = this.homey.app.getMqtt(this._did);
+    if (client) client.disconnect();
     this.setUnavailable(`${err.message} Use Repair to sign in again.`).catch(this.error);
   }
 
-  /** New credentials / region (repair, region setting): reconnect everything. */
+  /** New credentials or region (repair, region setting): reconnect everything. */
   onCredentialsChanged() {
     if (this._deleted) return;
     this.setSettings({ country: this.homey.app.getRegion() }).catch(() => {});
@@ -1252,81 +1288,26 @@ class DreameVacuumDevice extends Homey.Device {
     this.restartPolling();
   }
 
-  /**
-   * Full MQTT restart: fresh token, device info and a new connection.
-   */
-  async _restartMqtt() {
+  // ════════════════════════════════════════════════════════════════════════
+  // Map
+  // ════════════════════════════════════════════════════════════════════════
+
+  _mapOptions() {
+    return { iv: this._model.mapIv, mapVersion: this._model.mapVersion || undefined };
+  }
+
+  _getLanguage() {
     try {
-      const api = this.homey.app.getApi();
-      if (!api) return;
-
-      // Fresh token (refresh first; falls back to one password login when rejected)
-      await api.refreshAccessToken();
-
-      // Re-fetch bindDomain in case it changed
-      await this._fetchDeviceInfo();
-
-      // Clean up old listeners and reconnect
-      const mqttClient = this.homey.app.getMqtt(this._did);
-      this._removeMqttListeners(mqttClient);
-      this._stopMapRefreshTimer();
-
-      await this._connectMqtt();
-      this.log('[MQTT] Full restart succeeded');
-    } catch (e) {
-      this.error('[MQTT] Full restart failed:', e.message);
-      this._diagError(e, { context: 'mqtt_restart' });
-      // Schedule another attempt
-      this._scheduleMqttRestart();
+      return this.homey.i18n.getLanguage() || 'en';
+    } catch (_) {
+      return 'en';
     }
   }
 
-  /**
-   * Remove our own MQTT listeners without affecting other devices.
-   */
-  _removeMqttListeners(mqttClient) {
-    if (this._mqttListeners) {
-      const { client, listeners } = this._mqttListeners;
-      const target = mqttClient || client;
-      if (target) {
-        for (const [event, fn] of Object.entries(listeners)) {
-          target.removeListener(event, fn);
-        }
-      }
-      this._mqttListeners = null;
-    }
-  }
-
-  /**
-   * Handle MQTT auth error — refresh token and reconnect.
-   */
-  async _handleMqttAuthError() {
-    if (this._refreshingToken) return; // prevent concurrent refresh
-    this._refreshingToken = true;
-    try {
-      const api = this.homey.app.getApi();
-      if (!api) return;
-      // A refreshed token reaches every MQTT client via app onTokenUpdate -> updateToken,
-      // which reconnects a disconnected client
-      await api.refreshAccessToken();
-      const mqttClient = this.homey.app.getMqtt(this._did);
-      mqttClient.updateToken(api.accessToken);
-    } catch (e) {
-      this.error('[MQTT] Token refresh failed:', e.message);
-      this._diagError(e, { context: 'mqtt_token_refresh' });
-      // Polling continues as fallback
-    } finally {
-      this._refreshingToken = false;
-    }
-  }
-
-  /**
-   * Start periodic map refresh via HTTP when MQTT is unavailable.
-   */
   _startMapRefreshTimer() {
     if (this._mapRefreshTimer) return;
     this._mapRefreshTimer = this.homey.setInterval(() => {
-      this._refreshMapViaHttp();
+      if (!this._isCleaning()) this.refreshMap().catch(() => {});
     }, MAP_REFRESH_INTERVAL);
   }
 
@@ -1338,1919 +1319,926 @@ class DreameVacuumDevice extends Homey.Device {
   }
 
   /**
-   * Refresh map data via HTTP API as fallback when MQTT is down.
+   * Ask the robot for a fresh map. The action answer carries the map's object name (6-3), so this
+   * works without MQTT (Tasshack map.py _request_i_map); MQTT 6-3 pushes are handled as well.
    */
-  async _refreshMapViaHttp() {
+  async refreshMap() {
+    const api = this.homey.app.getApi();
+    if (!api || api.authFailure || !this._bindDomain) throw new Error('Not connected to the Dreame cloud.');
+    if (this._isCleaning()) throw new Error('The map is refreshed automatically after cleaning.');
+    if (Date.now() - this._lastMapRequest < 20000) return;
+    this._lastMapRequest = Date.now();
+    this._logCommand('request map');
+    let objectName = null;
     try {
-      // Skip while cleaning to avoid sending relay commands to busy device
-      const currentState = this.getCapabilityValue('vacuumcleaner_state');
-      if (currentState === 'cleaning') {
-        this._diag('[MAP] HTTP fallback: skipping — device is cleaning', null, 'debug');
-        return;
-      }
-
-      const api = this.homey.app.getApi();
-      if (!api) return;
-
-      this._diag('[MAP] HTTP fallback: requesting map via API', null, 'debug');
-
-      // Request map — the response comes via the cloud API
-      await api.callAction(
-        this._did, this._bindDomain,
-        ACTION.REQUEST_MAP.siid, ACTION.REQUEST_MAP.aiid,
-        [{ piid: 2, value: '{}' }],
-      );
-
-      // Try to download map using last known object name
-      const objectName = this.getStoreValue('mapObjectName');
-      if (objectName) {
-        this._diag(`[MAP] HTTP fallback: downloading with cached path`, null, 'debug');
-        await this._downloadMapData(objectName);
-      } else {
-        this._diag('[MAP] HTTP fallback: no cached map path available', null, 'warning');
-      }
+      const result = await api.callAction(this._did, this._bindDomain, ACTION.REQUEST_MAP.siid, ACTION.REQUEST_MAP.aiid, [
+        { piid: PROP.FRAME_INFO.piid, value: JSON.stringify({ req_type: 1, frame_type: 'I', force_type: 1 }) },
+      ]);
+      const out = (result && Array.isArray(result.out)) ? result.out : [];
+      const obj = out.find(o => o && o.piid === PROP.OBJECT_NAME.piid && o.value);
+      if (obj) objectName = String(obj.value);
     } catch (e) {
-      this._diag(`[MAP] HTTP fallback error: ${e.message}`, null, 'warning');
+      this._warn(`[MAP] Map request failed: ${e.message}`);
+    }
+    if (!objectName) {
+      // Fall back to the object name in the cloud cache (Tasshack map.py) or the last known one
+      try {
+        const [r] = await api.getPropertiesFromCloud(this._did, [PROP.OBJECT_NAME]);
+        if (r && r.code === 0 && r.value) objectName = String(r.value);
+      } catch (_) { /* ignore */ }
+    }
+    if (!objectName) objectName = this.getStoreValue('mapObjectName');
+    if (objectName) await this._downloadMapData(objectName);
+    if (this.isMultiFloor()) {
+      const list = await api.getProperties(this._did, this._bindDomain, [PROP.MAP_LIST]).catch(() => []);
+      await this._ingest(list, 'relay');
     }
   }
 
-  /**
-   * Request map data via the REQUEST_MAP action after MQTT connects.
-   * The device will push MAP_DATA via MQTT in response.
-   */
-  async _requestMapViaMqtt() {
-    try {
-      // Skip map request while device is actively cleaning — the ACTION 6-1
-      // relay command can interfere with cleaning on some models (e.g. X50 Ultra).
-      // Map updates still arrive via MQTT P-frames during cleaning.
-      const currentState = this.getCapabilityValue('vacuumcleaner_state');
-      if (currentState === 'cleaning') {
-        this._diag('[MAP] Skipping map request — device is cleaning', null, 'debug');
-        return;
-      }
-      const mqttClient = this.homey.app.getMqtt(this._did);
-      if (!mqttClient || !mqttClient.connected) {
-        this._diag('[MAP] Skipping map request — MQTT not connected', null, 'debug');
-        return;
-      }
-      this._diag('[MAP] Requesting map via ACTION 6-1', null, 'debug');
-      const api = this._getApi();
-      const result = await api.callAction(
-        this._did, this._bindDomain,
-        ACTION.REQUEST_MAP.siid, ACTION.REQUEST_MAP.aiid,
-        [{ piid: 2, value: '{"frame_type":"I"}' }],
-      );
-      this._diag('[MAP] Map request sent', { result: JSON.stringify(result).slice(0, 200) }, 'debug');
-      // Map data will arrive via MQTT property 6-3
-    } catch (e) {
-      this._diag(`[MAP] Map request error: ${e.message}`, null, 'error');
-    }
-  }
-
-  /**
-   * Download map data from Dreame cloud using the object path from MQTT 6-3.
-   */
+  /** Download, decode and cache the map behind an object name ("path[,key]"). */
   async _downloadMapData(objectName) {
-    // Some models append an encryption key after a comma (e.g. "ali_dreame/.../0,key")
-    let filePath = objectName;
-    let mapKey = null;
-    if (objectName && objectName.includes(',')) {
-      const parts = objectName.split(',');
-      filePath = parts[0];
-      mapKey = parts[1];
-    }
-
+    const [filePath, mapKey] = String(objectName).split(',');
     const api = this._getApi();
     const model = this.getStoreValue('model') || '';
-    const buffer = await api.getMapData(this._did, filePath, model);
+    const buffer = await api.getMapData(this._did, filePath, model, this.getStoreValue('masterUid') || undefined);
+    const raw = buffer.toString('utf8').trim();
+    const full = mapKey ? `${raw},${mapKey}` : raw;
+    if (!this._processMap(full, { source: 'download' })) {
+      this._warnOnce(`map-decode-${model}`, `[MAP] Could not decode the map of ${model} (key: ${mapKey ? 'yes' : 'no'}, iv: ${this._model.mapIv ? 'model' : 'none'})`);
+      return;
+    }
+    await this.setStoreValue('mapObjectName', objectName).catch(this.error);
+    await this.setStoreValue('mapRawBase64', full).catch(this.error);
+    if (this.isMultiFloor() && this._mapCache && this._mapCache.mapId != null) {
+      await this._updateFloorFromMap(this._mapCache.mapId, objectName, full);
+    }
+  }
 
-    let mapStr = buffer.toString('utf8');
-    const modelIv = getMapIvForModel(model);
+  _loadCachedMap() {
+    const raw = this.getStoreValue('mapRawBase64');
+    if (raw) this._processMap(raw, { source: 'cache' });
+  }
+
+  /** Decode once: rooms, saved map for live-room lookups, charger room, active segments. */
+  _processMap(full, { source }) {
+    let decoded;
+    try {
+      decoded = MapCodec.decode(full, this._mapOptions());
+    } catch (e) {
+      decoded = null;
+    }
+    if (!decoded) return false;
+    const saved = MapCodec.decodeSaved(decoded, this._mapOptions());
+    const base = saved || decoded;
     const lang = this._getLanguage();
-    const rooms = parseMapRooms(mapStr, null, mapKey, modelIv, lang);
-    if (rooms.length > 0) {
+    let rooms = MapCodec.extractRooms(base, { lang });
+    if (!rooms.length && saved) rooms = MapCodec.extractRooms(decoded, { lang });
+    const mapId = MapCodec.extractMapId(decoded) ?? MapCodec.extractMapId(base);
+    this._mapCache = { decoded, base, mapId };
+    if (rooms.length) {
       this._rooms = rooms;
       this.setStoreValue('rooms', rooms).catch(this.error);
     }
-
-    // Cache map data for widget rendering (object name + raw base64)
-    const mapRawForStore = mapKey ? mapStr + ',' + mapKey : mapStr;
-    this.setStoreValue('mapObjectName', objectName).catch(this.error);
-    this.setStoreValue('mapRawBase64', mapRawForStore).catch(this.error);
-    this._rismCache = null;
-
-    // Multi-floor: extract map_id and persist per-floor metadata (not the raw map)
-    let extractedMapId = null;
-    if (this.isMultiFloor()) {
-      extractedMapId = extractMapId(mapStr, mapKey, modelIv);
-    }
-    mapStr = null; // free large string for GC
-
-    if (this.isMultiFloor() && extractedMapId != null) {
-      const mapId = extractedMapId;
-      if (mapId != null) {
-        this._currentMapId = mapId;
-        this.setStoreValue('currentMapId', mapId).catch(this.error);
-
-        if (!this._floorMaps[mapId]) {
-          this._floorMaps[mapId] = { mapId, name: `Floor ${Object.keys(this._floorMaps).length + 1}`, rooms: [], mapObjectName: '' };
-        }
-        this._floorMaps[mapId].rooms = rooms.length > 0 ? rooms : this._floorMaps[mapId].rooms;
-        this._floorMaps[mapId].mapObjectName = objectName;
-        this.setStoreValue('floorMaps', this._floorMaps).catch(this.error);
-        this._diag(`[FLOOR] Updated floor map ${mapId} (${this._floorMaps[mapId].name}), ${rooms.length} rooms`, null, 'debug');
-      }
-    }
+    const charger = decoded.charger || base.charger;
+    this._chargerRoomId = charger ? MapCodec.segmentAtWorld(base, charger.x, charger.y) : null;
+    const active = MapCodec.activeSegments(decoded);
+    if (active && active.length) this._activeSegments = active;
+    if (source === 'download') this.log(`[MAP] Map decoded: ${base.width}x${base.height}, ${rooms.length} rooms${mapId != null ? `, map ${mapId}` : ''}`);
+    return true;
   }
 
-  /**
-   * Handle property updates received via MQTT.
-   * Routes all properties through the same _applyProperty handler as polling.
-   */
-  _handleMqttProperties(params) {
-    this._lastMqttMessage = Date.now();
-
-    for (const p of params) {
-      const key = `${p.siid}-${p.piid}`;
-      const value = p.value;
-
-      // MQTT 6-1 sends P-frame map updates (partial pixel data for real-time position).
-      // These are NOT complete maps — they lack seg_inf/rism and have unstable pixel segments.
-      // Room discovery comes from 6-3 cloud download (full saved map with seg_inf).
-      // Extract robot position from every 6-1 frame for live tracking.
-      if (key === '6-1' && value) {
-        this._extractRobotPosition(value);
-        if (!this._rooms || this._rooms.length === 0) {
-          const lang = this._getLanguage();
-          const rooms = parseMapRooms(value, null, null, null, lang);
-          if (rooms.length > 0) {
-            this._diag(`[MAP] Bootstrap rooms from 6-1 P-frame: ${rooms.length} segments`, null, 'debug');
-            this._rooms = rooms;
-            this.setStoreValue('rooms', rooms).catch(this.error);
-          }
-        }
-        continue;
-      }
-
-      // Handle map object name from MQTT - download the actual map data
-      if (key === '6-3' && value) {
-        if (this._mapResponseTimeout) {
-          this.homey.clearTimeout(this._mapResponseTimeout);
-          this._mapResponseTimeout = null;
-        }
-        this._diag(`[MAP] Got object path via MQTT 6-3: ${String(value).slice(0, 100)}`, null, 'debug');
-        this._downloadMapData(value).catch(e => {
-          this._diag(`[MAP] Download error: ${e.message}`, null, 'error');
-          this._diagError(e, { context: 'mqtt_map_download' });
-        });
-        continue;
-      }
-
-      // Route all other properties through shared handler
-      this._applyProperty(key, value);
-    }
-
-    // Adjust polling speed based on new state
-    this._adjustPolling();
-  }
-
-  /**
-   * Apply a single property update to capabilities.
-   * Shared between MQTT push and HTTP poll — single source of truth.
-   */
-  async _applyProperty(key, value) {
-    switch (key) {
-      case '2-1': { // STATE
-
-        if (STATE_MAP[value] === undefined) {
-          // Log unmapped values — new models introduce state codes that even the
-          // reference integration doesn't know yet (GH #51)
-          this._diag(`[STATE] Unmapped STATE value ${value} — vacuumcleaner_state not updated`, null, 'warning');
-        }
-        if (STATE_MAP[value]) {
-          const homeyState = STATE_MAP[value];
-          const prevHomeyState = this.getCapabilityValue('vacuumcleaner_state');
-          await this.setCapabilityValue('vacuumcleaner_state', homeyState).catch(this.error);
-          await this.setCapabilityValue('onoff', homeyState === 'cleaning').catch(this.error);
-
-          // Detect cleaning→non-cleaning transition: mark session for deferred trigger.
-          // Do NOT fire room-finished triggers here: on combo docks a mid-clean mop wash
-          // also transitions cleaning→docked, which fired them prematurely and cleared
-          // the room list so the real finish never triggered (forum #94). Rooms fire on
-          // STATUS 18→3 (like zones), with a session-end fallback below.
-          if (prevHomeyState === 'cleaning' && homeyState !== 'cleaning') {
-            this._wasCleaningSession = true;
-            // Non-card cleans: fire finished for the room the robot was in when the
-            // session ended (entry/exit tracking can't see the last room otherwise)
-            if (this._cleaningRoomIds.length === 0 && this._robotCurrentRoomId != null) {
-              this._fireRoomFinishedForRoom(this._robotCurrentRoomId);
-            }
-            this._robotCurrentRoomId = null;
-            this._robotPositionRaw = null;
-          }
-
-          // Fire cleaning_finished + zone_cleaning_finished when robot reaches CHARGING
-          if (homeyState === 'charging' && this._wasCleaningSession) {
-            this._wasCleaningSession = false;
-            // Fallback for room-finished if the STATUS 18→3 transition was missed
-            if (this._cleaningRoomIds.length > 0) this._fireRoomFinishedTriggers();
-            const area = this.getCapabilityValue('dreame_cleaned_area') || 0;
-            const time = this.getCapabilityValue('dreame_cleaning_time') || 0;
-
-            if (this._wasZoneCleaning) {
-              const zoneName = this._lastZoneName || '';
-              const zoneId = this._lastZoneId || '';
-              const zoneFinishedCard = this.homey.flow.getDeviceTriggerCard('zone_cleaning_finished');
-              zoneFinishedCard.trigger(this,
-                { cleaned_area: area, cleaning_time: time, zone_name: zoneName },
-                { zone_name: zoneName, zone_id: zoneId }
-              ).catch(e => this.error('Zone cleaning finished trigger:', e));
-              this._wasZoneCleaning = false;
-              this._lastZoneName = null;
-              this._lastZoneId = null;
-            }
-
-            if (this._wasCruisingPoint) {
-              this._fireWaypointArrivedTrigger();
-            }
-          }
-
-          // Waypoint navigation can also end at idle/stopped (robot stays at destination)
-          if ((homeyState === 'stopped' || homeyState === 'docked') && this._wasCruisingPoint) {
-            this._fireWaypointArrivedTrigger();
-          }
-
-          // If stopped/error (not transitioning through to dock), reset session flag
-          if (homeyState === 'stopped' && this._wasCleaningSession) {
-            this._wasCleaningSession = false;
-            this._wasZoneCleaning = false;
-            this._lastZoneName = null;
-            this._lastZoneId = null;
-          }
-
-          if (homeyState !== 'cleaning') {
-            if (homeyState === 'docked' || homeyState === 'charging') {
-              this._detectChargerRoom();
-            } else {
-              this.setCapabilityValue('dreame_current_room', '-').catch(this.error);
-            }
-          }
-        }
-        // Fire operational state change trigger
-        const newOpState = OPERATIONAL_STATE_MAP[value] || 'idle';
-        if (newOpState !== this._operationalState) {
-          this._operationalState = newOpState;
-          const label = OPERATIONAL_STATE_LABELS[newOpState] || newOpState;
-          const card = this.homey.flow.getDeviceTriggerCard('operational_state_changed');
-          card.trigger(this, { state: label }, { state: newOpState }).catch(e => this.error('State trigger:', e));
-        }
-        this._lastDreameState = value;
-        break;
-      }
-
-      case '2-2': { // ERROR
-        const isRealError = value !== 0 && !DOCK_INFO_CODES.has(value);
-        if (value === 0 || DOCK_INFO_CODES.has(value)) {
-          await this.setCapabilityValue('dreame_error', 'None').catch(this.error);
-        } else {
-          const errorText = ERROR_CODES[value] || `Unknown error (${value})`;
-          await this.setCapabilityValue('dreame_error', errorText).catch(this.error);
-        }
-        if (isRealError && this._lastTriggeredError !== value) {
-          this._lastTriggeredError = value;
-          const errorText = ERROR_CODES[value] || `Unknown error (${value})`;
-          const errorCard = this.homey.flow.getDeviceTriggerCard('dreame_error_occurred');
-          await errorCard.trigger(this, { error: errorText }).catch(e => this.error('Trigger error:', e));
-        } else if (!isRealError) {
-          this._lastTriggeredError = null;
-        }
-        // Stuck detection
-        const isNowStuck = STUCK_ERROR_CODES.has(value);
-        if (isNowStuck && !this._isStuck) {
-          this._isStuck = true;
-          const errorText = ERROR_CODES[value] || `Stuck (${value})`;
-          const stuckCard = this.homey.flow.getDeviceTriggerCard('robot_stuck');
-          stuckCard.trigger(this, { error: errorText }).catch(e => this.error('Stuck trigger:', e));
-        } else if (!isNowStuck && this._isStuck) {
-          this._isStuck = false;
-          const resolvedCard = this.homey.flow.getDeviceTriggerCard('robot_stuck_resolved');
-          resolvedCard.trigger(this).catch(e => this.error('Stuck resolved trigger:', e));
-        }
-        // Dust bin full detection (error codes 15 and 43)
-        if (BIN_FULL_ERROR_CODES.has(value)) {
-          const binFullCard = this.homey.flow.getDeviceTriggerCard('dust_bin_full');
-          binFullCard.trigger(this).catch(e => this.error('Bin full trigger:', e));
-        }
-        break;
-      }
-
-      case '3-1': // BATTERY
-        await this.setCapabilityValue('measure_battery', value).catch(this.error);
-        break;
-
-      case '4-2': // CLEANING_TIME
-        await this.setCapabilityValue('dreame_cleaning_time', value).catch(this.error);
-        this.homey.flow.getDeviceTriggerCard('cleaning_time_changed')
-          .trigger(this, { time: value || 0 }).catch(e => this.error('Cleaning time trigger:', e));
-        break;
-
-      case '4-3': // CLEANED_AREA
-        await this.setCapabilityValue('dreame_cleaned_area', value).catch(this.error);
-        break;
-
-      case '4-4': // SUCTION_LEVEL
-        if (SUCTION_REVERSE[value] !== undefined) {
-          await this.setCapabilityValue('dreame_suction_level', SUCTION_REVERSE[value]).catch(this.error);
-        }
-        break;
-
-      case '4-5': // WATER_VOLUME
-        if (WATER_VOLUME_REVERSE[value] !== undefined) {
-          await this.setCapabilityValue('dreame_water_volume', WATER_VOLUME_REVERSE[value]).catch(this.error);
-        }
-        break;
-
-      case '4-6': { // WATER_TANK (Tasshack: 0=not_installed, 1=installed, 2=mop_installed, 3=installed, 10=mop_installed)
-        // Only use 4-6 as fallback if 27-1 (dock-specific) hasn't set the water tank value
-        if (!this._hasDocWaterTank) {
-          let tankStatus;
-          if (value === 0) tankStatus = 'not_installed';
-          else if (value === 1 || value === 3) tankStatus = 'installed';
-          else if (value === 10 || value === 2) tankStatus = 'installed';
-          else tankStatus = 'installed';
-          await this.setCapabilityValue('dreame_water_tank', tankStatus).catch(this.error);
-        }
-        break;
-      }
-
-      case '4-23': { // CLEANING_MODE (may be grouped value)
-        const currentState = this.getCapabilityValue('vacuumcleaner_state');
-        const isCleaning = currentState === 'cleaning';
-        if (value > 255) {
-          // Runtime mop_pad_lifting detection: grouped values (>255) are only used by
-          // self_wash_base devices, which virtually all have mop_pad_lifting.
-          // Enable unconditionally on first grouped value — this avoids the chicken-and-egg
-          // problem where probe fails AND current mode byte is 0/1 so old detection never fired.
-          if (!this._mopPadLifting) {
-            this._mopPadLifting = true;
-            this.setStoreValue('mopPadLifting', true).catch(this.error);
-            this._diag(`[PROBE] mopPadLifting auto-detected from grouped mode value ${value} (0x${value.toString(16)})`, null, 'info');
-          }
-          const grouped = splitGroupedMode(value, this._mopPadLifting);
-          this._isGroupedMode = true;
-          this._groupedModeRaw = value;
-          // On mop_pad_lifting devices, wire values 0↔2 are swapped
-          const modeEnum = this._swapModes(grouped.mode);
-          if (CLEANING_MODE_REVERSE[modeEnum] !== undefined) {
-            if (isCleaning || !this.getCapabilityValue('dreame_cleaning_mode')) {
-              await this.setCapabilityValue('dreame_cleaning_mode', CLEANING_MODE_REVERSE[modeEnum]).catch(this.error);
-            }
-          }
-          if (this.hasCapability('dreame_mop_wash_frequency')) {
-            const freq = MOP_WASH_FREQ_REVERSE[grouped.washFreq];
-            if (freq !== undefined) {
-              await this.setCapabilityValue('dreame_mop_wash_frequency', freq).catch(this.error);
-            }
-          }
-        } else {
-          this._isGroupedMode = false;
-          // On mop_pad_lifting devices, wire values 0↔2 are swapped
-          const modeEnum = this._swapModes(value);
-          if (CLEANING_MODE_REVERSE[modeEnum] !== undefined) {
-            if (isCleaning || !this.getCapabilityValue('dreame_cleaning_mode')) {
-              await this.setCapabilityValue('dreame_cleaning_mode', CLEANING_MODE_REVERSE[modeEnum]).catch(this.error);
-            }
-          }
-        }
-        break;
-      }
-
-      case '4-25': // SELF_WASH_STATUS
-        if (SELF_WASH_MAP[value] !== undefined) {
-          await this.setCapabilityValue('dreame_self_wash_status', SELF_WASH_MAP[value]).catch(this.error);
-          // Derive dock state from self-wash activity. The dedicated DOCK_CLEANING_STATUS
-          // property (4-61) never updates on most models (Tasshack defines but never uses
-          // it), which left the dock state stuck on "idle" (forum #80).
-          const dockState = (value === 1 || value === 5 || value === 6) ? 'cleaning'
-            : value === 2 ? 'drying' : 'idle';
-          await this._updateDockState(dockState);
-        }
-        break;
-
-      case '4-63': // CLEANING_PROGRESS
-        await this.setCapabilityValue('dreame_cleaning_progress', value || 0).catch(this.error);
-        this.homey.flow.getDeviceTriggerCard('cleaning_progress_changed')
-          .trigger(this, { progress: value || 0 }).catch(e => this.error('Cleaning progress trigger:', e));
-        break;
-
-      case '4-12': // CARPET_BOOST
-        await this.setCapabilityValue('dreame_carpet_boost', !!value).catch(this.error);
-        break;
-
-      case '5-1': // DND_ENABLED
-        await this.setCapabilityValue('dreame_dnd', !!value).catch(this.error);
-        break;
-
-      case '9-2': // MAIN_BRUSH_LEFT
-        await this.setCapabilityValue('dreame_main_brush_left', value).catch(this.error);
-        this._checkConsumable('Main Brush', value);
-        break;
-
-      case '10-2': // SIDE_BRUSH_LEFT
-        await this.setCapabilityValue('dreame_side_brush_left', value).catch(this.error);
-        this._checkConsumable('Side Brush', value);
-        break;
-
-      case '11-1': // FILTER_LEFT
-        await this.setCapabilityValue('dreame_filter_left', value).catch(this.error);
-        this._checkConsumable('Filter', value);
-        break;
-
-      case '16-1': // SENSOR_DIRTY_LEFT
-        await this.setCapabilityValue('dreame_sensor_dirty_left', value).catch(this.error);
-        this._checkConsumable('Sensor', value);
-        break;
-
-      case '18-1': // MOP_PAD_LEFT
-        await this.setCapabilityValue('dreame_mop_pad_left', value).catch(this.error);
-        this._checkConsumable('Mop Pad', value);
-        break;
-
-      case '15-5': // AUTO_EMPTY_STATUS
-        if (AUTO_EMPTY_MAP[value] !== undefined) {
-          await this.setCapabilityValue('dreame_dust_collection', AUTO_EMPTY_MAP[value]).catch(this.error);
-        }
-        break;
-
-      case '27-3': // DUST_BAG_STATUS
-        if (DUST_BAG_MAP[value] !== undefined) {
-          await this.setCapabilityValue('dreame_dust_bag', DUST_BAG_MAP[value]).catch(this.error);
-          if (value === 2) { // full
-            const binFullCard = this.homey.flow.getDeviceTriggerCard('dust_bin_full');
-            binFullCard.trigger(this).catch(e => this.error('Bin full trigger:', e));
-          }
-        }
-        break;
-
-      case '27-1': { // CLEAN_WATER_TANK (dock models — takes priority over 4-6)
-        if (!this._hasDocWaterTank) {
-          this._hasDocWaterTank = true;
-          this.setStoreValue('hasDocWaterTank', true).catch(this.error);
-        }
-        if (WATER_TANK_MAP[value] !== undefined) {
-          await this.setCapabilityValue('dreame_water_tank', WATER_TANK_MAP[value]).catch(this.error);
-          if (value === 2 || value === 3) {
-            const status = value === 2 ? 'Low Water' : 'No Water';
-            const card = this.homey.flow.getDeviceTriggerCard('low_water_warning');
-            await card.trigger(this, { status }).catch(e => this.error('Low water trigger:', e));
-          }
-          // Water tank removed/placed trigger
-          const isInstalled = value === 0;
-          if (this._lastWaterTankInstalled !== null && isInstalled !== this._lastWaterTankInstalled) {
-            const action = isInstalled ? 'placed' : 'removed';
-            const tankCard = this.homey.flow.getDeviceTriggerCard('water_tank_changed');
-            tankCard.trigger(this, { status: isInstalled ? 'Placed' : 'Removed' }, { action }).catch(e => this.error('Tank trigger:', e));
-          }
-          this._lastWaterTankInstalled = isInstalled;
-        }
-        break;
-      }
-
-      case '27-2': // DIRTY_WATER_TANK
-        if (DIRTY_WATER_TANK_MAP[value] !== undefined) {
-          await this.setCapabilityValue('dreame_dirty_water_tank', DIRTY_WATER_TANK_MAP[value]).catch(this.error);
-        }
-        break;
-
-      case '4-41': // LOW_WATER_WARNING (handled via 27-1)
-        break;
-
-      case '4-50': { // AUTO_SWITCH_SETTINGS
-        try {
-          if (typeof value === 'string') {
-            const settings = JSON.parse(value);
-            const settingsMap = {};
-            if (Array.isArray(settings)) {
-              for (const s of settings) settingsMap[s.k] = s.v;
-            } else if (settings.k) {
-              settingsMap[settings.k] = settings.v;
-            }
-            if (settingsMap.SmartHost !== undefined && this.hasCapability('dreame_cleangenius')) {
-              const cg = CLEANGENIUS_REVERSE[settingsMap.SmartHost];
-              if (cg !== undefined) {
-                await this.setCapabilityValue('dreame_cleangenius', cg).catch(this.error);
-              }
-            }
-            if (settingsMap.CleanRoute !== undefined && this.hasCapability('dreame_cleaning_route')) {
-              const route = CLEANING_ROUTE_REVERSE[settingsMap.CleanRoute];
-              if (route !== undefined) {
-                await this.setCapabilityValue('dreame_cleaning_route', route).catch(this.error);
-              }
-            }
-          }
-        } catch (e) {
-          this.error('Failed to parse AUTO_SWITCH_SETTINGS:', value);
-        }
-        break;
-      }
-
-      case '28-5': // CLEANGENIUS_MODE
-        if (CLEANGENIUS_MODE_REVERSE[value] !== undefined) {
-          this._cleanGeniusMode = CLEANGENIUS_MODE_REVERSE[value];
-        }
-        break;
-
-      case '4-58': // TASK_TYPE
-        this._taskType = value;
-        break;
-
-      case '4-48': { // QUICK_COMMAND (shortcuts)
-        try {
-          if (typeof value === 'string' && value.trim().startsWith('[')) {
-            const list = JSON.parse(value);
-            this._shortcuts = list.map((s, i) => {
-              let name = `Shortcut ${s.id || i + 1}`;
-              if (s.name) {
-                try { name = Buffer.from(s.name, 'base64').toString('utf-8'); } catch { name = s.name; }
-              }
-              return { id: s.id, name, index: i + 1, running: s.state === 0 || s.state === 1 };
-            });
-            await this.setStoreValue('shortcuts', this._shortcuts);
-          }
-        } catch (e) {
-          this.error('Failed to parse shortcuts:', e.message);
-        }
-        break;
-      }
-
-      case '4-27': // CHILD_LOCK
-        await this.setCapabilityValue('dreame_child_lock', !!value).catch(this.error);
-        break;
-
-      case '4-11': // RESUME_CLEANING
-        await this.setCapabilityValue('dreame_resume_cleaning', !!value).catch(this.error);
-        break;
-
-      case '4-29': // TIGHT_MOPPING
-        await this.setCapabilityValue('dreame_tight_mopping', !!value).catch(this.error);
-        break;
-
-      case '28-27': // SILENT_DRYING
-        await this.setCapabilityValue('dreame_silent_drying', !!value).catch(this.error);
-        break;
-
-      case '4-28': // CARPET_SENSITIVITY
-        if (CARPET_SENSITIVITY_REVERSE[value] !== undefined) {
-          await this.setCapabilityValue('dreame_carpet_sensitivity', CARPET_SENSITIVITY_REVERSE[value]).catch(this.error);
-        }
-        break;
-
-      case '4-36': // CARPET_CLEANING
-        if (CARPET_CLEANING_REVERSE[value] !== undefined) {
-          await this.setCapabilityValue('dreame_carpet_cleaning', CARPET_CLEANING_REVERSE[value]).catch(this.error);
-        }
-        break;
-
-      case '2-8': // MOPPING_TYPE
-        if (MOPPING_TYPE_REVERSE[value] !== undefined) {
-          await this.setCapabilityValue('dreame_mopping_type', MOPPING_TYPE_REVERSE[value]).catch(this.error);
-        }
-        break;
-
-      case '4-46': // MOP_WASH_LEVEL
-        if (MOP_WASH_LEVEL_REVERSE[value] !== undefined) {
-          await this.setCapabilityValue('dreame_mop_wash_level', MOP_WASH_LEVEL_REVERSE[value]).catch(this.error);
-        }
-        break;
-
-      case '4-40': // DRYING_TIME
-        await this.setCapabilityValue('dreame_drying_time', value).catch(this.error);
-        break;
-
-      case '7-1': // VOLUME
-        await this.setCapabilityValue('dreame_volume', value).catch(this.error);
-        break;
-
-      case '28-8': // WATER_TEMPERATURE
-        if (WATER_TEMP_REVERSE[value] !== undefined) {
-          await this.setCapabilityValue('dreame_water_temperature', WATER_TEMP_REVERSE[value]).catch(this.error);
-        }
-        break;
-
-      case '15-2': // AUTO_EMPTY_FREQUENCY
-        if (AUTO_EMPTY_FREQ_REVERSE[value] !== undefined) {
-          await this.setCapabilityValue('dreame_auto_empty_frequency', AUTO_EMPTY_FREQ_REVERSE[value]).catch(this.error);
-        }
-        break;
-
-      case '28-86': // MOP_PRESSURE
-        if (MOP_PRESSURE_REVERSE[value] !== undefined) {
-          await this.setCapabilityValue('dreame_mop_pressure', MOP_PRESSURE_REVERSE[value]).catch(this.error);
-        }
-        break;
-
-      case '3-2': // CHARGING_STATUS
-        if (CHARGING_STATUS_MAP[value] !== undefined) {
-          await this.setCapabilityValue('dreame_charging_status', CHARGING_STATUS_MAP[value]).catch(this.error);
-        }
-        break;
-
-      case '4-64': // DRYING_PROGRESS
-        await this.setCapabilityValue('dreame_drying_progress', value || 0).catch(this.error);
-        this.homey.flow.getDeviceTriggerCard('drying_progress_changed')
-          .trigger(this, { progress: value || 0 }).catch(e => this.error('Drying progress trigger:', e));
-        break;
-
-      case '4-60': // DRAINAGE_STATUS
-        if (DRAINAGE_STATUS_MAP[value] !== undefined) {
-          await this.setCapabilityValue('dreame_drainage_status', DRAINAGE_STATUS_MAP[value]).catch(this.error);
-        }
-        break;
-
-      case '27-4': // DETERGENT_STATUS
-        if (DETERGENT_STATUS_MAP[value] !== undefined) {
-          await this.setCapabilityValue('dreame_detergent_status', DETERGENT_STATUS_MAP[value]).catch(this.error);
-        }
-        break;
-
-      case '27-15': // HOT_WATER_STATUS
-        if (HOT_WATER_STATUS_MAP[value] !== undefined) {
-          await this.setCapabilityValue('dreame_hot_water_status', HOT_WATER_STATUS_MAP[value]).catch(this.error);
-        }
-        break;
-
-      case '4-61': // DOCK_CLEANING_STATUS (rarely reported; dock state is mainly derived from 4-25)
-        if (DOCK_CLEANING_STATUS_MAP[value] !== undefined) {
-          await this._updateDockState(DOCK_CLEANING_STATUS_MAP[value]);
-        }
-        break;
-
-      case '4-1': { // STATUS (cleaning substatus)
-        // Some models report 2-1 STATE values we cannot map (or don't update 2-1 at
-        // all) while actively cleaning, leaving vacuumcleaner_state stale on "Docked"
-        // (GH #51, Matrix 10 Ultra). STATUS is reliable there — sync the main state
-        // when it reports an active cleaning task.
-        if (ACTIVE_CLEANING_STATUSES.has(value)) {
-          const curState = this.getCapabilityValue('vacuumcleaner_state');
-          if (curState !== 'cleaning') {
-            this._diag(`[STATUS] Active cleaning status ${value} but state=${curState} — syncing to cleaning`, null, 'info');
-            await this.setCapabilityValue('vacuumcleaner_state', 'cleaning').catch(this.error);
-            await this.setCapabilityValue('onoff', true).catch(this.error);
-          }
-        }
-        // Track zone cleaning: STATUS 19 = Zone Cleaning (Tasshack DreameVacuumStatus.ZONE_CLEANING)
-        if (value === 19 && !this._wasCruisingPoint) this._wasZoneCleaning = true;
-        // Room cleaning completion: STATUS 18 (Segment Cleaning) → 3 (Returning).
-        // Mid-clean mop washes report a wash status instead of 3, so this only
-        // fires when the room task actually completed (forum #94).
-        if (this._lastDreameStatus === 18 && value === 3 && this._cleaningRoomIds.length > 0) {
-          this._diag('[STATUS] Segment cleaning → Returning (firing room finished triggers)', null, 'info');
-          this._fireRoomFinishedTriggers();
-        }
-        // Detect zone/waypoint completion: transition FROM zone cleaning (19) to returning (3)
-        // Fire triggers here so user can react BEFORE robot reaches dock
-        if (this._lastDreameStatus === 19 && value === 3) {
-          this._diag(`[STATUS] Zone cleaning → Returning (firing early triggers)`, null, 'info');
-          if (this._wasZoneCleaning) {
-            if (this._stopAfterZone) {
-              const api = this._getApi();
-              api.callAction(this._did, this._bindDomain, ACTION.STOP.siid, ACTION.STOP.aiid)
-                .then(() => this._diag('[ZONE] Sent STOP — stop in place enabled', null, 'info'))
-                .catch(e => this.error('Failed to stop after zone clean:', e));
-            }
-
-            const area = this.getCapabilityValue('dreame_cleaned_area') || 0;
-            const time = this.getCapabilityValue('dreame_cleaning_time') || 0;
-            const zoneName = this._lastZoneName || '';
-            const zoneId = this._lastZoneId || '';
-            const zoneFinishedCard = this.homey.flow.getDeviceTriggerCard('zone_cleaning_finished');
-            zoneFinishedCard.trigger(this,
-              { cleaned_area: area, cleaning_time: time, zone_name: zoneName },
-              { zone_name: zoneName, zone_id: zoneId }
-            ).catch(e => this.error('Zone cleaning finished trigger:', e));
-            this._wasZoneCleaning = false;
-            this._lastZoneName = null;
-            this._lastZoneId = null;
-          }
-          if (this._wasCruisingPoint) {
-            if (this._stopAfterWaypoint) {
-              const api = this._getApi();
-              api.callAction(this._did, this._bindDomain, ACTION.STOP.siid, ACTION.STOP.aiid)
-                .then(() => this._diag('[WAYPOINT] Sent STOP — stop in place enabled', null, 'info'))
-                .catch(e => this.error('Failed to stop at waypoint:', e));
-            }
-            this._fireWaypointArrivedTrigger();
-          }
-        }
-        this._lastDreameStatus = value;
-        if (STATUS_REVERSE[value] !== undefined) {
-          await this.setCapabilityValue('dreame_status', STATUS_REVERSE[value]).catch(this.error);
-        }
-        break;
-      }
-
-      case '4-7': { // TASK_STATUS
-        if (TASK_STATUS_REVERSE[value] !== undefined) {
-          await this.setCapabilityValue('dreame_task_status', TASK_STATUS_REVERSE[value]).catch(this.error);
-        }
-        // The task only becomes Completed (0) when the whole job is done. Mid-clean
-        // dock visits (mop wash, emptying) keep the task active, so they don't fire this.
-        // Paused tasks (6-9) are excluded: stopping a clean is not finishing it.
-        const prevTask = this._lastTaskStatus;
-        this._lastTaskStatus = value;
-        if (value === 0 && ACTIVE_TASK_STATUSES.has(prevTask)) {
-          const area = this.getCapabilityValue('dreame_cleaned_area') || 0;
-          const time = this.getCapabilityValue('dreame_cleaning_time') || 0;
-          this.homey.flow.getDeviceTriggerCard('cleaning_finished')
-            .trigger(this, { cleaned_area: area, cleaning_time: time })
-            .catch(e => this.error('Cleaning finished trigger:', e));
-        }
-        break;
-      }
-
-      case '4-53': // MOP_PAD_INSTALLED
-        await this.setCapabilityValue('dreame_mop_pad_installed', !!value).catch(this.error);
-        break;
-
-      case '15-3': // DUST_COLLECTION availability
-        if (DUST_COLLECTION_MAP[value] !== undefined) {
-          await this.setCapabilityValue('dreame_dust_collection_available', DUST_COLLECTION_MAP[value]).catch(this.error);
-        }
-        break;
-
-      case '12-1': // FIRST_CLEANING_DATE (read-only, not mapped)
-        break;
-
-      case '12-4': // TOTAL_CLEANED_AREA
-        await this.setCapabilityValue('dreame_total_cleaned_area', value).catch(this.error);
-        break;
-
-      case '6-7': { // MULTI_FLOOR_MAP
-        this._diag(`[FLOOR] MULTI_FLOOR_MAP property received: value=${value} (type=${typeof value})`, null, 'info');
-        const wasMultiFloor = this._multiFloor;
-        this._multiFloor = !!value;
-        if (this._multiFloor !== wasMultiFloor) {
-          this.setStoreValue('multiFloor', this._multiFloor).catch(this.error);
-          this._diag(`[FLOOR] Multi-floor ${this._multiFloor ? 'enabled' : 'disabled'}`, null, 'info');
-          if (this._multiFloor && !this.getStoreValue('floorMigrated')) {
-            this._migrateToMultiFloor();
-          }
-        }
-        break;
-      }
-
-      case '6-8': { // MAP_LIST
-        if (!this.isMultiFloor()) break;
-        this._diag(`[FLOOR] MAP_LIST raw value: ${String(value).substring(0, 200)}`, null, 'info');
-        try {
-          const mapListData = typeof value === 'string' ? JSON.parse(value) : value;
-          const objectName = mapListData.object_name || mapListData.obj_name;
-          if (objectName) {
-            this._fetchMapList(objectName).catch(e => {
-              this._diag(`[FLOOR] Map list fetch error: ${e.message}`, null, 'error');
-            });
-          }
-        } catch (e) { this._diag(`[FLOOR] MAP_LIST parse error: ${e.message}`, null, 'error'); }
-        break;
-      }
-    }
-  }
-
-  /**
-   * Compute the optimal poll interval based on MQTT connection state and device activity.
-   */
-  _getOptimalPollInterval() {
-    if (!this._mqttConnected) return POLL_FAST;
-
-    // If MQTT connected but stale during cleaning, use fast polling
-    const isCleaning = this.getCapabilityValue('vacuumcleaner_state') === 'cleaning';
-    if (isCleaning && this._lastMqttMessage > 0 && (Date.now() - this._lastMqttMessage) > MQTT_STALE_MS) {
-      return POLL_FAST;
-    }
-
-    return isCleaning ? POLL_ACTIVE : POLL_IDLE;
-  }
-
-  /**
-   * Adjust polling interval dynamically. Called when MQTT state or device state changes.
-   */
-  _adjustPolling() {
-    const optimal = this._getOptimalPollInterval();
-    if (optimal !== this._currentPollInterval) {
-      this._diag(`[MQTT:POLL] Interval changed: ${this._currentPollInterval}ms to ${optimal}ms`, null, 'debug');
-      this._currentPollInterval = optimal;
-      this.stopPolling();
-      this._pollInterval = this.homey.setInterval(() => this._poll(), optimal);
-    }
-  }
-
-  restartPolling() {
-    this.stopPolling();
-
-    this._currentPollInterval = this._getOptimalPollInterval();
-    this._pollInterval = this.homey.setInterval(() => this._poll(), this._currentPollInterval);
-
-    // Initial poll
-    this._poll();
-  }
-
-  stopPolling() {
-    if (this._pollInterval) {
-      this.homey.clearInterval(this._pollInterval);
-      this._pollInterval = null;
-    }
-  }
-
-  _forceRefresh() {
-    this.homey.setTimeout(() => {
-      this._forceNextPoll = true;
-      this._poll();
-    }, 3000);
-  }
-
-  async _poll() {
-    // Skip poll if a command was recently sent (debounce), unless forced
-    if (!this._forceNextPoll && Date.now() - this._lastCommandTime < COMMAND_DEBOUNCE_MS) {
-      return;
-    }
-    this._forceNextPoll = false;
-
+  /** Live P/I frames from MQTT 6-1: robot position, current room, job rooms and progress. */
+  _handleMapFrame(value) {
+    let frame;
     try {
-      const api = this.homey.app.getApi();
-      if (!api) {
-        return;
-      }
-      // Credentials rejected: don't poll (the device shows the reason; Repair clears it)
-      if (api.authFailure) return;
-
-      const props = [
-        PROP.STATE,
-        PROP.ERROR,
-        PROP.BATTERY,
-        PROP.CLEANING_TIME,
-        PROP.CLEANED_AREA,
-        PROP.SUCTION_LEVEL,
-        PROP.WATER_VOLUME,
-        PROP.WATER_TANK,
-        PROP.CLEANING_MODE,
-        PROP.SELF_WASH_STATUS,
-        PROP.CLEANING_PROGRESS,
-        PROP.CARPET_BOOST,
-        PROP.DND_ENABLED,
-      ];
-
-      // Advanced properties (skip if known unsupported)
-      if (!this._unsupportedProps.has('4-50')) props.push(PROP.AUTO_SWITCH_SETTINGS);
-      if (!this._unsupportedProps.has('28-5')) props.push(PROP.CLEANGENIUS_MODE);
-      if (!this._unsupportedProps.has('4-58')) props.push(PROP.TASK_TYPE);
-
-      // (Multi-floor probe moved to onInit — not affected by poll debounce)
-
-      // Probeable toggle/enum/status properties (polled every cycle)
-      const probeableEvery = [
-        PROP.CHILD_LOCK, PROP.RESUME_CLEANING, PROP.TIGHT_MOPPING, PROP.SILENT_DRYING,
-        PROP.CARPET_SENSITIVITY, PROP.CARPET_CLEANING, PROP.MOPPING_TYPE, PROP.MOP_WASH_LEVEL,
-        PROP.DRYING_TIME, PROP.VOLUME, PROP.WATER_TEMPERATURE,
-        PROP.AUTO_EMPTY_FREQUENCY, PROP.MOP_PRESSURE,
-        PROP.CHARGING_STATUS, PROP.DRYING_PROGRESS, PROP.DRAINAGE_STATUS,
-        PROP.DETERGENT_STATUS, PROP.HOT_WATER_STATUS, PROP.DOCK_CLEANING_STATUS,
-        PROP.STATUS, PROP.TASK_STATUS,
-      ];
-      for (const p of probeableEvery) {
-        const pk = `${p.siid}-${p.piid}`;
-        if (!this._unsupportedProps.has(pk)) props.push(p);
-      }
-
-      // Poll consumables + dock sensors less frequently (every 12th cycle = ~60s)
-      this._pollCycle = (this._pollCycle + 1) % 12;
-      if (this._pollCycle === 1) {
-        props.push(
-          PROP.MAIN_BRUSH_LEFT,
-          PROP.SIDE_BRUSH_LEFT,
-          PROP.FILTER_LEFT,
-          PROP.SENSOR_DIRTY_LEFT,
-          PROP.AUTO_EMPTY_STATUS,
-          PROP.LOW_WATER_WARNING,
-        );
-
-        // Shortcuts (polled infrequently)
-        if (!this._unsupportedProps.has('4-48')) props.push(PROP.QUICK_COMMAND);
-
-        // Multi-floor map list (polled infrequently, only when multi-floor enabled)
-        if (this.isMultiFloor() && !this._unsupportedProps.has('6-39')) props.push(PROP.MAP_LIST);
-
-        // Probeable consumables + dock sensors (skip if known unsupported)
-        const probeableInfrequent = [
-          PROP.MOP_PAD_LEFT, PROP.DUST_BAG_STATUS, PROP.CLEAN_WATER_TANK,
-          PROP.DIRTY_WATER_TANK, PROP.FIRST_CLEANING_DATE, PROP.TOTAL_CLEANED_AREA,
-          PROP.MOP_PAD_INSTALLED, PROP.DUST_COLLECTION,
-        ];
-        for (const p of probeableInfrequent) {
-          const pk = `${p.siid}-${p.piid}`;
-          if (!this._unsupportedProps.has(pk)) props.push(p);
-        }
-
-      }
-
-      // Use cloud-cache endpoint (reads cached state, does NOT relay to device).
-      // This prevents 80001 "device offline" errors and "Manual docking" issues
-      // that occur when relay-based polling interferes with active cleaning.
-      // Exception: the one-time capability probe must use the relay — the cloud
-      // cache returns error codes for cache misses on supported properties, which
-      // wrongly marked features as unsupported. The probe waits until the device
-      // is not cleaning so the relay cannot interfere with an active run.
-      const probing = !this._probeComplete
-        && this.getCapabilityValue('vacuumcleaner_state') !== 'cleaning';
-      const results = probing
-        ? await api.getProperties(this._did, this._bindDomain, props)
-        : await api.getPropertiesFromCloud(this._did, props);
-
-      if (!Array.isArray(results)) {
-        this.error('Unexpected poll result:', results);
-        return;
-      }
-
-      for (const r of results) {
-        if (r.code !== undefined && r.code !== 0) {
-          // Track unsupported properties (code -2) — only trusted from the relay probe
-          if (r.code === -2 && probing) {
-            const propKey = `${r.siid}-${r.piid}`;
-            this._unsupportedProps.add(propKey);
-          }
-          continue;
-        }
-
-        const key = `${r.siid}-${r.piid}`;
-        await this._applyProperty(key, r.value);
-      }
-
-      // Complete probe and save unsupported props (only after a relay probe pass ran)
-      if (probing && !this._probeComplete) {
-        this._probeComplete = true;
-        await this.setStoreValue('probeComplete', true);
-        await this.setStoreValue('unsupportedProps', [...this._unsupportedProps]);
-
-        // Remove capabilities for unsupported features
-        if (this._unsupportedProps.has('4-50')) {
-          // AUTO_SWITCH_SETTINGS not supported = no CleanGenius or route
-          if (this.hasCapability('dreame_cleangenius')) await this.removeCapability('dreame_cleangenius');
-          if (this.hasCapability('dreame_cleaning_route')) await this.removeCapability('dreame_cleaning_route');
-          if (this.hasCapability('dreame_mop_wash_frequency')) await this.removeCapability('dreame_mop_wash_frequency');
-        }
-        if (this._unsupportedProps.has('28-5')) {
-          // No CleanGenius mode support (handled via flow cards only)
-        }
-
-        // Detect mop_pad_lifting: device has combo dock (self-wash base + auto-empty base)
-        // Matches Tasshack device.py update_static_properties:
-        // self_wash_base = SELF_WASH_BASE_STATUS (4-25), auto_empty = DUST_COLLECTION (15-3),
-        // plus the r2216 model special case.
-        // Never downgrade an earlier true: the cloud-cache endpoint returns error codes for
-        // cache misses on supported props, so a probe here can misread a combo dock as absent
-        // (that overwrote the runtime grouped-mode detection and re-swapped modes on L20 Ultra).
-        const hasSelfWash = !this._unsupportedProps.has('4-25');
-        const hasAutoEmpty = !this._unsupportedProps.has('15-3') || !this._unsupportedProps.has('15-5');
-        const model = this.getStoreValue('model') || '';
-        const detected = (hasSelfWash && hasAutoEmpty) || model.includes('r2216');
-        this._mopPadLifting = this._mopPadLifting || detected;
-        await this.setStoreValue('mopPadLifting', this._mopPadLifting);
-        this._diag(`[PROBE] mopPadLifting=${this._mopPadLifting} (selfWash=${hasSelfWash}, autoEmpty=${hasAutoEmpty}, model=${model})`);
-
-        // Remove probeable capabilities for unsupported props
-        for (const [propKey, capName] of Object.entries(PROP_TO_CAPABILITY)) {
-          if (this._unsupportedProps.has(propKey) && this.hasCapability(capName)) {
-            await this.removeCapability(capName);
-          }
-        }
-      }
-
-      // Mark device available after successful poll
-      if (!this.getAvailable()) {
-        await this.setAvailable();
-      }
-    } catch (err) {
-      this.error('Poll failed:', err.message);
-
-      // Only a rejected login makes the device unavailable; a cloud outage does not
-      if (err instanceof DreameApi.DreameAuthError) {
-        await this.setUnavailable(`${err.message} Use Repair to sign in again.`).catch(this.error);
-      }
+      frame = MapCodec.decode(String(value), this._mapOptions());
+    } catch (_) {
+      frame = null;
     }
+    if (!frame) return;
+    if (frame.robot) {
+      this._robotWorld = { x: frame.robot.x, y: frame.robot.y };
+      const base = this._mapCache ? this._mapCache.base : null;
+      const room = base ? MapCodec.segmentAtWorld(base, frame.robot.x, frame.robot.y) : null;
+      if (room != null) this._robotCurrentRoomId = room;
+    }
+    const active = MapCodec.activeSegments(frame);
+    if (active && active.length) this._activeSegments = active;
+    const progress = MapCodec.progress(frame);
+    if (progress && progress.completed && progress.completed.length) this._completedRooms = progress.completed;
+    this._enqueue(() => this._commit());
   }
 
-  // Capability listeners
-
-  async _onOnOff(value) {
-    if (value) {
-      await this._onVacuumState('cleaning');
-    } else {
-      await this._onVacuumState('docked');
-    }
-  }
-
-  async _startCleaning() {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-
-    // Apply configured cleaning mode, suction and water volume before starting
-    const mode = this.getCapabilityValue('dreame_cleaning_mode');
-    const suction = this.getCapabilityValue('dreame_suction_level');
-    const water = this.getCapabilityValue('dreame_water_volume');
-    const propsToSet = [];
-    if (mode && CLEANING_MODE_MAP[mode] !== undefined) {
-      // On mop_pad_lifting devices, swap wire values 0↔2
-      let modeValue = CLEANING_MODE_MAP[mode];
-      modeValue = this._swapModes(modeValue);
-      if (this._isGroupedMode && this._groupedModeRaw !== undefined) {
-        const grouped = splitGroupedMode(this._groupedModeRaw, this._mopPadLifting);
-        modeValue = combineGroupedMode(modeValue, grouped.washFreq, grouped.waterLevel);
-      }
-      propsToSet.push({ siid: PROP.CLEANING_MODE.siid, piid: PROP.CLEANING_MODE.piid, value: modeValue });
-    }
-    if (suction && SUCTION_MAP[suction] !== undefined) {
-      propsToSet.push({ siid: PROP.SUCTION_LEVEL.siid, piid: PROP.SUCTION_LEVEL.piid, value: SUCTION_MAP[suction] });
-    }
-    if (water && WATER_VOLUME_MAP[water] !== undefined) {
-      propsToSet.push({ siid: PROP.WATER_VOLUME.siid, piid: PROP.WATER_VOLUME.piid, value: WATER_VOLUME_MAP[water] });
-    }
-    if (propsToSet.length > 0) {
-      await api.setProperties(this._did, this._bindDomain, propsToSet).catch(e => this.error('Pre-start set props:', e));
-    }
-    await api.callAction(this._did, this._bindDomain, ACTION.START.siid, ACTION.START.aiid);
-
-    // Instant feedback
-    await this.setCapabilityValue('vacuumcleaner_state', 'cleaning').catch(this.error);
-    await this.setCapabilityValue('onoff', true).catch(this.error);
-    this._forceRefresh();
-  }
-
-  _isIdle() {
+  /**
+   * Robot position in the rendered map's pixel coordinates (the renderer flips Y).
+   * Docked: the charger position.
+   */
+  getRobotPosition() {
+    const base = this._mapCache ? this._mapCache.base : null;
+    if (!base || !base.gridSize) return null;
     const state = this.getCapabilityValue('vacuumcleaner_state');
-    return state !== 'cleaning';
+    const docked = state === 'charging' || state === 'docked';
+    const pos = docked ? (this._mapCache.decoded.charger || base.charger) : this._robotWorld;
+    if (!pos) return null;
+    const x = Math.round((pos.x - base.left) / base.gridSize);
+    const y = base.height - 1 - Math.round((pos.y - base.top) / base.gridSize);
+    if (x < 0 || x >= base.width || y < 0 || y >= base.height) return null;
+    const roomId = docked ? this._chargerRoomId : this._robotCurrentRoomId;
+    return {
+      x, y, roomId, roomName: roomId != null ? this._roomName(roomId) : null,
+    };
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // Commands: start / pause / resume / stop / dock / spot / locate
+  // ════════════════════════════════════════════════════════════════════════
+
+  _getApi() {
+    const api = this.homey.app.getApi();
+    if (!api) throw new Error('Not logged in. Please repair the device.');
+    if (api.authFailure) throw new Error(`${api.authFailure.message} Use Repair to sign in again.`);
+    return api;
+  }
+
+  async _action(action, inParams = [], label = '') {
+    const api = this._getApi();
+    this._lastCommandTime = Date.now();
+    this._logCommand(`${label || `action ${action.siid}-${action.aiid}`}${inParams.length ? ` ${JSON.stringify(inParams)}` : ''}`);
+    const result = await api.callAction(this._did, this._bindDomain, action.siid, action.aiid, inParams);
+    this._forceRefresh();
+    return result;
+  }
+
+  async _setProp(prop, value, label = '') {
+    const api = this._getApi();
+    this._lastCommandTime = Date.now();
+    this._logCommand(`set ${label || key(prop)} = ${typeof value === 'string' ? value.slice(0, 120) : value}`);
+    await api.setProperties(this._did, this._bindDomain, [{ siid: prop.siid, piid: prop.piid, value }]);
+    this._props.set(key(prop), { value, ts: Date.now(), source: 'relay' });
   }
 
   async _onVacuumState(value) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-
     switch (value) {
-      case 'cleaning':
-        await this._startCleaning();
-        return; // _startCleaning handles feedback + refresh
-      case 'stopped':
-        await api.callAction(this._did, this._bindDomain, ACTION.PAUSE.siid, ACTION.PAUSE.aiid);
-        await this.setCapabilityValue('onoff', false).catch(this.error);
-        break;
+      case 'cleaning': return this.startCleaning({ source: 'state' });
+      case 'spot_cleaning': return this.startSpotCleaning();
+      case 'stopped': return this.pauseCleaning();
       case 'docked':
-      case 'charging':
-        await api.callAction(this._did, this._bindDomain, ACTION.CHARGE.siid, ACTION.CHARGE.aiid);
-        await this.setCapabilityValue('onoff', false).catch(this.error);
-        break;
-    }
-
-    this._forceRefresh();
-  }
-
-  async _onSuctionLevel(value) {
-    await this.setSuctionLevel(value);
-    this._forceRefresh();
-  }
-
-  async _onCleaningMode(value) {
-    await this.setCleaningMode(value);
-    this._forceRefresh();
-  }
-
-  async _onWaterVolume(value) {
-    await this.setWaterVolume(value);
-    this._forceRefresh();
-  }
-
-  // Public command methods (used by flow cards)
-
-  async _disableCleanGeniusIfActive() {
-    if (!this.hasCapability('dreame_cleangenius')) return;
-    const currentCG = this.getCapabilityValue('dreame_cleangenius');
-    if (currentCG && currentCG !== 'off') {
-      await this._setAutoSwitchProperty('SmartHost', 0);
-      await this.setCapabilityValue('dreame_cleangenius', 'off').catch(this.error);
-      this._diag('[CG] Auto-disabled CleanGenius — user set manual mode', null, 'info');
+      case 'charging': return this.returnToDock();
+      default: return undefined;
     }
   }
 
-  async setSuctionLevel(level) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    const dreameValue = SUCTION_MAP[level];
-
-    if (dreameValue === undefined) {
-      throw new Error(`Invalid suction level: ${level}`);
-    }
-
-    await this._disableCleanGeniusIfActive();
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.SUCTION_LEVEL.siid, piid: PROP.SUCTION_LEVEL.piid, value: dreameValue },
-    ]);
-
-    await this.setCapabilityValue('dreame_suction_level', level);
+  /** Paused-job flags used by start/resume (Tasshack device.py start/resume, #1942). */
+  _pausedJob() {
+    const task = num(this._val('4-7'));
+    const status = num(this._val('4-1'));
+    const selfWash = num(this._val('4-25'));
+    const autoEmpty = num(this._val('15-5'));
+    const state = S.normalizeState(this._val('2-1'), { oldStateEnum: this._model.oldStateEnum });
+    return {
+      paused: C.PAUSED_TASKS.has(task) || status === C.STATUS.PAUSED,
+      washingPaused: selfWash === 4 || ((selfWash === 3 || selfWash === 6 || selfWash === 7) && status === C.STATUS.PAUSED),
+      returningToEmptyPaused: autoEmpty === 3 && status === C.STATUS.PAUSED,
+      returningPaused: status === C.STATUS.PAUSED && S.isReturning({ state, status: null }),
+    };
   }
 
-  async setCleaningMode(mode) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    const dreameValue = CLEANING_MODE_MAP[mode];
-
-    if (dreameValue === undefined) {
-      throw new Error(`Invalid cleaning mode: ${mode}`);
+  /** Tasshack refuses to start at or below 15 % (10 % on extended-endurance models). */
+  _assertBattery() {
+    const battery = this.getCapabilityValue('measure_battery');
+    const min = this._model.extendedEndurance ? 10 : 15;
+    if (typeof battery === 'number' && battery <= min && this.getCapabilityValue('vacuumcleaner_state') !== 'charging') {
+      throw new Error(`The battery is too low to start (${battery}%). Let the vacuum charge first.`);
     }
-
-    await this._disableCleanGeniusIfActive();
-
-    // On mop_pad_lifting devices, swap wire values 0↔2 (sweeping↔sweeping_and_mopping)
-    let wireValue = this._swapModes(dreameValue);
-
-    let valueToSend = wireValue;
-    // If device uses grouped mode, preserve wash frequency and water level
-    if (this._isGroupedMode && this._groupedModeRaw !== undefined) {
-      const grouped = splitGroupedMode(this._groupedModeRaw, this._mopPadLifting);
-      valueToSend = combineGroupedMode(wireValue, grouped.washFreq, grouped.waterLevel);
-    }
-
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.CLEANING_MODE.siid, piid: PROP.CLEANING_MODE.piid, value: valueToSend },
-    ]);
-
-    await this.setCapabilityValue('dreame_cleaning_mode', mode);
   }
 
-  async setWaterVolume(volume) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    const dreameValue = WATER_VOLUME_MAP[volume];
+  /** Start a clean, or resume a paused job (never resets a paused job's settings). */
+  async startCleaning({ source = 'flow' } = {}) {
+    const p = this._pausedJob();
+    if (p.washingPaused) return this._station(C.STATION_OP.RESUME_WASH, 'resume washing');
+    if (p.returningToEmptyPaused || p.returningPaused) return this._action(ACTION.CHARGE, [], 'resume return to dock');
+    if (!p.paused) this._assertBattery();
+    const result = await this._action(ACTION.START, [], p.paused ? 'resume' : `start (${source})`);
+    await this._set('vacuumcleaner_state', 'cleaning');
+    await this._set('onoff', true);
+    return result;
+  }
 
-    if (dreameValue === undefined) {
-      throw new Error(`Invalid water volume: ${volume}`);
+  async resumeCleaning() {
+    return this.startCleaning({ source: 'resume' });
+  }
+
+  async pauseCleaning() {
+    // While the dock washes the mops (and the robot is not out cleaning), pause the wash
+    if (num(this._val('4-25')) === 1 && !this._isCleaning()) return this._station(C.STATION_OP.PAUSE_WASH, 'pause washing');
+    await this._action(ACTION.PAUSE, [], 'pause');
+    await this._set('onoff', false);
+    return undefined;
+  }
+
+  /** Stop the task (Tasshack device.py stop: drying -> stop drying, washboard cleaning -> charge). */
+  async stopCleaning() {
+    if (num(this._val('4-25')) === 2 && !this._isCleaning()) return this.stopDrying();
+    if (num(this._val('27-27')) === 1) return this._action(ACTION.CHARGE, [], 'stop washboard cleaning');
+    await this._action(ACTION.STOP, [], 'stop');
+    await this._set('onoff', false);
+    return undefined;
+  }
+
+  async returnToDock() {
+    await this._action(ACTION.CHARGE, [], 'return to dock');
+    await this._set('onoff', false);
+  }
+
+  /** Spot clean (~1.5 m²) around the robot's current position. */
+  async startSpotCleaning() {
+    const cache = this._mapCache;
+    const pos = this._robotWorld || (cache && (cache.decoded.charger || cache.base.charger));
+    if (!pos) throw new Error('The robot position is not known yet (the live map is needed for spot cleaning).');
+    const suction = C.SUCTION_MAP[this.getCapabilityValue('dreame_suction_level')] ?? 1;
+    const water = C.WATER_VOLUME_MAP[this.getCapabilityValue('dreame_water_volume')] ?? 2;
+    this._assertBattery();
+    const params = JSON.stringify({ points: [[Math.round(pos.x), Math.round(pos.y), 1, suction, water]] });
+    this._session.arm({ kind: 'spot' });
+    try {
+      await this._action(ACTION.START_CUSTOM, [
+        { piid: 1, value: C.CUSTOM_TASK.SPOT },
+        { piid: C.CLEANING_PROPERTIES_PIID, value: params },
+      ], 'spot clean');
+    } catch (e) {
+      this._session.disarm();
+      throw e;
     }
-
-    await this._disableCleanGeniusIfActive();
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.WATER_VOLUME.siid, piid: PROP.WATER_VOLUME.piid, value: dreameValue },
-    ]);
-
-    await this.setCapabilityValue('dreame_water_volume', volume);
   }
 
   async locate() {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    await api.callAction(this._did, this._bindDomain, ACTION.LOCATE.siid, ACTION.LOCATE.aiid);
-  }
-
-  // Auto-switch settings helper (writes JSON key-value to siid:4, piid:50)
-  /**
-   * Apply the Sweeping ↔ Sweeping & Mopping wire-value swap when applicable.
-   * "auto" follows combo-dock detection (Tasshack behavior); "normal"/"swapped"
-   * override it for units whose firmware uses the other convention (forum #108).
-   */
-  _swapModes(value) {
-    const pref = this.getSetting('cleaning_mode_swap') || 'auto';
-    const swap = pref === 'swapped' || (pref === 'auto' && this._mopPadLifting);
-    return swap ? swapMopPadLiftingMode(value) : value;
-  }
-
-  /**
-   * Update the dock state capability and fire the trigger, only on actual change.
-   */
-  async _updateDockState(dockState) {
-    const previous = this.getCapabilityValue('dreame_dock_cleaning_status');
-    if (previous === dockState) return;
-    await this.setCapabilityValue('dreame_dock_cleaning_status', dockState).catch(this.error);
-    const dockLabel = dockState.charAt(0).toUpperCase() + dockState.slice(1);
-    this.homey.flow.getDeviceTriggerCard('dock_state_changed')
-      .trigger(this, { state: dockLabel }, { state: dockState }).catch(e => this.error('Dock state trigger:', e));
-  }
-
-  async _setAutoSwitchProperty(key, value) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    const payload = JSON.stringify({ k: key, v: value });
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.AUTO_SWITCH_SETTINGS.siid, piid: PROP.AUTO_SWITCH_SETTINGS.piid, value: payload },
-    ]);
-  }
-
-  async _onCleanGenius(value) {
-    const dreameValue = CLEANGENIUS_MAP[value];
-    if (dreameValue === undefined) throw new Error(`Invalid CleanGenius level: ${value}`);
-    await this._setAutoSwitchProperty('SmartHost', dreameValue);
-    await this.setCapabilityValue('dreame_cleangenius', value);
-
-    // Auto-start: selecting Routine or Deep while idle starts cleaning
-    if (dreameValue > 0 && this._isIdle()) {
-      await this._startCleaning();
-    }
-  }
-
-  async setCleanGenius(level) {
-    const dreameValue = CLEANGENIUS_MAP[level];
-    if (dreameValue === undefined) throw new Error(`Invalid CleanGenius level: ${level}`);
-    await this._setAutoSwitchProperty('SmartHost', dreameValue);
-    if (this.hasCapability('dreame_cleangenius')) {
-      await this.setCapabilityValue('dreame_cleangenius', level);
-    }
-  }
-
-  async setCleanGeniusMode(method) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    const dreameValue = CLEANGENIUS_MODE_MAP[method];
-    if (dreameValue === undefined) throw new Error(`Invalid CleanGenius mode: ${method}`);
-
-    // The method only takes effect while CleanGenius is active — the device keeps
-    // reporting Vacuum & Mop otherwise (forum #77/#91). Enable Routine Cleaning first
-    // when it is off so the card always has a visible effect.
-    const cgLevel = this.hasCapability('dreame_cleangenius') ? this.getCapabilityValue('dreame_cleangenius') : null;
-    if (cgLevel === 'off') {
-      this._diag('[CLEANGENIUS] Enabling CleanGenius (routine) before setting method', null, 'info');
-      await this.setCleanGenius('routine');
-    }
-
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.CLEANGENIUS_MODE.siid, piid: PROP.CLEANGENIUS_MODE.piid, value: dreameValue },
-    ]);
-  }
-
-  async _onCleaningRoute(value) {
-    await this.setCleaningRoute(value);
-    this._forceRefresh();
-  }
-
-  async setCleaningRoute(route) {
-    const dreameValue = CLEANING_ROUTE_MAP[route];
-    if (dreameValue === undefined) throw new Error(`Invalid cleaning route: ${route}`);
-    await this._setAutoSwitchProperty('CleanRoute', dreameValue);
-    if (this.hasCapability('dreame_cleaning_route')) {
-      await this.setCapabilityValue('dreame_cleaning_route', route);
-    }
-  }
-
-  async _onMopWashFrequency(value) {
-    await this.setMopWashFrequency(value);
-    this._forceRefresh();
-  }
-
-  async setMopWashFrequency(frequency) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    const freqValue = MOP_WASH_FREQ_MAP[frequency];
-    if (freqValue === undefined) throw new Error(`Invalid mop wash frequency: ${frequency}`);
-
-    // Mop wash frequency is encoded in byte1 of the grouped cleaning mode value (siid:4, piid:23)
-    // When idle, device reports 4-23=0 so _isGroupedMode may be false — construct from current caps
-    let mode, waterLevel;
-    if (this._isGroupedMode && this._groupedModeRaw !== undefined) {
-      const grouped = splitGroupedMode(this._groupedModeRaw, this._mopPadLifting);
-      mode = grouped.mode;
-      waterLevel = grouped.waterLevel;
-    } else {
-      const currentMode = this.getCapabilityValue('dreame_cleaning_mode');
-      // Convert enum to wire value: need swap for mop_pad_lifting devices
-      let modeEnum = (currentMode && CLEANING_MODE_MAP[currentMode] !== undefined) ? CLEANING_MODE_MAP[currentMode] : 2;
-      mode = this._swapModes(modeEnum);
-      const currentWater = this.getCapabilityValue('dreame_water_volume');
-      waterLevel = (currentWater && WATER_VOLUME_MAP[currentWater] !== undefined) ? WATER_VOLUME_MAP[currentWater] : 2;
-    }
-
-    const newValue = combineGroupedMode(mode, freqValue, waterLevel);
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.CLEANING_MODE.siid, piid: PROP.CLEANING_MODE.piid, value: newValue },
-    ]);
-    this._groupedModeRaw = newValue;
-    this._isGroupedMode = true;
-
-    if (this.hasCapability('dreame_mop_wash_frequency')) {
-      await this.setCapabilityValue('dreame_mop_wash_frequency', frequency);
-    }
-  }
-
-  getRooms() {
-    return this._rooms || [];
-  }
-
-
-  _getLanguage() {
-    try {
-      return this.homey.i18n.getLanguage() || 'en';
-    } catch {
-      return 'en';
-    }
-  }
-
-  /**
-   * Extract robot position from a 6-1 frame header + detect current room from stored full map.
-   * P-frames have sparse pixel data so we look up the segment from the stored I-frame/rism map.
-   */
-  _extractRobotPosition(raw) {
-    try {
-      let mapStr = String(raw).replace(/_/g, '/').replace(/-/g, '+');
-      if (mapStr.includes(',')) mapStr = mapStr.split(',')[0];
-      let buf = Buffer.from(mapStr, 'base64');
-      try { buf = zlib.inflateSync(buf); } catch { try { buf = zlib.inflateRawSync(buf); } catch { return; } }
-      if (buf.length < MAP_HEADER_SIZE) return;
-
-      const rX = buf.readInt16LE(5);
-      const rY = buf.readInt16LE(7);
-      if (rX === 32767 || rY === 32767) {
-        this._robotPositionRaw = null;
-        this._robotCurrentRoomId = null;
-        return;
-      }
-      this._robotPositionRaw = { rX, rY };
-
-      // Detect room from stored FULL map (not P-frame which has sparse pixels)
-      this._detectCurrentRoom(rX, rY);
-    } catch { /* ignore parse errors on individual frames */ }
-  }
-
-  /**
-   * Detect the room where the charging dock is located and set dreame_current_room.
-   * Reads charger position (bytes 11-14) from the stored map's outer header.
-   */
-  _detectChargerRoom() {
-    try {
-      const mapRaw = this.getStoreValue('mapRawBase64');
-      if (!mapRaw) return;
-      let mapStr = mapRaw;
-      if (mapStr.includes(',')) mapStr = mapStr.split(',')[0];
-      let buf = Buffer.from(mapStr, 'base64');
-      try { buf = zlib.inflateSync(buf); } catch { try { buf = zlib.inflateRawSync(buf); } catch { return; } }
-      if (buf.length < MAP_HEADER_SIZE) return;
-
-      const cX = buf.readInt16LE(11);
-      const cY = buf.readInt16LE(13);
-      if (cX === 32767 || cY === 32767) return;
-
-      // Set robot position to charger so the blue dot snaps to dock on the map
-      this._robotPositionRaw = { rX: cX, rY: cY };
-      // Look up room from rism using charger coords
-      this._detectCurrentRoom(cX, cY);
-    } catch { /* ignore */ }
-  }
-
-  /**
-   * Decode and cache the rism saved map pixel data for room lookups.
-   * Called when mapRawBase64 changes (new 6-3 download).
-   */
-  _cacheRismPixels() {
-    this._rismCache = null;
-    try {
-      const mapRaw = this.getStoreValue('mapRawBase64');
-      if (!mapRaw) return;
-      const model = this.getStoreValue('model') || '';
-
-      let buf = Buffer.from(mapRaw, 'base64');
-      try { buf = zlib.inflateSync(buf); } catch { try { buf = zlib.inflateRawSync(buf); } catch { return; } }
-      if (buf.length < MAP_HEADER_SIZE) return;
-
-      const outerW = buf.readInt16LE(19);
-      const outerH = buf.readInt16LE(21);
-      const jsonStart = MAP_HEADER_SIZE + outerW * outerH;
-      if (jsonStart >= buf.length) return;
-      const outerJson = JSON.parse(buf.slice(jsonStart).toString('utf8'));
-      if (!outerJson.rism) return;
-
-      let rismBuf = Buffer.from(outerJson.rism, 'base64');
-      const encKey = this.getStoreValue('mapEncryptionKey');
-      if (encKey) {
-        try {
-          const DEVICE_KEY_IV = {
-            'dreame.vacuum.r2228o': '6YDSMSVwXMFZacVo', 'dreame.vacuum.r2233': '6YDSMSVwXMFZacVo',
-            'dreame.vacuum.r2205': 'NRwnBj5FsNPgBNbT', 'dreame.vacuum.r2228': 'NRwnBj5FsNPgBNbT',
-            'dreame.vacuum.r2253w': 'NRwnBj5FsNPgBNbT', 'dreame.vacuum.r2449a': 'NRwnBj5FsNPgBNbT',
-          };
-          const iv = DEVICE_KEY_IV[model] || 'NRwnBj5FsNPgBNbT';
-          const keyHash = crypto.createHash('sha256').update(encKey).digest('hex').slice(0, 32);
-          const decipher = crypto.createDecipheriv('aes-256-cbc', Buffer.from(keyHash, 'utf8'), Buffer.from(iv, 'utf8'));
-          rismBuf = Buffer.concat([decipher.update(rismBuf), decipher.final()]);
-        } catch { return; }
-      }
-      try { rismBuf = zlib.inflateSync(rismBuf); } catch { try { rismBuf = zlib.inflateRawSync(rismBuf); } catch { return; } }
-      if (rismBuf.length < MAP_HEADER_SIZE) return;
-
-      const width = rismBuf.readInt16LE(19);
-      const height = rismBuf.readInt16LE(21);
-      const left = rismBuf.readInt16LE(23);
-      const top = rismBuf.readInt16LE(25);
-      const gridSize = rismBuf.readInt16LE(17);
-      if (gridSize <= 0 || width <= 0 || height <= 0) return;
-
-      this._rismCache = { buf: rismBuf, width, height, left, top, gridSize };
-    } catch { /* ignore */ }
-  }
-
-  /**
-   * Detect which room the robot is in using cached rism pixel data.
-   * Runs on every P-frame (~3s during cleaning) so must be fast.
-   */
-  _detectCurrentRoom(rX, rY) {
-    try {
-      if (!this._rismCache) this._cacheRismPixels();
-      const c = this._rismCache;
-      if (!c) return;
-
-      const { buf: rismBuf, width, height, left, top, gridSize } = c;
-
-      const px = Math.round((rX - left) / gridSize);
-      const py = Math.round((rY - top) / gridSize);
-      if (px < 0 || px >= width || py < 0 || py >= height) return;
-
-      const pi = MAP_HEADER_SIZE + (py * width + px);
-      if (pi >= rismBuf.length) return;
-
-      const pixel = rismBuf[pi];
-      // Saved map: segId = pixel & 0x3F
-      const segId = pixel & 0x3F;
-      if (segId > 0 && segId < 61 && segId !== this._robotCurrentRoomId) {
-        const prevRoomId = this._robotCurrentRoomId;
-        this._robotCurrentRoomId = segId;
-        const room = (this._rooms || []).find(r => r.id === segId);
-        const name = room ? room.name : `Room ${segId}`;
-        this.setCapabilityValue('dreame_current_room', name).catch(this.error);
-
-        // Fire per-room triggers on live room entry/exit, but only for cleans not
-        // started via Homey cards (those fire from the card path with the exact room
-        // list). Covers cleans started from the Dreame app or its schedules (GH #51).
-        if (this._cleaningRoomIds.length === 0
-          && this.getCapabilityValue('vacuumcleaner_state') === 'cleaning') {
-          if (prevRoomId != null) this._fireRoomFinishedForRoom(prevRoomId);
-          this._fireRoomStartedTriggers([segId]);
-        }
-      }
-    } catch { /* ignore */ }
-  }
-
-  _fireRoomFinishedForRoom(roomId) {
-    const room = (this._rooms || []).find(r => r.id === roomId);
-    const roomName = room ? room.name : `Room ${roomId}`;
-    const state = { room_id: roomId };
-    this.homey.flow.getDeviceTriggerCard('room_cleaning_finished')
-      .trigger(this, { room_name: roomName }, state)
-      .catch(e => this.error('Room finish trigger:', e));
-    this.homey.flow.getDeviceTriggerCard('room_cleaning_finished_by_id')
-      .trigger(this, { room_name: roomName, room_id: String(roomId) }, state)
-      .catch(e => this.error('Room finish by-id trigger:', e));
-  }
-
-  /**
-   * Get robot position converted to the rendered map's pixel coordinate system.
-   * The rendered map uses the rism (saved map) header for left/top/gridSize/width/height.
-   */
-  getRobotPosition() {
-    if (!this._robotPositionRaw) return null;
-    try {
-      // Decode the stored map to get the rendered coordinate system
-      const mapRaw = this.getStoreValue('mapRawBase64');
-      if (!mapRaw) return null;
-      const model = this.getStoreValue('model') || '';
-      const header = this._getRenderedMapHeader(mapRaw, model);
-      if (!header) return null;
-
-      const { rX, rY } = this._robotPositionRaw;
-      const px = Math.round((rX - header.left) / header.gridSize);
-      const py = header.height - 1 - Math.round((rY - header.top) / header.gridSize);
-      // Clamp to map bounds
-      if (px < 0 || px >= header.width || py < 0 || py >= header.height) return null;
-      // Include current room info
-      const roomId = this._robotCurrentRoomId;
-      let roomName = null;
-      if (roomId && this._rooms) {
-        const room = this._rooms.find(r => r.id === roomId);
-        if (room) roomName = room.name;
-      }
-      return { x: px, y: py, roomId, roomName };
-    } catch {
-      return null;
-    }
-  }
-
-  /**
-   * Get the header params (gridSize, width, height, left, top) of the rendered map.
-   * Prefers rism (saved map) since that's what _renderMapPixels uses.
-   */
-  _getRenderedMapHeader(raw, model) {
-    try {
-      let mapStr = String(raw);
-      let aesKey = null;
-      if (mapStr.includes(',')) {
-        const parts = mapStr.split(',');
-        mapStr = parts[0];
-        aesKey = parts[1];
-      }
-      mapStr = mapStr.replace(/_/g, '/').replace(/-/g, '+');
-      let buf = Buffer.from(mapStr, 'base64');
-      if (aesKey) {
-        try {
-          const keyHash = crypto.createHash('sha256').update(aesKey).digest('hex').substring(0, 32);
-          const modelIv = getMapIvForModel(model);
-          const iv = modelIv ? Buffer.from(modelIv, 'utf8') : Buffer.alloc(16, 0);
-          const decipher = crypto.createDecipheriv('aes-256-cbc', Buffer.from(keyHash, 'utf8'), iv);
-          decipher.setAutoPadding(true);
-          buf = Buffer.concat([decipher.update(buf), decipher.final()]);
-        } catch {
-          buf = Buffer.from(mapStr, 'base64');
-        }
-      }
-      try { buf = zlib.inflateSync(buf); } catch { try { buf = zlib.inflateRawSync(buf); } catch { return null; } }
-      if (buf.length < MAP_HEADER_SIZE) return null;
-
-      const width = buf.readInt16LE(19);
-      const height = buf.readInt16LE(21);
-      const imageSize = MAP_HEADER_SIZE + (width * height);
-      if (buf.length <= imageSize) return { gridSize: buf.readInt16LE(17), width, height, left: buf.readInt16LE(23), top: buf.readInt16LE(25) };
-
-      // Check for rism — the rendered map prefers it
-      const jsonStr = buf.slice(imageSize).toString('utf8');
-      const dataJson = JSON.parse(jsonStr);
-      if (dataJson.rism) {
-        let rismStr = String(dataJson.rism).replace(/_/g, '/').replace(/-/g, '+');
-        let rismBuf = Buffer.from(rismStr, 'base64');
-        if (aesKey) {
-          try {
-            const keyHash = crypto.createHash('sha256').update(aesKey).digest('hex').substring(0, 32);
-            const modelIv = getMapIvForModel(model);
-            const iv = modelIv ? Buffer.from(modelIv, 'utf8') : Buffer.alloc(16, 0);
-            const decipher = crypto.createDecipheriv('aes-256-cbc', Buffer.from(keyHash, 'utf8'), iv);
-            decipher.setAutoPadding(true);
-            rismBuf = Buffer.concat([decipher.update(rismBuf), decipher.final()]);
-          } catch {
-            rismBuf = Buffer.from(rismStr, 'base64');
-          }
-        }
-        try { rismBuf = zlib.inflateSync(rismBuf); } catch { try { rismBuf = zlib.inflateRawSync(rismBuf); } catch { return null; } }
-        if (rismBuf.length >= MAP_HEADER_SIZE) {
-          const rW = rismBuf.readInt16LE(19);
-          const rH = rismBuf.readInt16LE(21);
-          if (rW > 2 && rH > 2) {
-            return { gridSize: rismBuf.readInt16LE(17), width: rW, height: rH, left: rismBuf.readInt16LE(23), top: rismBuf.readInt16LE(25) };
-          }
-        }
-      }
-      return { gridSize: buf.readInt16LE(17), width, height, left: buf.readInt16LE(23), top: buf.readInt16LE(25) };
-    } catch {
-      return null;
-    }
+    await this._action(ACTION.LOCATE, [], 'locate');
   }
 
   isStuck() {
-    return this._isStuck || false;
+    return !!(this._error && this._error.stuck);
   }
 
   getOperationalState() {
     return this._operationalState || 'idle';
   }
 
-  _fireRoomStartedTriggers(roomIds) {
-    const triggerCard = this.homey.flow.getDeviceTriggerCard('room_cleaning_started');
-    const triggerByIdCard = this.homey.flow.getDeviceTriggerCard('room_cleaning_started_by_id');
-    for (const roomId of roomIds) {
-      const room = this._rooms.find(r => r.id === roomId);
-      const roomName = room ? room.name : `Room ${roomId}`;
-      const tokens = { room_name: roomName, room_id: String(roomId) };
-      const state = { room_id: roomId };
-      triggerCard.trigger(this, { room_name: roomName }, state)
-        .catch(e => this.error('Room start trigger:', e));
-      triggerByIdCard.trigger(this, tokens, state)
-        .catch(e => this.error('Room start by-id trigger:', e));
-    }
+  // ════════════════════════════════════════════════════════════════════════
+  // CleanGenius
+  // ════════════════════════════════════════════════════════════════════════
+
+  async _setAutoSwitchProperty(k, value) {
+    await this._setProp(PROP.AUTO_SWITCH_SETTINGS, JSON.stringify({ k, v: value }), `auto-switch ${k}`);
+    this._autoSwitch = { ...(this._autoSwitch || {}), [k]: value };
   }
 
-  _fireRoomFinishedTriggers() {
-    const triggerCard = this.homey.flow.getDeviceTriggerCard('room_cleaning_finished');
-    const triggerByIdCard = this.homey.flow.getDeviceTriggerCard('room_cleaning_finished_by_id');
-    for (const roomId of this._cleaningRoomIds) {
-      const room = this._rooms.find(r => r.id === roomId);
-      const roomName = room ? room.name : `Room ${roomId}`;
-      const tokens = { room_name: roomName, room_id: String(roomId) };
-      const state = { room_id: roomId };
-      triggerCard.trigger(this, { room_name: roomName }, state)
-        .catch(e => this.error('Room finish trigger:', e));
-      triggerByIdCard.trigger(this, tokens, state)
-        .catch(e => this.error('Room finish by-id trigger:', e));
-    }
-    this._cleaningRoomIds = [];
+  _cleanGeniusLevel() {
+    if (!this.hasCapability('dreame_cleangenius')) return null;
+    return this.getCapabilityValue('dreame_cleangenius');
   }
 
   /**
-   * Check if the vacuum is currently cleaning a specific room.
+   * Explicit suction/water/mode for a job: switch CleanGenius off for this job and restore it
+   * when the job finishes (like Tasshack).
    */
-  isCleaningRoom(roomId) {
-    const state = this.getCapabilityValue('vacuumcleaner_state');
-    if (state !== 'cleaning') return false;
-    return this._cleaningRoomIds.includes(roomId);
+  async _suspendCleanGenius() {
+    const level = this._cleanGeniusLevel();
+    if (!level || level === 'off') return;
+    this._cgRestore = level;
+    await this.setStoreValue('cgRestore', level).catch(() => {});
+    await this._setAutoSwitchProperty('SmartHost', 0);
+    await this._set('dreame_cleangenius', 'off');
   }
 
-  async startRoomCleaning(roomId, repeats, suction, water, mode, { keepCleanGenius = false } = {}) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    const suctionValue = SUCTION_MAP[suction] !== undefined ? SUCTION_MAP[suction] : 1;
-    const waterValue = WATER_VOLUME_MAP[water] !== undefined ? WATER_VOLUME_MAP[water] : 2;
-    const repeatCount = Math.max(1, Math.min(3, repeats || 1));
+  async _restoreCleanGenius() {
+    if (!this._cgRestore) return;
+    const level = this._cgRestore;
+    this._cgRestore = null;
+    await this.setStoreValue('cgRestore', null).catch(() => {});
+    if (C.CLEANGENIUS_MAP[level] === undefined) return;
+    await this._setAutoSwitchProperty('SmartHost', C.CLEANGENIUS_MAP[level]);
+    await this._set('dreame_cleangenius', level);
+  }
 
-    // Explicit per-card suction/water: CleanGenius would override them (forum #79/#80)
-    if (!keepCleanGenius) await this._disableCleanGeniusIfActive();
+  async _forgetCleanGeniusRestore() {
+    this._cgRestore = null;
+    await this.setStoreValue('cgRestore', null).catch(() => {});
+  }
 
-    // Set cleaning mode before starting if specified
-    if (mode && CLEANING_MODE_MAP[mode] !== undefined) {
-      await this.setCleaningMode(mode);
+  async setCleanGenius(level) {
+    const v = C.CLEANGENIUS_MAP[level];
+    if (v === undefined) throw new Error(`Invalid CleanGenius level: ${level}`);
+    await this._forgetCleanGeniusRestore();
+    await this._setAutoSwitchProperty('SmartHost', v);
+    await this._set('dreame_cleangenius', level);
+  }
+
+  async setCleanGeniusMode(method) {
+    const v = C.CLEANGENIUS_MODE_MAP[method];
+    if (v === undefined) throw new Error(`Invalid CleanGenius mode: ${method}`);
+    // The method only takes effect while CleanGenius is on (forum #77/#91)
+    if (this._cleanGeniusLevel() === 'off') await this.setCleanGenius('routine');
+    await this._setProp(PROP.CLEANGENIUS_MODE, v, 'CleanGenius mode');
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // Cleaning settings
+  // ════════════════════════════════════════════════════════════════════════
+
+  async setSuctionLevel(level) {
+    const v = C.SUCTION_MAP[level];
+    if (v === undefined) throw new Error(`Invalid suction level: ${level}`);
+    await this._suspendCleanGenius();
+    await this._forgetCleanGeniusRestore(); // a manual setting change is permanent
+    await this._setProp(PROP.SUCTION_LEVEL, v, 'suction');
+    await this._set('dreame_suction_level', level);
+  }
+
+  async setWaterVolume(volume) {
+    const v = C.WATER_VOLUME_MAP[volume];
+    if (v === undefined) throw new Error(`Invalid water volume: ${volume}`);
+    await this._suspendCleanGenius();
+    await this._forgetCleanGeniusRestore();
+    await this._writeWater(volume);
+    await this._set('dreame_water_volume', volume);
+  }
+
+  /** Write water / mop humidity to the right property for this robot (see _waterSource). */
+  async _writeWater(volume) {
+    const source = this._waterSource();
+    if (source === '28-1') return this._setProp(PROP.WETNESS_LEVEL, C.WETNESS_WRITE[volume], `mop humidity ${volume}`);
+    if (source === '4-105') return this._setProp(PROP.ONBOARD_WETNESS_LEVEL, C.WETNESS_WRITE[volume], `mop humidity ${volume}`);
+    if (source === '4-23') {
+      const level = C.WATER_VOLUME_MAP[volume];
+      const base = this._groupedModeRaw !== undefined
+        ? this._groupedModeRaw
+        : S.encodeCleaningMode(this.getCapabilityValue('dreame_cleaning_mode') || 'sweeping_and_mopping', this._modeOptions());
+      const value = ((level & 0xFF) << 16) | (base & 0xFFFF);
+      await this._setProp(PROP.CLEANING_MODE, value, `mop humidity ${volume}`);
+      this._groupedModeRaw = value;
+      return undefined;
     }
-
-    const cleanlist = [[roomId, repeatCount, suctionValue, waterValue, 1]];
-    const params = JSON.stringify({ selects: cleanlist });
-
-    // Track cleaning rooms for condition/trigger cards
-    this._cleaningRoomIds = [roomId];
-
-    await api.callAction(this._did, this._bindDomain, ACTION.START_CUSTOM.siid, ACTION.START_CUSTOM.aiid, [
-      { piid: 1, value: 18 },
-      { piid: 10, value: params },
-    ]);
-
-    this._fireRoomStartedTriggers([roomId]);
+    return this._setProp(PROP.WATER_VOLUME, C.WATER_VOLUME_MAP[volume], 'water volume');
   }
 
-  async _onCarpetBoost(value) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.CARPET_BOOST.siid, piid: PROP.CARPET_BOOST.piid, value: value ? 1 : 0 },
-    ]);
+  async setCleaningMode(mode, { temporary = false } = {}) {
+    if (C.CLEANING_MODE_MAP[mode] === undefined) throw new Error(`Invalid cleaning mode: ${mode}`);
+    await this._suspendCleanGenius();
+    if (!temporary) await this._forgetCleanGeniusRestore();
+    let wire = S.encodeCleaningMode(mode, this._modeOptions());
+    if (this._groupedModeRaw !== undefined) {
+      wire = (this._groupedModeRaw & ~0xFF) | (wire & 0xFF); // keep wash frequency + water level bytes
+    }
+    await this._setProp(PROP.CLEANING_MODE, wire, `cleaning mode ${mode}`);
+    if (this._groupedModeRaw !== undefined) this._groupedModeRaw = wire;
+    await this._set('dreame_cleaning_mode', mode);
   }
 
-  async _onDnd(value) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.DND_ENABLED.siid, piid: PROP.DND_ENABLED.piid, value: value ? 1 : 0 },
-    ]);
+  async setCleaningRoute(route) {
+    const v = C.CLEANING_ROUTE_MAP[route];
+    if (v === undefined) throw new Error(`Invalid cleaning route: ${route}`);
+    const mode = this.getCapabilityValue('dreame_cleaning_mode');
+    if ((route === 'deep' || route === 'intensive') && this._model.cleaningRoute
+      && mode && mode !== 'mopping' && mode !== 'mopping_after_sweeping') {
+      throw new Error('The Deep and Intensive routes are only available in Mopping or Vacuum, then mop mode.');
+    }
+    await this._setAutoSwitchProperty('CleanRoute', v);
+    await this._set('dreame_cleaning_route', route);
   }
 
-  // Toggle capability listeners
-
-  async _onChildLock(value) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.CHILD_LOCK.siid, piid: PROP.CHILD_LOCK.piid, value: value ? 1 : 0 },
-    ]);
+  async setMopWashFrequency(frequency) {
+    const freq = C.MOP_WASH_FREQ_MAP[frequency];
+    if (freq === undefined) throw new Error(`Invalid mop wash frequency: ${frequency}`);
+    const range = this._model.selfCleanArea;
+    if (freq > 0 && this._model.known && (freq < range.min || freq > range.max)) {
+      throw new Error(`Your vacuum supports washing the mop every ${range.min} to ${range.max} m².`);
+    }
+    let modeByte;
+    let water;
+    if (this._groupedModeRaw !== undefined) {
+      modeByte = this._groupedModeRaw & 0xFF;
+      water = (this._groupedModeRaw >> 16) & 0xFF;
+    } else {
+      modeByte = S.encodeCleaningMode(this.getCapabilityValue('dreame_cleaning_mode') || 'sweeping_and_mopping', this._modeOptions());
+      water = C.WATER_VOLUME_MAP[this.getCapabilityValue('dreame_water_volume')] ?? 2;
+    }
+    const value = ((water & 0xFF) << 16) | ((freq & 0xFF) << 8) | (modeByte & 0xFF);
+    await this._setProp(PROP.CLEANING_MODE, value, `mop wash frequency ${frequency}`);
+    this._groupedModeRaw = value;
+    await this._set('dreame_mop_wash_frequency', frequency);
   }
 
-  async _onResumeCleaning(value) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.RESUME_CLEANING.siid, piid: PROP.RESUME_CLEANING.piid, value: value ? 1 : 0 },
-    ]);
+  async _setEnum(prop, map, value, cap, label) {
+    const v = map[value];
+    if (v === undefined) throw new Error(`Invalid ${label}: ${value}`);
+    await this._setProp(prop, v, label);
+    await this._set(cap, value);
   }
 
-  async _onTightMopping(value) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.TIGHT_MOPPING.siid, piid: PROP.TIGHT_MOPPING.piid, value: value ? 1 : 0 },
-    ]);
+  setCarpetSensitivity(v) {
+    return this._setEnum(PROP.CARPET_SENSITIVITY, C.CARPET_SENSITIVITY_MAP, v, 'dreame_carpet_sensitivity', 'carpet sensitivity');
   }
 
-  async _onSilentDrying(value) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.SILENT_DRYING.siid, piid: PROP.SILENT_DRYING.piid, value: value ? 1 : 0 },
-    ]);
+  /** Carpet cleaning (Tasshack device.py:6273-6315): "ignore" turns carpet recognition off. */
+  async setCarpetCleaning(v) {
+    if (C.CARPET_CLEANING_MAP[v] === undefined || v === 'not_set') throw new Error('Choose a carpet cleaning mode.');
+    if (this._model.known && !this._model.carpetOptions.includes(v)) throw new Error('This carpet option is not available on your vacuum.');
+    const recognitionSupported = this._probeSupports('4-33');
+    if (v === 'ignore') {
+      if (!recognitionSupported) throw new Error('This carpet option is not available on your vacuum.');
+      await this._setProp(PROP.CARPET_RECOGNITION, 0, 'carpet recognition off');
+    } else {
+      if (recognitionSupported && num(this._val('4-33')) === 0) await this._setProp(PROP.CARPET_RECOGNITION, 1, 'carpet recognition on');
+      await this._setProp(PROP.CARPET_CLEANING, C.CARPET_CLEANING_MAP[v], 'carpet cleaning');
+      if (v === 'remove_mop' && this._model.mopPadUnmounting && this._probeSupports('4-45')) {
+        await this._setProp(PROP.AUTO_MOUNT_MOP, 1, 'auto mount mop').catch(() => {});
+      }
+    }
+    await this._set('dreame_carpet_cleaning', v);
   }
 
-  // Enum capability listeners
-
-  async _onCarpetSensitivity(value) {
-    await this.setCarpetSensitivity(value);
-    this._forceRefresh();
+  /** Mopping type is the auto-switch key CleanType (daily 0 / accurate 1 / deep 2). */
+  async setMoppingType(v) {
+    if (C.MOPPING_TYPE_MAP[v] === undefined) throw new Error(`Invalid mopping type: ${v}`);
+    await this._setAutoSwitchProperty('CleanType', C.MOPPING_TYPE_MAP[v]);
+    await this._set('dreame_mopping_type', v);
   }
 
-  async _onCarpetCleaning(value) {
-    await this.setCarpetCleaning(value);
-    this._forceRefresh();
+  /** Mop wash level; on smart-mop-washing models this also turns smart washing off (28-22 = 0). */
+  async setMopWashLevel(v) {
+    await this._setEnum(PROP.MOP_WASH_LEVEL, C.MOP_WASH_LEVEL_MAP, v, 'dreame_mop_wash_level', 'mop wash level');
+    if (this._model.smartMopWashing && this._probeSupports('28-22')) {
+      await this._setProp(PROP.SMART_MOP_WASHING, 0, 'smart mop washing off').catch(() => {});
+    }
   }
 
-  async _onMopWashLevel(value) {
-    await this.setMopWashLevel(value);
-    this._forceRefresh();
+  setWaterTemperature(v) {
+    if (v === 'max' && this._model.known && !this._model.hotWaterWashing) {
+      throw new Error('The Max water temperature is not available on your vacuum.');
+    }
+    return this._setEnum(PROP.WATER_TEMPERATURE, C.WATER_TEMP_MAP, v, 'dreame_water_temperature', 'water temperature');
   }
 
-  async _onDryingTime(value) {
-    await this.setDryingTime(value);
-    this._forceRefresh();
+  /** DND on/off: 5-1, or the first DND task in 5-4 on robots that have DND tasks. */
+  async setDnd(on) {
+    if (this._probeSupports('5-4') && Array.isArray(this._dndTask) && this._dndTask.length) {
+      const list = this._dndTask.map((t, i) => (i === 0 ? { ...t, en: !!on } : t));
+      await this._setProp(PROP.DND_TASK, JSON.stringify(list), `DND ${on ? 'on' : 'off'}`);
+      this._dndTask = list;
+    } else {
+      await this._setProp(PROP.DND, on ? 1 : 0, `DND ${on ? 'on' : 'off'}`);
+    }
+    await this._set('dreame_dnd', !!on);
   }
 
-  async _onVolume(value) {
-    await this.setVolume(value);
-    this._forceRefresh();
-  }
-
-  async _onWaterTemperature(value) {
-    await this.setWaterTemperature(value);
-    this._forceRefresh();
-  }
-
-  async _onAutoEmptyFrequency(value) {
-    await this.setAutoEmptyFrequency(value);
-    this._forceRefresh();
-  }
-
-  async _onMoppingType(value) {
-    await this.setMoppingType(value);
-    this._forceRefresh();
-  }
-
-  async _onMopPressure(value) {
-    await this.setMopPressure(value);
-    this._forceRefresh();
-  }
-
-  // Public command methods for new settings
-
-  async setCarpetSensitivity(sensitivity) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    const value = CARPET_SENSITIVITY_MAP[sensitivity];
-    if (value === undefined) throw new Error(`Invalid carpet sensitivity: ${sensitivity}`);
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.CARPET_SENSITIVITY.siid, piid: PROP.CARPET_SENSITIVITY.piid, value },
-    ]);
-    await this.setCapabilityValue('dreame_carpet_sensitivity', sensitivity);
-  }
-
-  async setCarpetCleaning(mode) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    const value = CARPET_CLEANING_MAP[mode];
-    if (value === undefined) throw new Error(`Invalid carpet cleaning mode: ${mode}`);
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.CARPET_CLEANING.siid, piid: PROP.CARPET_CLEANING.piid, value },
-    ]);
-    await this.setCapabilityValue('dreame_carpet_cleaning', mode);
-  }
-
-  async setMoppingType(type) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    const value = MOPPING_TYPE_MAP[type];
-    if (value === undefined) throw new Error(`Invalid mopping type: ${type}`);
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.MOPPING_TYPE.siid, piid: PROP.MOPPING_TYPE.piid, value },
-    ]);
-    await this.setCapabilityValue('dreame_mopping_type', type);
-  }
-
-  async setMopWashLevel(level) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    const value = MOP_WASH_LEVEL_MAP[level];
-    if (value === undefined) throw new Error(`Invalid mop wash level: ${level}`);
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.MOP_WASH_LEVEL.siid, piid: PROP.MOP_WASH_LEVEL.piid, value },
-    ]);
-    await this.setCapabilityValue('dreame_mop_wash_level', level);
+  setMopPressure(v) {
+    return this._setEnum(PROP.MOP_PRESSURE, C.MOP_PRESSURE_MAP, v, 'dreame_mop_pressure', 'mop pressure');
   }
 
   async setDryingTime(hours) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.DRYING_TIME.siid, piid: PROP.DRYING_TIME.piid, value: hours },
-    ]);
-    await this.setCapabilityValue('dreame_drying_time', hours);
+    const h = Number(hours);
+    const allowed = this._model.dryingTimes;
+    if (!allowed.includes(h)) throw new Error(`Your vacuum supports drying times of ${allowed.join(', ')} hours.`);
+    await this._setProp(PROP.DRYING_TIME, h, 'drying time');
+    await this._set('dreame_drying_time', h);
+    // Setting a drying time switches silent drying off (Tasshack device.py:4388-4392)
+    if (this.getCapabilityValue('dreame_silent_drying') === true) await this._set('dreame_silent_drying', false);
   }
 
   async setVolume(volume) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.VOLUME.siid, piid: PROP.VOLUME.piid, value: volume },
-    ]);
-    await this.setCapabilityValue('dreame_volume', volume);
+    await this._setProp(PROP.VOLUME, Number(volume), 'volume');
+    await this._set('dreame_volume', Number(volume));
   }
 
-  async setWaterTemperature(temp) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    const value = WATER_TEMP_MAP[temp];
-    if (value === undefined) throw new Error(`Invalid water temperature: ${temp}`);
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.WATER_TEMPERATURE.siid, piid: PROP.WATER_TEMPERATURE.piid, value },
-    ]);
-    await this.setCapabilityValue('dreame_water_temperature', temp);
-  }
-
+  /** Auto-empty: 15-1 mode (V1/V2) or 15-2 frequency, depending on the model. */
   async setAutoEmptyFrequency(frequency) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    const value = AUTO_EMPTY_FREQ_MAP[frequency];
-    if (value === undefined) throw new Error(`Invalid auto empty frequency: ${frequency}`);
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.AUTO_EMPTY_FREQUENCY.siid, piid: PROP.AUTO_EMPTY_FREQUENCY.piid, value },
-    ]);
-    await this.setCapabilityValue('dreame_auto_empty_frequency', frequency);
-  }
-
-  async setMopPressure(pressure) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    const value = MOP_PRESSURE_MAP[pressure];
-    if (value === undefined) throw new Error(`Invalid mop pressure: ${pressure}`);
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.MOP_PRESSURE.siid, piid: PROP.MOP_PRESSURE.piid, value },
-    ]);
-    await this.setCapabilityValue('dreame_mop_pressure', pressure);
-  }
-
-  // Multi-room cleaning
-
-  async startMultiRoomCleaning(roomIds, repeats, suction, water, { mode = null, keepCleanGenius = false } = {}) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    const suctionValue = SUCTION_MAP[suction] !== undefined ? SUCTION_MAP[suction] : 1;
-    const waterValue = WATER_VOLUME_MAP[water] !== undefined ? WATER_VOLUME_MAP[water] : 2;
-    const repeatCount = Math.max(1, Math.min(3, repeats || 1));
-
-    // Explicit per-card suction/water: CleanGenius would override them (forum #79/#80)
-    if (!keepCleanGenius) await this._disableCleanGeniusIfActive();
-
-    // Set cleaning mode before starting if specified (e.g. vacuum-only room cleaning)
-    if (mode && CLEANING_MODE_MAP[mode] !== undefined) {
-      await this.setCleaningMode(mode);
+    let prop;
+    let map;
+    if (this._model.intelligentAutoEmpty) {
+      prop = PROP.AUTO_DUST_COLLECTING;
+      map = C.AUTO_EMPTY_V2_MAP;
+    } else if (this._model.autoEmptyMode) {
+      prop = PROP.AUTO_DUST_COLLECTING;
+      map = C.AUTO_EMPTY_V1_MAP;
+    } else {
+      prop = PROP.AUTO_EMPTY_FREQUENCY;
+      map = C.AUTO_EMPTY_FREQUENCY_MAP;
     }
-
-    const cleanlist = roomIds.map(id => [id, repeatCount, suctionValue, waterValue, 1]);
-    const params = JSON.stringify({ selects: cleanlist });
-
-    // Track cleaning rooms for condition/trigger cards
-    this._cleaningRoomIds = [...roomIds];
-
-    await api.callAction(this._did, this._bindDomain, ACTION.START_CUSTOM.siid, ACTION.START_CUSTOM.aiid, [
-      { piid: 1, value: 18 },
-      { piid: 10, value: params },
-    ]);
-
-    this._fireRoomStartedTriggers(roomIds);
+    if (map[frequency] === undefined) throw new Error('This auto-empty option is not available on your vacuum.');
+    await this._setProp(prop, map[frequency], `auto-empty ${frequency}`);
+    await this._set('dreame_auto_empty_frequency', frequency);
   }
 
-  // Simple room cleaning (use current device settings, incl. CleanGenius if active)
+  async setAutoDrying(on) {
+    await this._setAutoSwitchProperty('AutoDry', on ? 1 : 0);
+    await this._set('dreame_auto_drying', !!on);
+  }
+
+  async setMaxSuction(on) {
+    await this._setAutoSwitchProperty('SuctionMax', on ? 1 : 0);
+    await this._set('dreame_max_suction', !!on);
+  }
+
+  async setOffPeakCharging(on) {
+    const cfg = this._offPeak || { startTime: '22:00', endTime: '08:00' };
+    return this.setOffPeakChargingWindow(cfg.startTime, cfg.endTime, !!on);
+  }
+
+  /** Off-peak charging window (3-3 JSON, Tasshack set_off_peak_charging_config). */
+  async setOffPeakChargingWindow(start, end, enable = true) {
+    const re = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
+    const s = String(start || '22:00').trim();
+    const e = String(end || '08:00').trim();
+    if (!re.test(s)) throw new Error(`Invalid start time "${s}". Use HH:MM, for example 22:00.`);
+    if (!re.test(e)) throw new Error(`Invalid end time "${e}". Use HH:MM, for example 08:00.`);
+    if (s === e) throw new Error('Start and end time must differ.');
+    const cfg = { enable: !!enable, startTime: s, endTime: e };
+    await this._setProp(PROP.OFF_PEAK_CHARGING, JSON.stringify(cfg), 'off-peak charging');
+    this._offPeak = cfg;
+    await this._set('dreame_off_peak_charging', cfg.enable);
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // Rooms
+  // ════════════════════════════════════════════════════════════════════════
+
+  _floorKey(mapId) {
+    return mapId != null ? String(mapId) : 'default';
+  }
+
+  _rawRoomsFor(mapId) {
+    if (mapId != null && this.isMultiFloor() && this._floorMaps[mapId]) return this._floorMaps[mapId].rooms || [];
+    return this._rooms || [];
+  }
+
+  /** Rooms of the active floor with the user's aliases, hidden flags and defaults applied. */
+  getRooms() {
+    const mapId = this.isMultiFloor() ? this._currentMapId : null;
+    return Rooms.applyRoomSettings(this._rawRoomsFor(mapId), this._roomSettings[this._floorKey(mapId)] || {}, mapId);
+  }
+
+  getFloorRooms(mapId) {
+    return Rooms.applyRoomSettings(this._rawRoomsFor(mapId), this._roomSettings[this._floorKey(mapId)] || {}, mapId);
+  }
+
+  async setRoomSettings({ mapId = null, roomId, ...input }) {
+    const id = Number(roomId);
+    const floorMapId = this.isMultiFloor() ? (mapId ?? this._currentMapId) : null;
+    const rooms = this._rawRoomsFor(floorMapId);
+    if (!rooms.some(r => r.id === id)) throw new Error('Room not found.');
+    const fk = this._floorKey(floorMapId);
+    const floor = { ...(this._roomSettings[fk] || {}) };
+    floor[String(id)] = { ...(floor[String(id)] || {}), ...Rooms.sanitizeRoomSettings(input) };
+    this._roomSettings = { ...this._roomSettings, [fk]: floor };
+    await this.setStoreValue('roomSettings', this._roomSettings);
+    return this.getFloorRooms(floorMapId).find(r => r.id === id);
+  }
+
+  isCleaningRoom(roomId, mapId = null) {
+    return this._session.isCleaningRoom(roomId, mapId);
+  }
+
+  /**
+   * Clean rooms. suction/water/repeats/mode each accept a value, 'current' or 'room_default'.
+   * @param {{roomIds:number[], mapId?:number|null, mode?:string, suction?:string, water?:string, repeats?:any}} opts
+   */
+  async cleanRooms({
+    roomIds, mapId = null, mode = 'current', suction = 'current', water = 'current', repeats = 'current',
+  }) {
+    const floorMapId = this.isMultiFloor() ? (mapId ?? this._currentMapId) : null;
+    const known = this.getFloorRooms(floorMapId);
+    const rooms = (roomIds || [])
+      .map(id => known.find(r => r.id === Number(id)) || { id: Number(id), name: `Room ${id}`, defaults: {} })
+      .filter(r => Number.isFinite(r.id) && r.id > 0);
+    if (rooms.length === 0) throw new Error('No rooms selected.');
+    this._assertBattery();
+
+    const current = {
+      suction: this.getCapabilityValue('dreame_suction_level') || 'standard',
+      water: this.getCapabilityValue('dreame_water_volume') || 'medium',
+    };
+    const plan = Rooms.resolveRoomPlan(rooms, {
+      suction, water, repeats, mode,
+    }, current);
+    const jobMode = Rooms.planMode(plan);
+    const explicit = [suction, water, mode].some(a => a && a !== 'current');
+    if (explicit) await this._suspendCleanGenius();
+    if (jobMode && jobMode !== this.getCapabilityValue('dreame_cleaning_mode')) {
+      await this.setCleaningMode(jobMode, { temporary: true });
+    }
+    const selects = Rooms.buildSegmentSelects(plan, { customizedCleaning: this._probeSupports('4-26') });
+    this._session.arm({
+      kind: 'rooms', rooms: plan.map(p => p.id), mapId: floorMapId, mode: jobMode,
+    });
+    try {
+      await this._action(ACTION.START_CUSTOM, [
+        { piid: 1, value: C.CUSTOM_TASK.SEGMENT },
+        { piid: C.CLEANING_PROPERTIES_PIID, value: JSON.stringify({ selects }) },
+      ], `clean rooms ${plan.map(p => p.id).join(',')}`);
+    } catch (e) {
+      this._session.disarm();
+      throw e;
+    }
+    await this._set('vacuumcleaner_state', 'cleaning');
+    await this._set('onoff', true);
+  }
+
+  // Legacy entry points (deprecated cards keep working)
+  async startRoomCleaning(roomId, repeats, suction, water, mode) {
+    return this.cleanRooms({
+      roomIds: [roomId], repeats: repeats || 1, suction: suction || 'current', water: water || 'current', mode: mode || 'current',
+    });
+  }
+
+  async startMultiRoomCleaning(roomIds, repeats, suction, water, { mode = null } = {}) {
+    return this.cleanRooms({
+      roomIds, repeats: repeats || 1, suction: suction || 'current', water: water || 'current', mode: mode || 'current',
+    });
+  }
+
   async startRoomCleaningSimple(roomId) {
-    const suction = this.getCapabilityValue('dreame_suction_level') || 'standard';
-    const water = this.getCapabilityValue('dreame_water_volume') || 'medium';
-    await this.startRoomCleaning(roomId, 1, suction, water, null, { keepCleanGenius: true });
+    return this.cleanRooms({ roomIds: [roomId] });
   }
 
   async startMultiRoomCleaningSimple(roomIds) {
-    const suction = this.getCapabilityValue('dreame_suction_level') || 'standard';
-    const water = this.getCapabilityValue('dreame_water_volume') || 'medium';
-    await this.startMultiRoomCleaning(roomIds, 1, suction, water, { keepCleanGenius: true });
+    return this.cleanRooms({ roomIds });
   }
 
-  // Shortcuts
+  /** Whole home with optional mode/suction/water ('current' keeps the robot's setting). */
+  async cleanWholeHome({ mode = 'current', suction = 'current', water = 'current' } = {}) {
+    if ([mode, suction, water].some(a => a && a !== 'current')) await this._suspendCleanGenius();
+    if (mode && mode !== 'current') await this.setCleaningMode(mode, { temporary: true });
+    if (suction && suction !== 'current') {
+      await this._setProp(PROP.SUCTION_LEVEL, C.SUCTION_MAP[suction], 'suction');
+      await this._set('dreame_suction_level', suction);
+    }
+    if (water && water !== 'current') {
+      await this._setProp(PROP.WATER_VOLUME, C.WATER_VOLUME_MAP[water], 'water volume');
+      await this._set('dreame_water_volume', water);
+    }
+    this._session.arm({ kind: 'full', rooms: this.getRooms().filter(r => !r.hidden).map(r => r.id), mode: mode !== 'current' ? mode : null });
+    return this.startCleaning({ source: 'whole home' });
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // Zones, waypoints, shortcuts
+  // ════════════════════════════════════════════════════════════════════════
+
+  getZones() {
+    return this._zones || [];
+  }
+
+  async saveZone(zone) {
+    const clean = {
+      id: `zone_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      name: String(zone.name || 'Zone').slice(0, 40),
+      coords: (zone.coords || []).slice(0, 4).map(Number),
+      pixelCoords: Array.isArray(zone.pixelCoords) ? zone.pixelCoords.slice(0, 4).map(Number) : undefined,
+    };
+    if (clean.coords.length !== 4 || clean.coords.some(n => !Number.isFinite(n))) throw new Error('Invalid zone coordinates.');
+    this._zones = [...this._zones, clean];
+    await this._persistZones();
+    return clean;
+  }
+
+  async deleteZone(zoneId) {
+    this._zones = this._zones.filter(z => z.id !== zoneId);
+    await this._persistZones();
+  }
+
+  async _persistZones() {
+    await this.setStoreValue('zones', this._zones);
+    if (this._multiFloor && this._currentMapId != null) {
+      this._floorZones = { ...this._floorZones, [this._currentMapId]: this._zones };
+      await this.setStoreValue('floorZones', this._floorZones);
+    }
+  }
+
+  async startZoneCleaning(zones, repeats, suction, water, zoneName, zoneId, stopAfter) {
+    const s = suction && C.SUCTION_MAP[suction] !== undefined ? C.SUCTION_MAP[suction]
+      : (C.SUCTION_MAP[this.getCapabilityValue('dreame_suction_level')] ?? 1);
+    const w = water && C.WATER_VOLUME_MAP[water] !== undefined ? C.WATER_VOLUME_MAP[water]
+      : (C.WATER_VOLUME_MAP[this.getCapabilityValue('dreame_water_volume')] ?? 2);
+    const r = Math.max(1, Math.min(3, repeats || 1));
+    const areas = zones.map(z => [Math.round(z[0]), Math.round(z[1]), Math.round(z[2]), Math.round(z[3]), r, s, w]);
+    this._assertBattery();
+    await this._suspendCleanGenius(); // restored when the job finishes (like Tasshack)
+    this._session.arm({ kind: 'zone', zone: { id: zoneId || '', name: zoneName || '' }, stopAfter: !!stopAfter });
+    try {
+      await this._action(ACTION.START_CUSTOM, [
+        { piid: 1, value: C.CUSTOM_TASK.ZONE },
+        { piid: C.CLEANING_PROPERTIES_PIID, value: JSON.stringify({ areas }) },
+      ], `clean zone ${zoneName || ''}`);
+    } catch (e) {
+      this._session.disarm();
+      throw e;
+    }
+  }
+
+  getWaypoints() {
+    return this._waypoints || [];
+  }
+
+  async saveWaypoint(wp) {
+    const clean = {
+      id: `wp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      name: String(wp.name || 'Waypoint').slice(0, 40),
+      coords: (wp.coords || []).slice(0, 2).map(Number),
+      pixelCoords: Array.isArray(wp.pixelCoords) ? wp.pixelCoords.slice(0, 2).map(Number) : undefined,
+    };
+    if (clean.coords.length !== 2 || clean.coords.some(n => !Number.isFinite(n))) throw new Error('Invalid waypoint coordinates.');
+    this._waypoints = [...this._waypoints, clean];
+    await this._persistWaypoints();
+    return clean;
+  }
+
+  async deleteWaypoint(wpId) {
+    this._waypoints = this._waypoints.filter(w => w.id !== wpId);
+    await this._persistWaypoints();
+  }
+
+  async _persistWaypoints() {
+    await this.setStoreValue('waypoints', this._waypoints);
+    if (this._multiFloor && this._currentMapId != null) {
+      this._floorWaypoints = { ...this._floorWaypoints, [this._currentMapId]: this._waypoints };
+      await this.setStoreValue('floorWaypoints', this._floorWaypoints);
+    }
+  }
+
+  /**
+   * Drive to a waypoint: a tiny zone clean in Sweeping + Quiet without CleanGenius (no mop wash
+   * before leaving), restoring the previous mode and suction on arrival. The restore info is
+   * persisted so an app restart cannot leave the robot in Sweeping + Quiet (07a F16).
+   */
+  async navigateToWaypoint(x, y, waypointName, waypointId, stopAfter) {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    const size = 50;
+    const saved = {
+      mode: this.getCapabilityValue('dreame_cleaning_mode'),
+      suction: this.getCapabilityValue('dreame_suction_level'),
+    };
+    await this._suspendCleanGenius();
+    await this.setCleaningMode('sweeping', { temporary: true }).catch(e => this._warn(`[WAYPOINT] Mode: ${e.message}`));
+    await this._setProp(PROP.SUCTION_LEVEL, 0, 'suction quiet').catch(e => this._warn(`[WAYPOINT] Suction: ${e.message}`));
+    this._session.arm({ kind: 'waypoint', waypoint: { id: waypointId || '', name: waypointName || '' }, stopAfter: !!stopAfter });
+    try {
+      await this._action(ACTION.START_CUSTOM, [
+        { piid: 1, value: C.CUSTOM_TASK.ZONE },
+        { piid: C.CLEANING_PROPERTIES_PIID, value: JSON.stringify({ areas: [[rx - size, ry - size, rx + size, ry + size, 1, 0, 1]] }) },
+      ], `go to waypoint ${waypointName || ''}`);
+    } catch (e) {
+      this._session.disarm();
+      throw e;
+    }
+    await this.setStoreValue('waypointRestore', saved).catch(() => {});
+  }
+
+  _sendStopInPlace(what) {
+    this._action(ACTION.STOP, [], `stop in place after ${what}`).catch(e => this.error(`Stop after ${what}:`, e.message));
+  }
+
+  _restoreWaypointSettings() {
+    const saved = this.getStoreValue('waypointRestore');
+    if (!saved) return;
+    this.setStoreValue('waypointRestore', null).catch(() => {});
+    (async () => {
+      if (saved.mode && C.CLEANING_MODE_MAP[saved.mode] !== undefined) await this.setCleaningMode(saved.mode, { temporary: true });
+      if (saved.suction && C.SUCTION_MAP[saved.suction] !== undefined) {
+        await this._setProp(PROP.SUCTION_LEVEL, C.SUCTION_MAP[saved.suction], 'restore suction');
+        await this._set('dreame_suction_level', saved.suction);
+      }
+      await this._restoreCleanGenius();
+    })().catch(e => this.error('Restore after waypoint:', e.message));
+  }
+
   getShortcuts() {
     return this._shortcuts || [];
   }
 
   async startShortcut(shortcutId) {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    await api.callAction(this._did, this._bindDomain, ACTION.START_CUSTOM.siid, ACTION.START_CUSTOM.aiid, [
-      { piid: 1, value: 25 },
-      { piid: 10, value: String(shortcutId) },
-    ]);
-    this._diag(`[SHORTCUT] Started shortcut ${shortcutId}`, null, 'info');
+    const sc = this._shortcuts.find(s => String(s.id) === String(shortcutId));
+    this._session.arm({ kind: 'shortcut', shortcut: { id: shortcutId, name: sc ? sc.name : String(shortcutId) } });
+    try {
+      await this._action(ACTION.START_CUSTOM, [
+        { piid: 1, value: C.CUSTOM_TASK.SHORTCUT },
+        { piid: C.CLEANING_PROPERTIES_PIID, value: String(shortcutId) },
+      ], `shortcut ${sc ? sc.name : shortcutId}`);
+    } catch (e) {
+      this._session.disarm();
+      throw e;
+    }
   }
 
-  // ── Multi-floor support ──
+  // ════════════════════════════════════════════════════════════════════════
+  // Station
+  // ════════════════════════════════════════════════════════════════════════
+
+  _station(op, label) {
+    return this._action(ACTION.START_WASHING, [{ piid: C.CLEANING_PROPERTIES_PIID, value: op }], label);
+  }
+
+  startSelfClean() {
+    return this._station(C.STATION_OP.WASH, 'wash mop pads');
+  }
+
+  startDrying() {
+    return this._station(C.STATION_OP.DRY, 'start drying');
+  }
+
+  stopDrying() {
+    return this._station(C.STATION_OP.STOP_DRY, 'stop drying');
+  }
+
+  startDraining() {
+    return this._station(C.STATION_OP.DRAIN, 'drain');
+  }
+
+  startStationCleaning() {
+    return this._station(C.STATION_OP.CLEAN_WASHBOARD, 'clean washboard');
+  }
+
+  async startAutoEmpty() {
+    await this._action(ACTION.START_AUTO_EMPTY, [], 'empty dust bin');
+  }
+
+  /**
+   * Clear the current warning (Tasshack device.py:5866-5940): a drainage result, a clearable
+   * warning (sent with its device-side code), or the low-water warning.
+   */
+  async clearWarning() {
+    const drainage = num(this._val('4-60'));
+    if (drainage === 2 || drainage === 3) return this._setProp(PROP.DRAINAGE_STATUS, 0, 'clear drainage result');
+    const err = this._error;
+    if (err && err.isWarning) {
+      let dev = err.code;
+      if (this._model.legacyWarnings) dev = dev === 86 ? 85 : dev === 85 ? 84 : dev;
+      if (C.CLEARABLE_WARNINGS.has(dev)) {
+        return this._action(ACTION.CLEAR_WARNING, [{ piid: C.CLEANING_PROPERTIES_PIID, value: `[${dev}]` }], `clear warning ${dev}`);
+      }
+    }
+    if (this._lowWater() && this._probeSupports('4-41')) return this._setProp(PROP.LOW_WATER_WARNING, 1, 'clear low water warning');
+    if (err && err.code) throw new Error('This message cannot be cleared from Homey; resolve it on the vacuum.');
+    throw new Error('There is no warning to clear.');
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // Consumables
+  // ════════════════════════════════════════════════════════════════════════
+
+  getConsumables() {
+    const threshold = this.getSetting('consumable_threshold') || 10;
+    return C.CONSUMABLES
+      .filter(c => this._consumables[c.key] && this._consumables[c.key].percent != null)
+      .map((c) => {
+        const v = this._consumables[c.key];
+        return {
+          key: c.key, name: c.name, percent: v.percent, hoursLeft: v.hours ?? null, low: v.percent <= threshold,
+        };
+      });
+  }
+
+  consumableNeedsReplacing(keyOrAny) {
+    const list = this.getConsumables();
+    if (keyOrAny === 'any') return list.some(c => c.low);
+    const c = list.find(x => x.key === keyOrAny);
+    return !!(c && c.low);
+  }
+
+  async resetConsumableByKey(consumableKey) {
+    const def = C.CONSUMABLES.find(c => c.key === consumableKey);
+    const action = def ? def.reset : C.EXTRA_RESETS[consumableKey];
+    if (!action) throw new Error(`Unknown part: ${consumableKey}`);
+    await this._action(action, [], `reset ${consumableKey}`);
+    if (def) {
+      this._consumables[def.key] = { ...(this._consumables[def.key] || {}), percent: 100 };
+      this._triggerState[`consumable:${def.key}`] = false;
+      if (def.capability) await this._set(def.capability, 100);
+    }
+  }
+
+  async resetConsumable(siid, aiid) {
+    const def = C.CONSUMABLES.find(c => c.reset.siid === siid && c.reset.aiid === aiid);
+    if (def) return this.resetConsumableByKey(def.key);
+    return this._action({ siid, aiid }, [], `reset ${siid}-${aiid}`);
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // Multi-floor
+  // ════════════════════════════════════════════════════════════════════════
 
   isMultiFloor() {
-    // Device capability AND user setting (forum request: allow disabling multi-floor management)
     if (this.getSetting('multi_floor_enabled') === false) return false;
-    return this._multiFloor || false;
+    return !!this._multiFloor;
   }
 
   getCurrentMapId() {
-    return this._currentMapId || null;
+    return this._currentMapId ?? null;
   }
 
   getFloorList() {
     if (!this.isMultiFloor()) return [];
     return Object.values(this._floorMaps).map(f => ({ mapId: f.mapId, name: f.name }));
-  }
-
-  getFloorRooms(mapId) {
-    const floor = this._floorMaps[mapId];
-    return floor ? (floor.rooms || []) : [];
   }
 
   getFloorZones(mapId) {
@@ -3262,441 +2250,237 @@ class DreameVacuumDevice extends Homey.Device {
   }
 
   async switchFloor(mapId) {
-    if (!this.isMultiFloor()) throw new Error('Multi-floor not supported or disabled on this device');
-    if (!this._floorMaps[mapId]) throw new Error(`Floor ${mapId} not found`);
-
-    // Send floor switch command (Tasshack: update_map_data({"sm": {}, "mapid": map_id}))
-    const api = this._getApi();
-    await api.callAction(this._did, this._bindDomain, ACTION.UPDATE_MAP_DATA.siid, ACTION.UPDATE_MAP_DATA.aiid, [
+    if (!this.isMultiFloor()) throw new Error('Multi-floor is not supported or is disabled on this vacuum.');
+    if (!this._floorMaps[mapId]) throw new Error(`Floor ${mapId} not found.`);
+    if (this._isCleaning()) throw new Error('The floor cannot be changed while the vacuum is cleaning.');
+    await this._action(ACTION.UPDATE_MAP_DATA, [
       { piid: PROP.MAP_EXTEND_DATA.piid, value: JSON.stringify({ sm: {}, mapid: mapId }) },
-    ]);
-    this._diag(`[FLOOR] Switched to floor ${mapId} (${this._floorMaps[mapId].name})`, null, 'info');
-    await this._activateFloor(mapId);
+    ], `switch floor ${this._floorMaps[mapId].name}`);
+    await this._activateFloor(mapId); // only after the robot accepted the switch
   }
 
   async _activateFloor(mapId) {
     const floor = this._floorMaps[mapId];
     if (!floor) return;
-
     this._currentMapId = mapId;
     this._rooms = floor.rooms || [];
     this._zones = this._floorZones[mapId] || [];
     this._waypoints = this._floorWaypoints[mapId] || [];
-
     await this.setStoreValue('currentMapId', mapId);
     await this.setStoreValue('rooms', this._rooms);
     await this.setStoreValue('zones', this._zones);
     await this.setStoreValue('waypoints', this._waypoints);
     if (floor.mapObjectName) await this.setStoreValue('mapObjectName', floor.mapObjectName);
-    this._rismCache = null; // invalidate for _detectCurrentRoom
-
-    // Load saved map base64 for this floor (stored per-floor by _fetchMapList)
-    let savedMapRaw = this.getStoreValue(`floorMapRaw_${mapId}`);
-    if (savedMapRaw) {
-      await this.setStoreValue('mapRawBase64', savedMapRaw);
-      savedMapRaw = null; // free for GC
+    const raw = this.getStoreValue(`floorMapRaw_${mapId}`);
+    if (raw) {
+      await this.setStoreValue('mapRawBase64', raw);
+      this._processMap(raw, { source: 'floor' });
     }
+    await this._set('dreame_current_floor', floor.name);
   }
 
-  /**
-   * One-time relay-based probe for MULTI_FLOOR_MAP property (siid 6, piid 7).
-   * Cloud-cache endpoint doesn't include map service (siid 6), so we use relay.
-   */
   async _probeMultiFloor() {
-    const api = this._getApi();
-    this._diag(`[FLOOR] Probing MULTI_FLOOR_MAP + MAP_LIST via relay...`, null, 'info');
+    const api = this.homey.app.getApi();
+    if (!api || api.authFailure || !this._bindDomain) return;
     const results = await api.getProperties(this._did, this._bindDomain, [PROP.MULTI_FLOOR_MAP, PROP.MAP_LIST]);
-    this._diag(`[FLOOR] Probe results: ${JSON.stringify(results).substring(0, 300)}`, null, 'info');
-    if (Array.isArray(results)) {
-      for (const r of results) {
-        const key = `${r.siid}-${r.piid}`;
-        if (r.code === 0 || r.code === undefined) {
-          await this._applyProperty(key, r.value);
-        } else {
-          this._diag(`[FLOOR] Property ${key} not supported (code=${r.code})`, null, 'info');
-        }
-      }
-    }
+    await this._ingest(results, 'relay');
   }
 
-  /**
-   * One-time migration: promote flat room/zone/waypoint stores into per-floor structure.
-   */
-  async _migrateToMultiFloor() {
-    const mapId = this._currentMapId || 0;
-    this._diag(`[FLOOR] Migrating to multi-floor, current mapId=${mapId}`, null, 'info');
+  async _applyMultiFloorFlag(value) {
+    const enabled = !!Number(value);
+    if (enabled === this._multiFloor) return;
+    this._multiFloor = enabled;
+    await this.setStoreValue('multiFloor', enabled);
+    this.log(`[FLOOR] Multi-floor ${enabled ? 'enabled' : 'disabled'}`);
+    if (enabled && !this.getStoreValue('floorMigrated')) await this._migrateToMultiFloor();
+    await this._syncProbeCapabilities();
+  }
 
+  async _migrateToMultiFloor() {
+    const mapId = this._currentMapId ?? (this._mapCache ? this._mapCache.mapId : null) ?? 0;
     if (!this._floorMaps[mapId]) {
       this._floorMaps[mapId] = {
-        mapId,
-        name: 'Floor 1',
-        rooms: this._rooms || [],
-        mapObjectName: this.getStoreValue('mapObjectName') || '',
+        mapId, name: 'Floor 1', rooms: this._rooms || [], mapObjectName: this.getStoreValue('mapObjectName') || '',
       };
     }
     this._floorZones[mapId] = this._zones || [];
     this._floorWaypoints[mapId] = this._waypoints || [];
-
+    this._currentMapId = mapId;
     await this.setStoreValue('floorMaps', this._floorMaps);
     await this.setStoreValue('floorZones', this._floorZones);
     await this.setStoreValue('floorWaypoints', this._floorWaypoints);
     await this.setStoreValue('currentMapId', mapId);
     await this.setStoreValue('floorMigrated', true);
-    this._diag(`[FLOOR] Migration complete`, null, 'info');
   }
 
-  /**
-   * Fetch and parse the map list cloud object to discover all floors.
-   * The cloud object contains: { mapstr: [{name, map, angle, ...}], curr_id: number }
-   */
+  async _applyMapList(value) {
+    if (!this.isMultiFloor()) return;
+    let data;
+    try { data = typeof value === 'string' ? JSON.parse(value) : value; } catch (_) { return; }
+    const objectName = data && (data.object_name || data.obj_name);
+    if (objectName) await this._fetchMapList(objectName).catch(e => this._warn(`[FLOOR] Map list: ${e.message}`));
+  }
+
+  async _updateFloorFromMap(mapId, objectName, full) {
+    if (!this._floorMaps[mapId]) {
+      this._floorMaps[mapId] = {
+        mapId, name: `Floor ${Object.keys(this._floorMaps).length + 1}`, rooms: [], mapObjectName: '',
+      };
+    }
+    if (this._rooms.length) this._floorMaps[mapId].rooms = this._rooms;
+    this._floorMaps[mapId].mapObjectName = objectName;
+    this._currentMapId = mapId;
+    await this.setStoreValue('currentMapId', mapId);
+    await this.setStoreValue('floorMaps', this._floorMaps);
+    await this.setStoreValue(`floorMapRaw_${mapId}`, full).catch(this.error);
+    await this._set('dreame_current_floor', this._floorMaps[mapId].name);
+  }
+
+  /** Floors from the saved-map list. Never deletes floors on an empty/undecodable list (07a F10). */
   async _fetchMapList(objectName) {
     const api = this._getApi();
     const model = this.getStoreValue('model') || '';
-    const buffer = await api.getMapData(this._did, objectName, model);
+    const buffer = await api.getMapData(this._did, objectName, model, this.getStoreValue('masterUid') || undefined);
     const json = JSON.parse(buffer.toString('utf8'));
-
-    const savedMaps = json.mapstr || [];
-    const currentId = json.curr_id;
-    const modelIv = getMapIvForModel(model);
+    const saved = Array.isArray(json.mapstr) ? json.mapstr : [];
     const lang = this._getLanguage();
-
-    // Build discovered IDs first (before we null entry.map for GC)
-    const discoveredIds = new Set();
-    for (const entry of savedMaps) {
-      if (entry.map) {
-        const mid = extractMapId(entry.map, null, modelIv);
-        if (mid != null) discoveredIds.add(mid);
+    const discovered = new Map();
+    for (const entry of saved) {
+      if (!entry) continue;
+      if (!entry.map && json.server === 1 && entry.rismobj) {
+        // Maps stored on the server: download each saved map (Tasshack map.py:1630-1680)
+        try {
+          const buf = await api.getMapData(this._did, String(entry.rismobj).split(',')[0], model, this.getStoreValue('masterUid') || undefined);
+          const key = String(entry.rismobj).split(',')[1];
+          entry.map = key ? `${buf.toString('utf8').trim()},${key}` : buf.toString('utf8').trim();
+        } catch (e) {
+          this._warn(`[FLOOR] Saved map download failed: ${e.message}`);
+          continue;
+        }
       }
+      if (!entry.map) continue;
+      const decoded = MapCodec.decode(entry.map, this._mapOptions());
+      if (!decoded) continue;
+      const base = MapCodec.decodeSaved(decoded, this._mapOptions()) || decoded;
+      const mapId = MapCodec.extractMapId(decoded) ?? MapCodec.extractMapId(base);
+      if (mapId == null) continue;
+      discovered.set(mapId, {
+        name: (entry.name && String(entry.name).trim()) || null,
+        rooms: MapCodec.extractRooms(base, { lang }),
+        raw: entry.map,
+        mapobj: entry.mapobj || '',
+      });
     }
-
+    if (discovered.size === 0) {
+      this._warn(`[FLOOR] Map list had ${saved.length} entries but none could be decoded; keeping the known floors`);
+      return;
+    }
     let changed = false;
-    for (let i = 0; i < savedMaps.length; i++) {
-      const entry = savedMaps[i];
-      const rawMap = entry.map;
-      if (!rawMap) continue;
-
-      const mapId = extractMapId(rawMap, null, modelIv);
-      if (mapId == null) { entry.map = null; continue; }
-
-      const name = (entry.name && entry.name.trim()) || `Floor ${Object.keys(this._floorMaps).length + 1}`;
-
-      if (!this._floorMaps[mapId]) {
-        const rooms = parseMapRooms(rawMap, null, null, modelIv, lang);
-        this._floorMaps[mapId] = { mapId, name, rooms, mapObjectName: entry.mapobj || '' };
-        this.setStoreValue(`floorMapRaw_${mapId}`, rawMap).catch(this.error);
+    for (const [mapId, d] of discovered) {
+      const existing = this._floorMaps[mapId];
+      if (!existing) {
+        this._floorMaps[mapId] = {
+          mapId, name: d.name || `Floor ${Object.keys(this._floorMaps).length + 1}`, rooms: d.rooms, mapObjectName: d.mapobj,
+        };
         changed = true;
       } else {
-        if (entry.name && entry.name.trim() && this._floorMaps[mapId].name !== name) {
-          this._floorMaps[mapId].name = name;
-          changed = true;
-        }
-        if (!this._floorMaps[mapId].rooms || this._floorMaps[mapId].rooms.length === 0) {
-          const rooms = parseMapRooms(rawMap, null, null, modelIv, lang);
-          if (rooms.length > 0) { this._floorMaps[mapId].rooms = rooms; changed = true; }
-        }
-        if (entry.mapobj && !this._floorMaps[mapId].mapObjectName) {
-          this._floorMaps[mapId].mapObjectName = entry.mapobj;
-          changed = true;
-        }
-        // Only re-store map if not already persisted
-        if (!this.getStoreValue(`floorMapRaw_${mapId}`)) {
-          this.setStoreValue(`floorMapRaw_${mapId}`, rawMap).catch(this.error);
-        }
+        if (d.name && existing.name !== d.name) { existing.name = d.name; changed = true; }
+        if (d.rooms.length && JSON.stringify(d.rooms) !== JSON.stringify(existing.rooms)) { existing.rooms = d.rooms; changed = true; }
+        if (d.mapobj && !existing.mapObjectName) { existing.mapObjectName = d.mapobj; changed = true; }
       }
-
-      entry.map = null; // free large base64 string for GC
-
+      await this.setStoreValue(`floorMapRaw_${mapId}`, d.raw).catch(this.error);
       if (!this._floorZones[mapId]) this._floorZones[mapId] = [];
       if (!this._floorWaypoints[mapId]) this._floorWaypoints[mapId] = [];
     }
-    for (const existingId of Object.keys(this._floorMaps)) {
-      const id = parseInt(existingId, 10);
-      if (!discoveredIds.has(id)) {
-        delete this._floorMaps[id];
-        delete this._floorZones[id];
-        delete this._floorWaypoints[id];
-        changed = true;
+    // Remove floors that are absent from a list that decoded completely (their zones are kept)
+    if (discovered.size === saved.filter(e => e && e.map).length) {
+      for (const id of Object.keys(this._floorMaps)) {
+        if (!discovered.has(Number(id))) {
+          delete this._floorMaps[id];
+          this.unsetStoreValue(`floorMapRaw_${id}`).catch(() => {});
+          changed = true;
+        }
       }
     }
-
     if (changed) {
       await this.setStoreValue('floorMaps', this._floorMaps);
       await this.setStoreValue('floorZones', this._floorZones);
       await this.setStoreValue('floorWaypoints', this._floorWaypoints);
     }
-
-    // Track selected floor
-    const floorNames = Object.values(this._floorMaps).map(f => `${f.mapId}:"${f.name}"`).join(', ');
-    this._diag(`[FLOOR] Final floors: [${floorNames}], curr_id=${currentId}, currentMapId=${this._currentMapId}`, null, 'info');
-
-    if (currentId != null && this._floorMaps[currentId] && this._currentMapId !== currentId) {
-      this._currentMapId = currentId;
-      await this._activateFloor(currentId);
+    if (json.curr_id != null && this._floorMaps[json.curr_id] && this._currentMapId !== json.curr_id) {
+      await this._activateFloor(json.curr_id);
+    } else if (this._currentMapId != null && this._floorMaps[this._currentMapId]) {
+      await this._set('dreame_current_floor', this._floorMaps[this._currentMapId].name);
     }
   }
 
-  // ── Zone/Waypoint CRUD ──
+  // ════════════════════════════════════════════════════════════════════════
+  // UI data (settings page and widgets, Contract A)
+  // ════════════════════════════════════════════════════════════════════════
 
-  // Zone CRUD (stored flat in device store, mirrors active floor for multi-floor)
-  getZones() {
-    return this._zones || [];
-  }
-
-  async saveZone(zone) {
-    if (!zone.id) {
-      zone.id = `zone_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
-    }
-    this._zones.push(zone);
-    await this.setStoreValue('zones', this._zones);
-    if (this._multiFloor && this._currentMapId != null) {
-      this._floorZones[this._currentMapId] = this._zones;
-      this.setStoreValue('floorZones', this._floorZones).catch(this.error);
-    }
-    this._diag(`[ZONE] Saved zone: ${zone.name} (${zone.id})`, null, 'info');
-    return zone;
-  }
-
-  async deleteZone(zoneId) {
-    this._zones = this._zones.filter(z => z.id !== zoneId);
-    await this.setStoreValue('zones', this._zones);
-    if (this._multiFloor && this._currentMapId != null) {
-      this._floorZones[this._currentMapId] = this._zones;
-      this.setStoreValue('floorZones', this._floorZones).catch(this.error);
-    }
-    this._diag(`[ZONE] Deleted zone: ${zoneId}`, null, 'info');
-  }
-
-  // Zone cleaning
-  async startZoneCleaning(zones, repeats, suction, water, zoneName, zoneId, stopAfter) {
-    this._lastCommandTime = Date.now();
-    this._lastZoneName = zoneName || null;
-    this._lastZoneId = zoneId || null;
-    this._stopAfterZone = !!stopAfter;
-    const api = this._getApi();
-    const suctionValue = suction && SUCTION_MAP[suction] !== undefined
-      ? SUCTION_MAP[suction]
-      : (SUCTION_MAP[this.getCapabilityValue('dreame_suction_level')] || 1);
-    const waterValue = water && WATER_VOLUME_MAP[water] !== undefined
-      ? WATER_VOLUME_MAP[water]
-      : (WATER_VOLUME_MAP[this.getCapabilityValue('dreame_water_volume')] || 2);
-    const repeatCount = Math.max(1, Math.min(3, repeats || 1));
-
-    const cleanlist = zones.map(z => [
-      Math.round(z[0]), Math.round(z[1]), Math.round(z[2]), Math.round(z[3]),
-      repeatCount, suctionValue, waterValue,
-    ]);
-    const params = JSON.stringify({ areas: cleanlist }).replace(/ /g, '');
-
-    await api.callAction(this._did, this._bindDomain, ACTION.START_CUSTOM.siid, ACTION.START_CUSTOM.aiid, [
-      { piid: 1, value: 19 },
-      { piid: 10, value: params },
-    ]);
-    this._diag(`[ZONE] Zone cleaning started: ${zones.length} zones`, null, 'info');
-  }
-
-  // Waypoint CRUD (stored in device store)
-  getWaypoints() {
-    return this._waypoints || [];
-  }
-
-  async saveWaypoint(wp) {
-    if (!wp.id) {
-      wp.id = `wp_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
-    }
-    this._waypoints.push(wp);
-    await this.setStoreValue('waypoints', this._waypoints);
-    if (this._multiFloor && this._currentMapId != null) {
-      this._floorWaypoints[this._currentMapId] = this._waypoints;
-      this.setStoreValue('floorWaypoints', this._floorWaypoints).catch(this.error);
-    }
-    this._diag(`[WAYPOINT] Saved waypoint: ${wp.name} (${wp.id})`, null, 'info');
-    return wp;
-  }
-
-  async deleteWaypoint(wpId) {
-    this._waypoints = this._waypoints.filter(w => w.id !== wpId);
-    await this.setStoreValue('waypoints', this._waypoints);
-    if (this._multiFloor && this._currentMapId != null) {
-      this._floorWaypoints[this._currentMapId] = this._waypoints;
-      this.setStoreValue('floorWaypoints', this._floorWaypoints).catch(this.error);
-    }
-    this._diag(`[WAYPOINT] Deleted waypoint: ${wpId}`, null, 'info');
-  }
-
-  // Navigate to waypoint using tiny zone (avoids camera/monitoring mode entirely)
-  // Matches Tasshack's fallback: switch to sweeping+quiet, tiny zone, restore after
-  async navigateToWaypoint(x, y, waypointName, waypointId, stopAfter) {
-    this._lastCommandTime = Date.now();
-    this._lastWaypointName = waypointName || null;
-    this._lastWaypointId = waypointId || null;
-    this._wasCruisingPoint = true;
-    this._stopAfterWaypoint = !!stopAfter;
-    const api = this._getApi();
-    const rx = Math.round(x);
-    const ry = Math.round(y);
-    const size = 50; // ~1 grid cell
-
-    // Save current settings to restore after arrival
-    this._savedWaypointSettings = {
-      mode: this.getCapabilityValue('dreame_cleaning_mode'),
-      suction: this.getCapabilityValue('dreame_suction_level'),
+  getUiState() {
+    const state = this.getCapabilityValue('vacuumcleaner_state');
+    const roomId = this._isCleaning() ? this._robotCurrentRoomId : this._chargerRoomId;
+    const p = this._pausedJob();
+    return {
+      vacuum: state,
+      operational: this._operationalState || 'idle',
+      operationalLabel: C.OPERATIONAL_STATE_LABELS[this._operationalState] || 'Idle',
+      battery: this.getCapabilityValue('measure_battery'),
+      charging: state === 'charging',
+      error: this._error && this._error.isError ? this._error.text : null,
+      warning: this._error && this._error.isWarning ? this._error.text : null,
+      currentRoomId: roomId ?? null,
+      currentRoom: roomId != null ? this._roomName(roomId) : null,
+      cleanedArea: this.getCapabilityValue('dreame_cleaned_area'),
+      cleaningTime: this.getCapabilityValue('dreame_cleaning_time'),
+      progress: this.hasCapability('dreame_cleaning_progress') ? this.getCapabilityValue('dreame_cleaning_progress') : null,
+      paused: p.paused,
     };
-
-    // Switch to sweeping-only + quiet suction (no mopping, minimal noise)
-    const sweepingWire = this._swapModes(0);
-    let modeValue = sweepingWire;
-    if (this._isGroupedMode && this._groupedModeRaw !== undefined) {
-      const grouped = splitGroupedMode(this._groupedModeRaw, this._mopPadLifting);
-      modeValue = combineGroupedMode(sweepingWire, grouped.washFreq, grouped.waterLevel);
-    }
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.CLEANING_MODE.siid, piid: PROP.CLEANING_MODE.piid, value: modeValue },
-      { siid: PROP.SUCTION_LEVEL.siid, piid: PROP.SUCTION_LEVEL.piid, value: 0 },
-    ]).catch(e => this._diag(`[WAYPOINT] Failed to set sweeping+quiet: ${e.message}`, null, 'warning'));
-
-    // Send tiny zone clean — suction 0 (quiet), water 1 (low)
-    const params = JSON.stringify({
-      areas: [[rx - size, ry - size, rx + size, ry + size, 1, 0, 1]],
-    }).replace(/ /g, '');
-
-    this._diag(`[WAYPOINT] Navigating to ${waypointName} (${rx}, ${ry}) via tiny zone (sweeping+quiet)`, null, 'info');
-    await api.callAction(this._did, this._bindDomain, ACTION.START_CUSTOM.siid, ACTION.START_CUSTOM.aiid, [
-      { piid: 1, value: 19 },
-      { piid: 10, value: params },
-    ]);
   }
 
-  _fireWaypointArrivedTrigger() {
-    const wpName = this._lastWaypointName || '';
-    const wpId = this._lastWaypointId || '';
-    const card = this.homey.flow.getDeviceTriggerCard('waypoint_arrived');
-    card.trigger(this, { waypoint_name: wpName }, { waypoint_name: wpName, waypoint_id: wpId })
-      .catch(e => this.error('Waypoint arrived trigger:', e));
-    this._wasCruisingPoint = false;
-    this._lastWaypointName = null;
-    this._lastWaypointId = null;
-
-    // Restore cleaning mode + suction after waypoint navigation
-    this._restoreWaypointSettings();
+  getSupports() {
+    const mop = this.hasCapability('dreame_water_tank') || this._hasSelfWashBase();
+    return {
+      mop,
+      cleaningModes: mop ? ['sweeping', 'mopping', 'sweeping_and_mopping', 'mopping_after_sweeping'] : ['sweeping'],
+      suctionLevels: Object.keys(C.SUCTION_MAP),
+      waterLevels: mop ? Object.keys(C.WATER_VOLUME_MAP) : [],
+      maxSuction: this.hasCapability('dreame_max_suction'),
+      perRoomSettings: true,
+      resume: true,
+    };
   }
 
-  _restoreWaypointSettings() {
-    const saved = this._savedWaypointSettings;
-    if (!saved) return;
-    this._savedWaypointSettings = null;
-    const api = this._getApi();
-    const propsToRestore = [];
-    if (saved.mode && CLEANING_MODE_MAP[saved.mode] !== undefined) {
-      let modeValue = CLEANING_MODE_MAP[saved.mode];
-      modeValue = this._swapModes(modeValue);
-      if (this._isGroupedMode && this._groupedModeRaw !== undefined) {
-        const grouped = splitGroupedMode(this._groupedModeRaw, this._mopPadLifting);
-        modeValue = combineGroupedMode(modeValue, grouped.washFreq, grouped.waterLevel);
-      }
-      propsToRestore.push({ siid: PROP.CLEANING_MODE.siid, piid: PROP.CLEANING_MODE.piid, value: modeValue });
-    }
-    if (saved.suction && SUCTION_MAP[saved.suction] !== undefined) {
-      propsToRestore.push({ siid: PROP.SUCTION_LEVEL.siid, piid: PROP.SUCTION_LEVEL.piid, value: SUCTION_MAP[saved.suction] });
-    }
-    if (propsToRestore.length > 0) {
-      api.setProperties(this._did, this._bindDomain, propsToRestore)
-        .then(() => this._diag('[WAYPOINT] Restored cleaning mode + suction', null, 'info'))
-        .catch(e => this.error('Failed to restore settings after waypoint:', e));
+  async vacuumCommand(action) {
+    switch (action) {
+      case 'pause': return this.pauseCleaning();
+      case 'resume': return this.resumeCleaning();
+      case 'stop': return this.stopCleaning();
+      case 'dock': return this.returnToDock();
+      case 'locate': return this.locate();
+      default: throw new Error(`Unknown command: ${action}`);
     }
   }
 
-  // Warning/dock actions
+  // ════════════════════════════════════════════════════════════════════════
+  // Settings
+  // ════════════════════════════════════════════════════════════════════════
 
-  async clearWarning() {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    await api.callAction(this._did, this._bindDomain, ACTION.CLEAR_WARNING.siid, ACTION.CLEAR_WARNING.aiid);
-  }
-
-  async startDraining() {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    // Tasshack start_self_wash_base("7,1"): parameter goes in CLEANING_PROPERTIES (4-10)
-    await api.callAction(this._did, this._bindDomain, ACTION.START_WASHING.siid, ACTION.START_WASHING.aiid, [
-      { piid: 10, value: '7,1' },
-    ]);
-  }
-
-  async startStationCleaning() {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    // Tasshack start_station_cleaning → start_self_wash_base("5,1"): cleans the dock wash board
-    await api.callAction(this._did, this._bindDomain, ACTION.START_WASHING.siid, ACTION.START_WASHING.aiid, [
-      { piid: 10, value: '5,1' },
-    ]);
-    this._diag('[DOCK] Station (washboard) cleaning started', null, 'info');
-  }
-
-  async startSelfClean() {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.SELF_WASH_BASE.siid, piid: PROP.SELF_WASH_BASE.piid, value: 1 },
-    ]);
-  }
-
-  async startDrying() {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    await api.setProperties(this._did, this._bindDomain, [
-      { siid: PROP.SELF_WASH_BASE.siid, piid: PROP.SELF_WASH_BASE.piid, value: 2 },
-    ]);
-  }
-
-  async startAutoEmpty() {
-    this._lastCommandTime = Date.now();
-    const api = this._getApi();
-    await api.callAction(this._did, this._bindDomain, ACTION.START_AUTO_EMPTY.siid, ACTION.START_AUTO_EMPTY.aiid);
-  }
-
-  async resetConsumable(siid, aiid) {
-    const api = this._getApi();
-    await api.callAction(this._did, this._bindDomain, siid, aiid);
-  }
-
-  _checkConsumable(name, percentage) {
-    const threshold = this.getSetting('consumable_threshold') || 10;
-    if (percentage <= threshold && !this._consumableLowNotified[name]) {
-      this._consumableLowNotified[name] = true;
-      const card = this.homey.flow.getDeviceTriggerCard('consumable_low');
-      card.trigger(this, { consumable: name, percentage }).catch(e => this.error('Consumable trigger:', e));
-    } else if (percentage > threshold) {
-      this._consumableLowNotified[name] = false;
-    }
-  }
-
-  async onSettings({ oldSettings, newSettings, changedKeys }) {
+  async onSettings({ newSettings, changedKeys }) {
     if (changedKeys.includes('country')) {
-      // The region belongs to the account: log in on the new region and reconnect every
-      // vacuum. A failed login rejects the change (Homey shows the message).
+      // The region belongs to the account: log in on the new region and reconnect every vacuum.
+      // A failed login rejects the change (Homey shows the message).
       await this.homey.app.changeRegion(newSettings.country);
     }
-
-    if (changedKeys.includes('multi_floor_enabled') && newSettings.multi_floor_enabled && this._multiFloor) {
-      // Re-enabled: refresh the map list so floors are up to date
-      this._requestMapViaMqtt().catch(this.error);
+    if (changedKeys.includes('multi_floor_enabled')) {
+      this._after(500, () => this._syncProbeCapabilities().catch(this.error));
+      if (newSettings.multi_floor_enabled && this._multiFloor) this._after(1000, () => this.refreshMap().catch(() => {}));
+    }
+    if (changedKeys.includes('cleaning_mode_swap') && this._groupedModeRaw !== undefined) {
+      this._after(500, () => this._applyCleaningMode(this._groupedModeRaw).catch(() => {}));
     }
   }
-
-  onDeleted() {
-    this.stopPolling();
-    this._deleted = true;
-    this._stopMapRefreshTimer();
-    this._cancelMqttRetryTimer();
-    this._cancelMqttRestartTimer();
-    if (this._mapResponseTimeout) {
-      this.homey.clearTimeout(this._mapResponseTimeout);
-      this._mapResponseTimeout = null;
-    }
-    this._removeMqttListeners();
-    this.homey.app.releaseMqtt(this._did);
-  }
-
 }
 
 module.exports = DreameVacuumDevice;
