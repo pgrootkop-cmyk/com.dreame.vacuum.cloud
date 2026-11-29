@@ -1,6 +1,6 @@
 {
   "type": "boolean",
-  "title": { "en": "Mop Pad Installed" },
+  "title": { "en": "Mop Pad Installed", "nl": "Dweilpad geplaatst", "de": "Wischpad eingesetzt" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

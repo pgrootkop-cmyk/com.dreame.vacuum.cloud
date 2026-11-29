@@ -1,10 +1,10 @@
 {
   "type": "number",
-  "title": { "en": "Filter" },
+  "title": { "en": "Filter", "nl": "Filter", "de": "Filter" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "units": { "en": "%" },
+  "units": { "en": "%", "nl": "%", "de": "%" },
   "min": 0,
   "max": 100,
   "insights": true

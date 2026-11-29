@@ -1,12 +1,12 @@
 {
   "type": "enum",
-  "title": { "en": "Mop Wash Level" },
+  "title": { "en": "Mop Wash Level", "nl": "Wasniveau dweil", "de": "Stufe der Mopp-Reinigung" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "deep", "title": { "en": "Deep" } },
-    { "id": "daily", "title": { "en": "Daily" } },
-    { "id": "water_saving", "title": { "en": "Water Saving" } }
+    { "id": "deep", "title": { "en": "Deep", "nl": "Grondig", "de": "Gründlich" } },
+    { "id": "daily", "title": { "en": "Daily", "nl": "Dagelijks", "de": "Täglich" } },
+    { "id": "water_saving", "title": { "en": "Water Saving", "nl": "Waterbesparend", "de": "Wassersparend" } }
   ]
 }

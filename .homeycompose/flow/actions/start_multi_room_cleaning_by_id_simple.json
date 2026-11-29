@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Clean rooms by ID (current settings)"
+    "en": "Clean rooms by ID (current settings)",
+    "nl": "Maak kamers op ID schoon (huidige instellingen)",
+    "de": "Räume nach ID reinigen (aktuelle Einstellungen)"
   },
   "titleFormatted": {
-    "en": "Clean room IDs [[room_ids]] with the current settings"
+    "en": "Clean room IDs [[room_ids]] with the current settings",
+    "nl": "Maak kamer-ID's [[room_ids]] schoon met de huidige instellingen",
+    "de": "Raum-IDs [[room_ids]] mit den aktuellen Einstellungen reinigen"
   },
   "hint": {
-    "en": "Clean rooms by entering comma-separated room IDs. The vacuum uses its current settings. Find room IDs in the app settings."
+    "en": "Clean rooms by entering comma-separated room IDs. The vacuum uses its current settings. Find room IDs in the app settings.",
+    "nl": "Maakt kamers schoon aan de hand van kamer-ID's, gescheiden door komma's. De stofzuiger gebruikt zijn huidige instellingen. Je vindt de kamer-ID's in de app-instellingen.",
+    "de": "Reinigt Räume anhand kommagetrennter Raum-IDs. Der Saugroboter verwendet seine aktuellen Einstellungen. Die Raum-IDs findest du in den App-Einstellungen."
   },
   "args": [
     {
@@ -18,10 +24,14 @@
       "type": "text",
       "name": "room_ids",
       "title": {
-        "en": "Room IDs"
+        "en": "Room IDs",
+        "nl": "Kamer-ID's",
+        "de": "Raum-IDs"
       },
       "placeholder": {
-        "en": "1,3,5"
+        "en": "1,3,5",
+        "nl": "1,3,5",
+        "de": "1,3,5"
       }
     }
   ]

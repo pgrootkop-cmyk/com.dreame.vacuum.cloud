@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Stop the vacuum"
+    "en": "Stop the vacuum",
+    "nl": "Stop de stofzuiger",
+    "de": "Saugroboter stoppen"
   },
   "titleFormatted": {
-    "en": "Stop the vacuum and end the current task"
+    "en": "Stop the vacuum and end the current task",
+    "nl": "Stop de stofzuiger en beëindig de huidige taak",
+    "de": "Saugroboter stoppen und aktuelle Aufgabe beenden"
   },
   "hint": {
-    "en": "Stop the vacuum and end the current cleaning task completely. Use 'Pause' to temporarily halt instead."
+    "en": "Stop the vacuum and end the current cleaning task completely. Use 'Pause' to temporarily halt instead.",
+    "nl": "Stopt de stofzuiger en beëindigt de huidige schoonmaaktaak volledig. Gebruik 'Pauzeer de stofzuiger' om tijdelijk te stoppen.",
+    "de": "Stoppt den Saugroboter und beendet die aktuelle Reinigung vollständig. Verwende stattdessen „Saugroboter pausieren“, um nur kurz anzuhalten."
   },
   "args": [
     {

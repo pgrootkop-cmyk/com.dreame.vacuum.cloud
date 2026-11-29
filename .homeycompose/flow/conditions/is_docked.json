@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Vacuum !{{is|is not}} docked"
+    "en": "Vacuum !{{is|is not}} docked",
+    "nl": "Stofzuiger !{{staat|staat niet}} in het basisstation",
+    "de": "Saugroboter !{{ist|ist nicht}} in der Basisstation"
   },
   "titleFormatted": {
-    "en": "Vacuum !{{is|is not}} docked"
+    "en": "Vacuum !{{is|is not}} docked",
+    "nl": "Stofzuiger !{{staat|staat niet}} in het basisstation",
+    "de": "Saugroboter !{{ist|ist nicht}} in der Basisstation"
   },
   "hint": {
-    "en": "Check if the vacuum is docked at its station"
+    "en": "Check if the vacuum is docked at its station",
+    "nl": "Controleert of de stofzuiger in zijn basisstation staat",
+    "de": "Prüft, ob der Saugroboter in seiner Basisstation steht"
   },
   "args": [
     {

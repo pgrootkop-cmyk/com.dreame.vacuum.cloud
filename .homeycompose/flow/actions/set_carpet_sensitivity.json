@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Set carpet sensitivity"
+    "en": "Set carpet sensitivity",
+    "nl": "Stel de tapijtgevoeligheid in",
+    "de": "Teppichempfindlichkeit einstellen"
   },
   "titleFormatted": {
-    "en": "Set carpet sensitivity to [[sensitivity]]"
+    "en": "Set carpet sensitivity to [[sensitivity]]",
+    "nl": "Stel de tapijtgevoeligheid in op [[sensitivity]]",
+    "de": "Teppichempfindlichkeit auf [[sensitivity]] einstellen"
   },
   "hint": {
-    "en": "Change how sensitively the vacuum detects carpets"
+    "en": "Change how sensitively the vacuum detects carpets",
+    "nl": "Wijzigt hoe gevoelig de stofzuiger tapijt detecteert",
+    "de": "Ändert, wie empfindlich der Saugroboter Teppiche erkennt"
   },
   "args": [
     {
@@ -18,25 +24,33 @@
       "type": "dropdown",
       "name": "sensitivity",
       "title": {
-        "en": "Sensitivity"
+        "en": "Sensitivity",
+        "nl": "Gevoeligheid",
+        "de": "Empfindlichkeit"
       },
       "values": [
         {
           "id": "low",
           "title": {
-            "en": "Low"
+            "en": "Low",
+            "nl": "Laag",
+            "de": "Niedrig"
           }
         },
         {
           "id": "medium",
           "title": {
-            "en": "Medium"
+            "en": "Medium",
+            "nl": "Gemiddeld",
+            "de": "Mittel"
           }
         },
         {
           "id": "high",
           "title": {
-            "en": "High"
+            "en": "High",
+            "nl": "Hoog",
+            "de": "Hoch"
           }
         }
       ]

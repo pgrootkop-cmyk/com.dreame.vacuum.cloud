@@ -1,6 +1,6 @@
 {
   "type": "string",
-  "title": { "en": "Task Status" },
+  "title": { "en": "Task Status", "nl": "Taakstatus", "de": "Aufgabenstatus" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

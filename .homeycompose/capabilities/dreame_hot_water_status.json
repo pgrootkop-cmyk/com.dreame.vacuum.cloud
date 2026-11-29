@@ -1,6 +1,6 @@
 {
   "type": "string",
-  "title": { "en": "Hot Water Status" },
+  "title": { "en": "Hot Water Status", "nl": "Status warm water", "de": "Heißwasserstatus" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

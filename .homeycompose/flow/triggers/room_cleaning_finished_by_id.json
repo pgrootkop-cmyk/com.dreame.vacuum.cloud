@@ -1,25 +1,31 @@
 {
   "title": {
-    "en": "Room cleaning finished (by ID)"
+    "en": "Room cleaning finished (by ID)",
+    "nl": "Schoonmaken van kamer voltooid (op ID)",
+    "de": "Raumreinigung abgeschlossen (nach ID)"
   },
   "titleFormatted": {
-    "en": "Room ID [[room_id]] cleaning finished"
+    "en": "Room ID [[room_id]] cleaning finished",
+    "nl": "Schoonmaken van kamer-ID [[room_id]] voltooid",
+    "de": "Reinigung von Raum-ID [[room_id]] abgeschlossen"
   },
   "hint": {
-    "en": "Triggers when the vacuum finishes cleaning a specific room. Enter a room ID or leave empty for any room."
+    "en": "Triggers when the vacuum finishes cleaning a specific room. Enter a room ID or leave empty for any room.",
+    "nl": "Wordt geactiveerd wanneer de stofzuiger klaar is met het schoonmaken van een bepaalde kamer. Voer een kamer-ID in of laat het veld leeg voor elke kamer.",
+    "de": "Wird ausgelöst, wenn der Saugroboter die Reinigung eines bestimmten Raums abschließt. Gib eine Raum-ID ein oder lass das Feld für jeden Raum leer."
   },
   "tokens": [
     {
       "name": "room_name",
       "type": "string",
-      "title": { "en": "Room name" },
-      "example": { "en": "Living Room" }
+      "title": { "en": "Room name", "nl": "Kamernaam", "de": "Raumname" },
+      "example": { "en": "Living Room", "nl": "Woonkamer", "de": "Wohnzimmer" }
     },
     {
       "name": "room_id",
       "type": "string",
-      "title": { "en": "Room ID" },
-      "example": { "en": "10" }
+      "title": { "en": "Room ID", "nl": "Kamer-ID", "de": "Raum-ID" },
+      "example": { "en": "10", "nl": "10", "de": "10" }
     }
   ],
   "args": [
@@ -33,10 +39,14 @@
       "name": "room_id",
       "required": false,
       "title": {
-        "en": "Room ID"
+        "en": "Room ID",
+        "nl": "Kamer-ID",
+        "de": "Raum-ID"
       },
       "placeholder": {
-        "en": "Leave empty for any room"
+        "en": "Leave empty for any room",
+        "nl": "Leeg laten voor elke kamer",
+        "de": "Leer lassen für jeden Raum"
       }
     }
   ]

@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Clean a room"
+    "en": "Clean a room",
+    "nl": "Maak een kamer schoon",
+    "de": "Einen Raum reinigen"
   },
   "titleFormatted": {
-    "en": "Clean [[room]]"
+    "en": "Clean [[room]]",
+    "nl": "Maak [[room]] schoon",
+    "de": "[[room]] reinigen"
   },
   "hint": {
-    "en": "Start cleaning a room using the current device settings (suction, water, repeats are taken from the vacuum's active configuration)."
+    "en": "Start cleaning a room using the current device settings (suction, water, repeats are taken from the vacuum's active configuration).",
+    "nl": "Begint met het schoonmaken van een kamer met de huidige apparaatinstellingen (zuigkracht, water en herhalingen komen uit de actieve configuratie van de stofzuiger).",
+    "de": "Startet die Reinigung eines Raums mit den aktuellen Geräteeinstellungen (Saugleistung, Wasser und Wiederholungen stammen aus der aktiven Konfiguration des Saugroboters)."
   },
   "args": [
     {
@@ -18,10 +24,14 @@
       "type": "autocomplete",
       "name": "room",
       "title": {
-        "en": "Room"
+        "en": "Room",
+        "nl": "Kamer",
+        "de": "Raum"
       },
       "placeholder": {
-        "en": "Search rooms..."
+        "en": "Search rooms...",
+        "nl": "Zoek kamers...",
+        "de": "Räume suchen..."
       }
     }
   ]

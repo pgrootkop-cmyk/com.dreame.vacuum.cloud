@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Waypoint reached"
+    "en": "Waypoint reached",
+    "nl": "Waypoint bereikt",
+    "de": "Wegpunkt erreicht"
   },
   "titleFormatted": {
-    "en": "Waypoint [[waypoint]] reached"
+    "en": "Waypoint [[waypoint]] reached",
+    "nl": "Waypoint [[waypoint]] bereikt",
+    "de": "Wegpunkt [[waypoint]] erreicht"
   },
   "hint": {
-    "en": "Triggers when the vacuum arrives at a waypoint."
+    "en": "Triggers when the vacuum arrives at a waypoint.",
+    "nl": "Wordt geactiveerd wanneer de stofzuiger bij een waypoint aankomt.",
+    "de": "Wird ausgelöst, wenn der Saugroboter an einem Wegpunkt ankommt."
   },
   "args": [
     {
@@ -18,10 +24,14 @@
       "type": "autocomplete",
       "name": "waypoint",
       "title": {
-        "en": "Waypoint"
+        "en": "Waypoint",
+        "nl": "Waypoint",
+        "de": "Wegpunkt"
       },
       "placeholder": {
-        "en": "Any waypoint"
+        "en": "Any waypoint",
+        "nl": "Elk waypoint",
+        "de": "Beliebiger Wegpunkt"
       }
     }
   ],
@@ -30,10 +40,14 @@
       "name": "waypoint_name",
       "type": "string",
       "title": {
-        "en": "Waypoint name"
+        "en": "Waypoint name",
+        "nl": "Naam van waypoint",
+        "de": "Name des Wegpunkts"
       },
       "example": {
-        "en": "Kitchen corner"
+        "en": "Kitchen corner",
+        "nl": "Keukenhoek",
+        "de": "Küchenecke"
       }
     }
   ]

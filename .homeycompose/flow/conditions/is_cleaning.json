@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Vacuum !{{is|is not}} cleaning"
+    "en": "Vacuum !{{is|is not}} cleaning",
+    "nl": "Stofzuiger !{{is|is niet}} aan het schoonmaken",
+    "de": "Saugroboter !{{reinigt gerade|reinigt gerade nicht}}"
   },
   "titleFormatted": {
-    "en": "Vacuum !{{is|is not}} cleaning"
+    "en": "Vacuum !{{is|is not}} cleaning",
+    "nl": "Stofzuiger !{{is|is niet}} aan het schoonmaken",
+    "de": "Saugroboter !{{reinigt gerade|reinigt gerade nicht}}"
   },
   "hint": {
-    "en": "Check if the vacuum is currently cleaning"
+    "en": "Check if the vacuum is currently cleaning",
+    "nl": "Controleert of de stofzuiger op dit moment schoonmaakt",
+    "de": "Prüft, ob der Saugroboter gerade reinigt"
   },
   "args": [
     {

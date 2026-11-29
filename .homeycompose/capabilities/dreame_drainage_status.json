@@ -1,6 +1,6 @@
 {
   "type": "string",
-  "title": { "en": "Drainage Status" },
+  "title": { "en": "Drainage Status", "nl": "Status waterafvoer", "de": "Status der Wasserableitung" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

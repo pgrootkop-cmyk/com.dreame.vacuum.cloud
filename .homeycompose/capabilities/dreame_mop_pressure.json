@@ -1,11 +1,11 @@
 {
   "type": "enum",
-  "title": { "en": "Mop Pressure" },
+  "title": { "en": "Mop Pressure", "nl": "Dweildruk", "de": "Wischdruck" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "light", "title": { "en": "Light" } },
-    { "id": "normal", "title": { "en": "Normal" } }
+    { "id": "light", "title": { "en": "Light", "nl": "Licht", "de": "Leicht" } },
+    { "id": "normal", "title": { "en": "Normal", "nl": "Normaal", "de": "Normal" } }
   ]
 }

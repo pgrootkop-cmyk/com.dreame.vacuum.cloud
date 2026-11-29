@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Turn Max+ suction on or off"
+    "en": "Turn Max+ suction on or off",
+    "nl": "Zet zuigkracht Max+ aan of uit",
+    "de": "Saugleistung Max+ ein- oder ausschalten"
   },
   "titleFormatted": {
-    "en": "Turn Max+ suction [[state]]"
+    "en": "Turn Max+ suction [[state]]",
+    "nl": "Zet zuigkracht Max+ [[state]]",
+    "de": "Saugleistung Max+: [[state]]"
   },
   "hint": {
-    "en": "Boost suction to the maximum. Only works on models that support Max+, usually only in vacuum mode."
+    "en": "Boost suction to the maximum. Only works on models that support Max+, usually only in vacuum mode.",
+    "nl": "Verhoogt de zuigkracht tot het maximum. Werkt alleen op modellen die Max+ ondersteunen, meestal alleen in de modus Stofzuigen.",
+    "de": "Erhöht die Saugleistung auf das Maximum. Funktioniert nur bei Modellen, die Max+ unterstützen, meist nur im Modus „Saugen“."
   },
   "args": [
     {
@@ -18,11 +24,13 @@
       "type": "dropdown",
       "name": "state",
       "title": {
-        "en": "State"
+        "en": "State",
+        "nl": "Status",
+        "de": "Status"
       },
       "values": [
-        { "id": "on", "title": { "en": "On" } },
-        { "id": "off", "title": { "en": "Off" } }
+        { "id": "on", "title": { "en": "On", "nl": "Aan", "de": "Ein" } },
+        { "id": "off", "title": { "en": "Off", "nl": "Uit", "de": "Aus" } }
       ]
     }
   ]

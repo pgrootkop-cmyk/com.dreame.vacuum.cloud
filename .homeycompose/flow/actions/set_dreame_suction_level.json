@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Set suction level"
+    "en": "Set suction level",
+    "nl": "Stel de zuigkracht in",
+    "de": "Saugleistung einstellen"
   },
   "titleFormatted": {
-    "en": "Set suction level to [[level]]"
+    "en": "Set suction level to [[level]]",
+    "nl": "Stel de zuigkracht in op [[level]]",
+    "de": "Saugleistung auf [[level]] einstellen"
   },
   "hint": {
-    "en": "Change the suction power of the vacuum"
+    "en": "Change the suction power of the vacuum",
+    "nl": "Wijzigt de zuigkracht van de stofzuiger",
+    "de": "Ändert die Saugleistung des Saugroboters"
   },
   "args": [
     {
@@ -18,31 +24,41 @@
       "type": "dropdown",
       "name": "level",
       "title": {
-        "en": "Level"
+        "en": "Level",
+        "nl": "Niveau",
+        "de": "Stufe"
       },
       "values": [
         {
           "id": "quiet",
           "title": {
-            "en": "Quiet"
+            "en": "Quiet",
+            "nl": "Stil",
+            "de": "Leise"
           }
         },
         {
           "id": "standard",
           "title": {
-            "en": "Standard"
+            "en": "Standard",
+            "nl": "Standaard",
+            "de": "Standard"
           }
         },
         {
           "id": "strong",
           "title": {
-            "en": "Strong"
+            "en": "Strong",
+            "nl": "Sterk",
+            "de": "Stark"
           }
         },
         {
           "id": "turbo",
           "title": {
-            "en": "Turbo"
+            "en": "Turbo",
+            "nl": "Turbo",
+            "de": "Turbo"
           }
         }
       ]

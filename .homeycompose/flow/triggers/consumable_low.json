@@ -1,42 +1,60 @@
 {
   "title": {
-    "en": "A consumable is running low"
+    "en": "A consumable is running low",
+    "nl": "Een verbruiksartikel raakt op",
+    "de": "Ein Verbrauchsmaterial geht zur Neige"
   },
   "titleFormatted": {
-    "en": "A consumable is running low"
+    "en": "A consumable is running low",
+    "nl": "Een verbruiksartikel raakt op",
+    "de": "Ein Verbrauchsmaterial geht zur Neige"
   },
   "hint": {
-    "en": "Triggers when a consumable's remaining life drops to the alert threshold or below. Set the threshold in the device settings."
+    "en": "Triggers when a consumable's remaining life drops to the alert threshold or below. Set the threshold in the device settings.",
+    "nl": "Wordt geactiveerd wanneer de resterende levensduur van een verbruiksartikel daalt tot de waarschuwingsdrempel of lager. Stel de drempel in bij de apparaatinstellingen.",
+    "de": "Wird ausgelöst, wenn die verbleibende Lebensdauer eines Verbrauchsmaterials auf die Warnschwelle oder darunter fällt. Lege die Schwelle in den Geräteeinstellungen fest."
   },
   "tokens": [
     {
       "name": "consumable",
       "type": "string",
       "title": {
-        "en": "Consumable"
+        "en": "Consumable",
+        "nl": "Verbruiksartikel",
+        "de": "Verbrauchsmaterial"
       },
       "example": {
-        "en": "Main Brush"
+        "en": "Main Brush",
+        "nl": "Hoofdborstel",
+        "de": "Hauptbürste"
       }
     },
     {
       "name": "percentage",
       "type": "number",
       "title": {
-        "en": "Percentage"
+        "en": "Percentage",
+        "nl": "Percentage",
+        "de": "Prozentsatz"
       },
       "example": {
-        "en": "5"
+        "en": "5",
+        "nl": "5",
+        "de": "5"
       }
     },
     {
       "name": "hours_left",
       "type": "number",
       "title": {
-        "en": "Hours left"
+        "en": "Hours left",
+        "nl": "Resterende uren",
+        "de": "Verbleibende Stunden"
       },
       "example": {
-        "en": "30"
+        "en": "30",
+        "nl": "30",
+        "de": "30"
       }
     }
   ],

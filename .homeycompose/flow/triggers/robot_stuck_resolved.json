@@ -1,9 +1,13 @@
 {
   "title": {
-    "en": "The robot is no longer stuck"
+    "en": "The robot is no longer stuck",
+    "nl": "De robot zit niet meer vast",
+    "de": "Der Roboter steckt nicht mehr fest"
   },
   "hint": {
-    "en": "Triggers when the vacuum is freed after being stuck"
+    "en": "Triggers when the vacuum is freed after being stuck",
+    "nl": "Wordt geactiveerd wanneer de stofzuiger weer vrij is nadat hij vastzat",
+    "de": "Wird ausgelöst, wenn der Saugroboter wieder frei ist, nachdem er feststeckte"
   },
   "args": [
     {

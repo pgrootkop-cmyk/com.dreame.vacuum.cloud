@@ -1,6 +1,6 @@
 {
   "type": "string",
-  "title": { "en": "Detergent Status" },
+  "title": { "en": "Detergent Status", "nl": "Status reinigingsmiddel", "de": "Reinigungsmittelstatus" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

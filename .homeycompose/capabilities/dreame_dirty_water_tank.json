@@ -1,11 +1,11 @@
 {
   "type": "enum",
-  "title": { "en": "Dirty Water Tank" },
+  "title": { "en": "Dirty Water Tank", "nl": "Vuilwatertank", "de": "Schmutzwassertank" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "values": [
-    { "id": "installed", "title": { "en": "OK" } },
-    { "id": "not_installed_or_full", "title": { "en": "Not Installed or Full" } }
+    { "id": "installed", "title": { "en": "OK", "nl": "OK", "de": "OK" } },
+    { "id": "not_installed_or_full", "title": { "en": "Not Installed or Full", "nl": "Niet geplaatst of vol", "de": "Nicht eingesetzt oder voll" } }
   ]
 }

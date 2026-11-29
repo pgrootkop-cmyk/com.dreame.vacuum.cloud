@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Battery !{{is|is not}} above ..."
+    "en": "Battery !{{is|is not}} above ...",
+    "nl": "Accuniveau !{{is|is niet}} hoger dan ...",
+    "de": "Batteriestand !{{ist|ist nicht}} über ..."
   },
   "titleFormatted": {
-    "en": "Battery !{{is|is not}} above [[percentage]]%"
+    "en": "Battery !{{is|is not}} above [[percentage]]%",
+    "nl": "Accuniveau !{{is|is niet}} hoger dan [[percentage]]%",
+    "de": "Batteriestand !{{ist|ist nicht}} über [[percentage]] %"
   },
   "hint": {
-    "en": "Check if the battery level is above a threshold"
+    "en": "Check if the battery level is above a threshold",
+    "nl": "Controleert of het accuniveau boven een drempelwaarde ligt",
+    "de": "Prüft, ob der Batteriestand über einem Schwellenwert liegt"
   },
   "args": [
     {
@@ -18,7 +24,9 @@
       "type": "number",
       "name": "percentage",
       "title": {
-        "en": "Percentage"
+        "en": "Percentage",
+        "nl": "Percentage",
+        "de": "Prozentsatz"
       },
       "min": 0,
       "max": 100,

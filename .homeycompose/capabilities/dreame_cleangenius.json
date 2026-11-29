@@ -1,12 +1,12 @@
 {
   "type": "enum",
-  "title": { "en": "CleanGenius" },
+  "title": { "en": "CleanGenius", "nl": "CleanGenius", "de": "CleanGenius" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "off", "title": { "en": "Off" } },
-    { "id": "routine", "title": { "en": "Routine Cleaning" } },
-    { "id": "deep", "title": { "en": "Deep Cleaning" } }
+    { "id": "off", "title": { "en": "Off", "nl": "Uit", "de": "Aus" } },
+    { "id": "routine", "title": { "en": "Routine Cleaning", "nl": "Routinereiniging", "de": "Routinereinigung" } },
+    { "id": "deep", "title": { "en": "Deep Cleaning", "nl": "Grondige reiniging", "de": "Tiefenreinigung" } }
   ]
 }

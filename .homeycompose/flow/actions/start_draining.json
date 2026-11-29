@@ -1,9 +1,13 @@
 {
   "title": {
-    "en": "Start station drainage"
+    "en": "Start station drainage",
+    "nl": "Start waterafvoer van het basisstation",
+    "de": "Wasserableitung der Basisstation starten"
   },
   "hint": {
-    "en": "Drain dirty water from the station"
+    "en": "Drain dirty water from the station",
+    "nl": "Voert het vuile water af uit het basisstation",
+    "de": "Leitet das Schmutzwasser aus der Basisstation ab"
   },
   "args": [
     {

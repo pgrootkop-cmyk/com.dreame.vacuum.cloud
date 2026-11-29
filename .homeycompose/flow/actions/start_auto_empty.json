@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Start auto empty"
+    "en": "Start auto empty",
+    "nl": "Start automatisch legen",
+    "de": "Automatische Entleerung starten"
   },
   "titleFormatted": {
-    "en": "Empty dust bin into dock"
+    "en": "Empty dust bin into dock",
+    "nl": "Leeg de stofbak in het basisstation",
+    "de": "Staubbehälter in die Basisstation entleeren"
   },
   "hint": {
-    "en": "Start emptying the robot's dust bin into the dock bag"
+    "en": "Start emptying the robot's dust bin into the dock bag",
+    "nl": "Begint met het legen van de stofbak van de robot in de stofzak van het basisstation",
+    "de": "Startet die Entleerung des Staubbehälters des Roboters in den Staubbeutel der Basisstation"
   },
   "args": [
     {

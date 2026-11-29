@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Mop wash frequency !{{is|is not}} ..."
+    "en": "Mop wash frequency !{{is|is not}} ...",
+    "nl": "Wasfrequentie dweil !{{is|is niet}} ...",
+    "de": "Häufigkeit der Mopp-Reinigung !{{ist|ist nicht}} ..."
   },
   "titleFormatted": {
-    "en": "Mop wash frequency !{{is|is not}} [[frequency]]"
+    "en": "Mop wash frequency !{{is|is not}} [[frequency]]",
+    "nl": "Wasfrequentie dweil !{{is|is niet}} [[frequency]]",
+    "de": "Häufigkeit der Mopp-Reinigung !{{ist|ist nicht}} [[frequency]]"
   },
   "hint": {
-    "en": "Check the current mop wash frequency"
+    "en": "Check the current mop wash frequency",
+    "nl": "Controleert de huidige wasfrequentie van de dweil",
+    "de": "Prüft die aktuelle Häufigkeit der Mopp-Reinigung"
   },
   "args": [
     {
@@ -18,61 +24,81 @@
       "type": "dropdown",
       "name": "frequency",
       "title": {
-        "en": "Frequency"
+        "en": "Frequency",
+        "nl": "Frequentie",
+        "de": "Häufigkeit"
       },
       "values": [
         {
           "id": "by_room",
           "title": {
-            "en": "By Room"
+            "en": "By Room",
+            "nl": "Per kamer",
+            "de": "Pro Raum"
           }
         },
         {
           "id": "5m2",
           "title": {
-            "en": "Every 5 m²"
+            "en": "Every 5 m²",
+            "nl": "Elke 5 m²",
+            "de": "Alle 5 m²"
           }
         },
         {
           "id": "8m2",
           "title": {
-            "en": "Every 8 m²"
+            "en": "Every 8 m²",
+            "nl": "Elke 8 m²",
+            "de": "Alle 8 m²"
           }
         },
         {
           "id": "10m2",
           "title": {
-            "en": "Every 10 m²"
+            "en": "Every 10 m²",
+            "nl": "Elke 10 m²",
+            "de": "Alle 10 m²"
           }
         },
         {
           "id": "15m2",
           "title": {
-            "en": "Every 15 m²"
+            "en": "Every 15 m²",
+            "nl": "Elke 15 m²",
+            "de": "Alle 15 m²"
           }
         },
         {
           "id": "20m2",
           "title": {
-            "en": "Every 20 m²"
+            "en": "Every 20 m²",
+            "nl": "Elke 20 m²",
+            "de": "Alle 20 m²"
           }
         },
         {
           "id": "25m2",
           "title": {
-            "en": "Every 25 m²"
+            "en": "Every 25 m²",
+            "nl": "Elke 25 m²",
+            "de": "Alle 25 m²"
           }
         },
         {
           "id": "30m2",
           "title": {
-            "en": "Every 30 m²"
+            "en": "Every 30 m²",
+            "nl": "Elke 30 m²",
+            "de": "Alle 30 m²"
           }
         },
         {
           "id": "35m2",
           "title": {
-            "en": "Every 35 m²"
+            "en": "Every 35 m²",
+            "nl": "Elke 35 m²",
+            "de": "Alle 35 m²"
           }
         }
       ]

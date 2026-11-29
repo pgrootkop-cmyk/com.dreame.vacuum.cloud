@@ -1,6 +1,6 @@
 {
   "type": "boolean",
-  "title": { "en": "Automatic mop drying" },
+  "title": { "en": "Automatic mop drying", "nl": "Dweil automatisch drogen", "de": "Automatische Mopp-Trocknung" },
   "getable": true,
   "setable": true,
   "uiComponent": "toggle"

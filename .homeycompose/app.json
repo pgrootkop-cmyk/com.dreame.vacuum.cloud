@@ -8,10 +8,14 @@
   ],
   "brandColor": "#292929",
   "name": {
-    "en": "Dreame"
+    "en": "Dreame",
+    "nl": "Dreame",
+    "de": "Dreame"
   },
   "description": {
-    "en": "Spotless floors, without lifting a finger"
+    "en": "Spotless floors, without lifting a finger",
+    "nl": "Brandschone vloeren, zonder een vinger uit te steken",
+    "de": "Blitzblanke Böden, ohne einen Finger zu rühren"
   },
   "category": [
     "appliances"
@@ -120,7 +124,23 @@
       "schoonmaken",
       "robot",
       "X40",
-      "L20"
+      "L20",
+      "dweilen",
+      "CleanGenius",
+      "basisstation"
+    ],
+    "de": [
+      "Dreame",
+      "Staubsauger",
+      "Saugroboter",
+      "Reinigung",
+      "Mopp",
+      "Roboter",
+      "CleanGenius",
+      "X40",
+      "L20",
+      "Wischen",
+      "Basisstation"
     ]
   },
   "images": {

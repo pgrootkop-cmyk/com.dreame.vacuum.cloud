@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Vacuum !{{is|is not}} stuck"
+    "en": "Vacuum !{{is|is not}} stuck",
+    "nl": "Stofzuiger !{{zit|zit niet}} vast",
+    "de": "Saugroboter !{{steckt|steckt nicht}} fest"
   },
   "titleFormatted": {
-    "en": "Vacuum !{{is|is not}} stuck"
+    "en": "Vacuum !{{is|is not}} stuck",
+    "nl": "Stofzuiger !{{zit|zit niet}} vast",
+    "de": "Saugroboter !{{steckt|steckt nicht}} fest"
   },
   "hint": {
-    "en": "Check if the vacuum is currently stuck or blocked"
+    "en": "Check if the vacuum is currently stuck or blocked",
+    "nl": "Controleert of de stofzuiger op dit moment vastzit of geblokkeerd is",
+    "de": "Prüft, ob der Saugroboter gerade feststeckt oder blockiert ist"
   },
   "args": [
     {

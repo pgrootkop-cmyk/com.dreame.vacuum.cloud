@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Set water temperature"
+    "en": "Set water temperature",
+    "nl": "Stel de watertemperatuur in",
+    "de": "Wassertemperatur einstellen"
   },
   "titleFormatted": {
-    "en": "Set water temperature to [[temperature]]"
+    "en": "Set water temperature to [[temperature]]",
+    "nl": "Stel de watertemperatuur in op [[temperature]]",
+    "de": "Wassertemperatur auf [[temperature]] einstellen"
   },
   "hint": {
-    "en": "Change the water temperature used for mop washing"
+    "en": "Change the water temperature used for mop washing",
+    "nl": "Wijzigt de watertemperatuur voor het wassen van de dweil",
+    "de": "Ändert die Wassertemperatur für die Mopp-Reinigung"
   },
   "args": [
     {
@@ -18,37 +24,49 @@
       "type": "dropdown",
       "name": "temperature",
       "title": {
-        "en": "Temperature"
+        "en": "Temperature",
+        "nl": "Temperatuur",
+        "de": "Temperatur"
       },
       "values": [
         {
           "id": "normal",
           "title": {
-            "en": "Normal"
+            "en": "Normal",
+            "nl": "Normaal",
+            "de": "Normal"
           }
         },
         {
           "id": "mild",
           "title": {
-            "en": "Mild"
+            "en": "Mild",
+            "nl": "Lauw",
+            "de": "Lauwarm"
           }
         },
         {
           "id": "warm",
           "title": {
-            "en": "Warm"
+            "en": "Warm",
+            "nl": "Warm",
+            "de": "Warm"
           }
         },
         {
           "id": "hot",
           "title": {
-            "en": "Hot"
+            "en": "Hot",
+            "nl": "Heet",
+            "de": "Heiß"
           }
         },
         {
           "id": "max",
           "title": {
-            "en": "Max"
+            "en": "Max",
+            "nl": "Max",
+            "de": "Max"
           }
         }
       ]

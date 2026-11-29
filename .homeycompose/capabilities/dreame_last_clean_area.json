@@ -1,9 +1,9 @@
 {
   "type": "number",
-  "title": { "en": "Last clean area" },
+  "title": { "en": "Last clean area", "nl": "Oppervlak laatste schoonmaakbeurt", "de": "Fläche der letzten Reinigung" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "units": { "en": "m²" },
+  "units": { "en": "m²", "nl": "m²", "de": "m²" },
   "insights": true
 }

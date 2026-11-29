@@ -1,22 +1,32 @@
 {
   "title": {
-    "en": "The dock state changed to ..."
+    "en": "The dock state changed to ...",
+    "nl": "De status van het basisstation is veranderd naar ...",
+    "de": "Der Status der Basisstation hat sich geändert auf ..."
   },
   "titleFormatted": {
-    "en": "The dock state changed to [[state]]"
+    "en": "The dock state changed to [[state]]",
+    "nl": "De status van het basisstation is veranderd naar [[state]]",
+    "de": "Der Status der Basisstation hat sich geändert auf [[state]]"
   },
   "hint": {
-    "en": "Triggers when the dock cleaning/drying state changes."
+    "en": "Triggers when the dock cleaning/drying state changes.",
+    "nl": "Wordt geactiveerd wanneer de reinigings- of droogstatus van het basisstation verandert.",
+    "de": "Wird ausgelöst, wenn sich der Reinigungs- oder Trocknungsstatus der Basisstation ändert."
   },
   "tokens": [
     {
       "name": "state",
       "type": "string",
       "title": {
-        "en": "State"
+        "en": "State",
+        "nl": "Status",
+        "de": "Status"
       },
       "example": {
-        "en": "Drying"
+        "en": "Drying",
+        "nl": "Drogen",
+        "de": "Trocknung"
       }
     }
   ],
@@ -30,10 +40,10 @@
       "name": "state",
       "type": "dropdown",
       "values": [
-        { "id": "any", "title": { "en": "Any state" } },
-        { "id": "idle", "title": { "en": "Idle" } },
-        { "id": "cleaning", "title": { "en": "Cleaning" } },
-        { "id": "drying", "title": { "en": "Drying" } }
+        { "id": "any", "title": { "en": "Any state", "nl": "Elke status", "de": "Beliebiger Status" } },
+        { "id": "idle", "title": { "en": "Idle", "nl": "Stand-by", "de": "Standby" } },
+        { "id": "cleaning", "title": { "en": "Cleaning", "nl": "Reinigen", "de": "Reinigung" } },
+        { "id": "drying", "title": { "en": "Drying", "nl": "Drogen", "de": "Trocknung" } }
       ]
     }
   ]

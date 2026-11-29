@@ -1,6 +1,6 @@
 {
   "type": "string",
-  "title": { "en": "Dock Cleaning Status" },
+  "title": { "en": "Dock Cleaning Status", "nl": "Reinigingsstatus basisstation", "de": "Reinigungsstatus der Basisstation" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

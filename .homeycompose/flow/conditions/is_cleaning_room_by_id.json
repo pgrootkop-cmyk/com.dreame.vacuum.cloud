@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Is cleaning room by ID..."
+    "en": "Is cleaning room by ID...",
+    "nl": "Is kamer met ID ... aan het schoonmaken",
+    "de": "Reinigt gerade Raum mit ID ..."
   },
   "titleFormatted": {
-    "en": "Is cleaning room ID [[room_id]]"
+    "en": "Is cleaning room ID [[room_id]]",
+    "nl": "Is kamer-ID [[room_id]] aan het schoonmaken",
+    "de": "Reinigt gerade Raum-ID [[room_id]]"
   },
   "hint": {
-    "en": "Check if the vacuum is currently cleaning a specific room by its numeric ID"
+    "en": "Check if the vacuum is currently cleaning a specific room by its numeric ID",
+    "nl": "Controleert aan de hand van het numerieke ID of de stofzuiger op dit moment een bepaalde kamer schoonmaakt",
+    "de": "Prüft anhand der numerischen ID, ob der Saugroboter gerade einen bestimmten Raum reinigt"
   },
   "args": [
     {
@@ -18,10 +24,14 @@
       "type": "text",
       "name": "room_id",
       "title": {
-        "en": "Room ID"
+        "en": "Room ID",
+        "nl": "Kamer-ID",
+        "de": "Raum-ID"
       },
       "placeholder": {
-        "en": "e.g. 10"
+        "en": "e.g. 10",
+        "nl": "bijv. 10",
+        "de": "z. B. 10"
       }
     }
   ]

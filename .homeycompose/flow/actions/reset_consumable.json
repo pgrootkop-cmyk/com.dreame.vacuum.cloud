@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Reset a consumable counter"
+    "en": "Reset a consumable counter",
+    "nl": "Reset de teller van een verbruiksartikel",
+    "de": "Zähler eines Verbrauchsmaterials zurücksetzen"
   },
   "titleFormatted": {
-    "en": "[[consumable]]: reset after replacement"
+    "en": "[[consumable]]: reset after replacement",
+    "nl": "[[consumable]]: resetten na vervanging",
+    "de": "[[consumable]]: nach dem Austausch zurücksetzen"
   },
   "hint": {
-    "en": "Sets the remaining life of the part back to 100%. Use it after replacing or cleaning the part. Not every vacuum has every part."
+    "en": "Sets the remaining life of the part back to 100%. Use it after replacing or cleaning the part. Not every vacuum has every part.",
+    "nl": "Zet de resterende levensduur van het onderdeel terug op 100%. Gebruik dit na het vervangen of schoonmaken van het onderdeel. Niet elke stofzuiger heeft elk onderdeel.",
+    "de": "Setzt die verbleibende Lebensdauer des Teils auf 100 % zurück. Verwende dies nach dem Austauschen oder Reinigen des Teils. Nicht jeder Saugroboter hat jedes Teil."
   },
   "args": [
     {
@@ -18,127 +24,169 @@
       "type": "dropdown",
       "name": "consumable",
       "title": {
-        "en": "Consumable"
+        "en": "Consumable",
+        "nl": "Verbruiksartikel",
+        "de": "Verbrauchsmaterial"
       },
       "values": [
         {
           "id": "main_brush",
           "title": {
-            "en": "Main brush"
+            "en": "Main brush",
+            "nl": "Hoofdborstel",
+            "de": "Hauptbürste"
           }
         },
         {
           "id": "side_brush",
           "title": {
-            "en": "Side brush"
+            "en": "Side brush",
+            "nl": "Zijborstel",
+            "de": "Seitenbürste"
           }
         },
         {
           "id": "filter",
           "title": {
-            "en": "Filter"
+            "en": "Filter",
+            "nl": "Filter",
+            "de": "Filter"
           }
         },
         {
           "id": "sensor",
           "title": {
-            "en": "Sensors"
+            "en": "Sensors",
+            "nl": "Sensoren",
+            "de": "Sensoren"
           }
         },
         {
           "id": "mop_pad",
           "title": {
-            "en": "Mop pads"
+            "en": "Mop pads",
+            "nl": "Dweilpads",
+            "de": "Wischpads"
           }
         },
         {
           "id": "silver_ion",
           "title": {
-            "en": "Silver ion"
+            "en": "Silver ion",
+            "nl": "Zilverionen",
+            "de": "Silberionen"
           }
         },
         {
           "id": "detergent",
           "title": {
-            "en": "Detergent"
+            "en": "Detergent",
+            "nl": "Reinigingsmiddel",
+            "de": "Reinigungsmittel"
           }
         },
         {
           "id": "squeegee",
           "title": {
-            "en": "Squeegee"
+            "en": "Squeegee",
+            "nl": "Wisser",
+            "de": "Abzieher"
           }
         },
         {
           "id": "tank_filter",
           "title": {
-            "en": "Water tank filter"
+            "en": "Water tank filter",
+            "nl": "Filter watertank",
+            "de": "Wassertankfilter"
           }
         },
         {
           "id": "dirty_water_channel",
           "title": {
-            "en": "Dirty water channel"
+            "en": "Dirty water channel",
+            "nl": "Vuilwaterkanaal",
+            "de": "Schmutzwasserkanal"
           }
         },
         {
           "id": "onboard_dirty_water_tank",
           "title": {
-            "en": "Onboard dirty water tank"
+            "en": "Onboard dirty water tank",
+            "nl": "Vuilwatertank in robot",
+            "de": "Schmutzwassertank im Roboter"
           }
         },
         {
           "id": "deodorizer",
           "title": {
-            "en": "Deodorizer"
+            "en": "Deodorizer",
+            "nl": "Geurneutralisator",
+            "de": "Geruchsneutralisierer"
           }
         },
         {
           "id": "wheel",
           "title": {
-            "en": "Wheels"
+            "en": "Wheels",
+            "nl": "Wielen",
+            "de": "Räder"
           }
         },
         {
           "id": "scale_inhibitor",
           "title": {
-            "en": "Scale inhibitor"
+            "en": "Scale inhibitor",
+            "nl": "Kalkremmer",
+            "de": "Kalkschutz"
           }
         },
         {
           "id": "fluffing_roller",
           "title": {
-            "en": "Fluffing roller"
+            "en": "Fluffing roller",
+            "nl": "Opschudroller",
+            "de": "Auflockerungswalze"
           }
         },
         {
           "id": "roller_mop_filter",
           "title": {
-            "en": "Roller mop filter"
+            "en": "Roller mop filter",
+            "nl": "Filter dweilrol",
+            "de": "Wischwalzenfilter"
           }
         },
         {
           "id": "water_outlet_filter",
           "title": {
-            "en": "Water outlet filter"
+            "en": "Water outlet filter",
+            "nl": "Filter wateruitlaat",
+            "de": "Wasserauslassfilter"
           }
         },
         {
           "id": "track",
           "title": {
-            "en": "Track"
+            "en": "Track",
+            "nl": "Rail",
+            "de": "Laufschiene"
           }
         },
         {
           "id": "washboard",
           "title": {
-            "en": "Washboard"
+            "en": "Washboard",
+            "nl": "Wasbord",
+            "de": "Waschplatte"
           }
         },
         {
           "id": "filter_cleaning",
           "title": {
-            "en": "Filter cleaning"
+            "en": "Filter cleaning",
+            "nl": "Filterreiniging",
+            "de": "Filterreinigung"
           }
         }
       ]

@@ -1,6 +1,6 @@
 {
   "type": "string",
-  "title": { "en": "Dust Collection" },
+  "title": { "en": "Dust Collection", "nl": "Stofverzameling", "de": "Staubsammlung" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

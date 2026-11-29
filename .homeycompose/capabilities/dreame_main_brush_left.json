@@ -1,10 +1,10 @@
 {
   "type": "number",
-  "title": { "en": "Main Brush" },
+  "title": { "en": "Main Brush", "nl": "Hoofdborstel", "de": "Hauptbürste" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "units": { "en": "%" },
+  "units": { "en": "%", "nl": "%", "de": "%" },
   "min": 0,
   "max": 100,
   "insights": true

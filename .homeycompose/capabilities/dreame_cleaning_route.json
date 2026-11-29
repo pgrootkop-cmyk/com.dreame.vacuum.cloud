@@ -1,13 +1,13 @@
 {
   "type": "enum",
-  "title": { "en": "Cleaning Route" },
+  "title": { "en": "Cleaning Route", "nl": "Schoonmaakroute", "de": "Reinigungsroute" },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "standard", "title": { "en": "Standard" } },
-    { "id": "intensive", "title": { "en": "Intensive" } },
-    { "id": "deep", "title": { "en": "Deep" } },
-    { "id": "quick", "title": { "en": "Quick" } }
+    { "id": "standard", "title": { "en": "Standard", "nl": "Standaard", "de": "Standard" } },
+    { "id": "intensive", "title": { "en": "Intensive", "nl": "Intensief", "de": "Intensiv" } },
+    { "id": "deep", "title": { "en": "Deep", "nl": "Grondig", "de": "Gründlich" } },
+    { "id": "quick", "title": { "en": "Quick", "nl": "Snel", "de": "Schnell" } }
   ]
 }

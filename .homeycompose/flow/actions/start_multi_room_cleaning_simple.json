@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Clean multiple rooms"
+    "en": "Clean multiple rooms",
+    "nl": "Maak meerdere kamers schoon",
+    "de": "Mehrere Räume reinigen"
   },
   "titleFormatted": {
-    "en": "Clean rooms [[rooms]]"
+    "en": "Clean rooms [[rooms]]",
+    "nl": "Maak kamers [[rooms]] schoon",
+    "de": "Räume [[rooms]] reinigen"
   },
   "hint": {
-    "en": "Clean several rooms with the vacuum's current settings. Pick a single room, a room pair or 'All rooms'; each pick replaces the previous one."
+    "en": "Clean several rooms with the vacuum's current settings. Pick a single room, a room pair or 'All rooms'; each pick replaces the previous one.",
+    "nl": "Maakt meerdere kamers schoon met de huidige instellingen van de stofzuiger. Kies één kamer, een kamerpaar of 'Alle kamers'; elke keuze vervangt de vorige.",
+    "de": "Reinigt mehrere Räume mit den aktuellen Einstellungen des Saugroboters. Wähle einen einzelnen Raum, ein Raumpaar oder „Alle Räume“; jede Auswahl ersetzt die vorherige."
   },
   "args": [
     {
@@ -18,10 +24,14 @@
       "type": "autocomplete",
       "name": "rooms",
       "title": {
-        "en": "Rooms"
+        "en": "Rooms",
+        "nl": "Kamers",
+        "de": "Räume"
       },
       "placeholder": {
-        "en": "Search rooms..."
+        "en": "Search rooms...",
+        "nl": "Zoek kamers...",
+        "de": "Räume suchen..."
       }
     }
   ]

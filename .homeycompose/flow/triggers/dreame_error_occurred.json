@@ -1,19 +1,27 @@
 {
   "title": {
-    "en": "An error occurred"
+    "en": "An error occurred",
+    "nl": "Er is een fout opgetreden",
+    "de": "Ein Fehler ist aufgetreten"
   },
   "hint": {
-    "en": "Triggers when the vacuum reports an error"
+    "en": "Triggers when the vacuum reports an error",
+    "nl": "Wordt geactiveerd wanneer de stofzuiger een fout meldt",
+    "de": "Wird ausgelöst, wenn der Saugroboter einen Fehler meldet"
   },
   "tokens": [
     {
       "name": "error",
       "type": "string",
       "title": {
-        "en": "Error"
+        "en": "Error",
+        "nl": "Fout",
+        "de": "Fehler"
       },
       "example": {
-        "en": "Brush stuck"
+        "en": "Brush stuck",
+        "nl": "Borstel zit vast",
+        "de": "Bürste blockiert"
       }
     }
   ],

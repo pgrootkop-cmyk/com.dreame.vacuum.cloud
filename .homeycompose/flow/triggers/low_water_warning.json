@@ -1,22 +1,32 @@
 {
   "title": {
-    "en": "Clean water tank is low"
+    "en": "Clean water tank is low",
+    "nl": "Schoonwatertank is bijna leeg",
+    "de": "Frischwassertank ist fast leer"
   },
   "titleFormatted": {
-    "en": "Clean water tank is low"
+    "en": "Clean water tank is low",
+    "nl": "Schoonwatertank is bijna leeg",
+    "de": "Frischwassertank ist fast leer"
   },
   "hint": {
-    "en": "Triggers when the dock's clean water tank is low or empty"
+    "en": "Triggers when the dock's clean water tank is low or empty",
+    "nl": "Wordt geactiveerd wanneer de schoonwatertank van het basisstation bijna leeg of leeg is",
+    "de": "Wird ausgelöst, wenn der Frischwassertank der Basisstation fast leer oder leer ist"
   },
   "tokens": [
     {
       "name": "status",
       "type": "string",
       "title": {
-        "en": "Status"
+        "en": "Status",
+        "nl": "Status",
+        "de": "Status"
       },
       "example": {
-        "en": "Low Water"
+        "en": "Low Water",
+        "nl": "Weinig water",
+        "de": "Wenig Wasser"
       }
     }
   ],

@@ -1,5 +1,5 @@
 {
-  "name": { "en": "Dreame Vacuum" },
+  "name": { "en": "Dreame Vacuum", "nl": "Dreame-stofzuiger", "de": "Dreame-Saugroboter" },
   "class": "vacuumcleaner",
   "images": {
     "small": "{{driverAssetsPath}}/small.png",
@@ -72,25 +72,25 @@
   "capabilitiesOptions": {
     "vacuumcleaner_state": {
       "values": [
-        { "id": "cleaning", "title": { "en": "Cleaning" } },
-        { "id": "spot_cleaning", "title": { "en": "Spot cleaning" } },
-        { "id": "stopped", "title": { "en": "Stopped" } },
-        { "id": "docked", "title": { "en": "Docked" } },
-        { "id": "charging", "title": { "en": "Charging" } }
+        { "id": "cleaning", "title": { "en": "Cleaning", "nl": "Schoonmaken", "de": "Reinigung" } },
+        { "id": "spot_cleaning", "title": { "en": "Spot cleaning", "nl": "Gedeeltelijke reiniging", "de": "Partielle Reinigung" } },
+        { "id": "stopped", "title": { "en": "Stopped", "nl": "Gestopt", "de": "Gestoppt" } },
+        { "id": "docked", "title": { "en": "Docked", "nl": "In basisstation", "de": "In der Basisstation" } },
+        { "id": "charging", "title": { "en": "Charging", "nl": "Opladen", "de": "Laden" } }
       ]
     },
     "alarm_generic.dirty_water": {
-      "title": { "en": "Dirty water tank full" },
-      "insightsTitleTrue": { "en": "Dirty water tank was full" },
-      "insightsTitleFalse": { "en": "Dirty water tank was no longer full" }
+      "title": { "en": "Dirty water tank full", "nl": "Vuilwatertank vol", "de": "Schmutzwassertank voll" },
+      "insightsTitleTrue": { "en": "Dirty water tank was full", "nl": "Vuilwatertank was vol", "de": "Schmutzwassertank war voll" },
+      "insightsTitleFalse": { "en": "Dirty water tank was no longer full", "nl": "Vuilwatertank was niet meer vol", "de": "Schmutzwassertank war nicht mehr voll" }
     },
     "alarm_generic.detergent": {
-      "title": { "en": "Detergent low" },
-      "insightsTitleTrue": { "en": "Detergent was low" },
-      "insightsTitleFalse": { "en": "Detergent was no longer low" }
+      "title": { "en": "Detergent low", "nl": "Reinigingsmiddel bijna op", "de": "Reinigungsmittel fast leer" },
+      "insightsTitleTrue": { "en": "Detergent was low", "nl": "Reinigingsmiddel was bijna op", "de": "Reinigungsmittel war fast leer" },
+      "insightsTitleFalse": { "en": "Detergent was no longer low", "nl": "Reinigingsmiddel was weer voldoende", "de": "Reinigungsmittel war wieder ausreichend" }
     },
     "button.refresh_map": {
-      "title": { "en": "Refresh map and rooms" },
+      "title": { "en": "Refresh map and rooms", "nl": "Kaart en kamers vernieuwen", "de": "Karte und Räume aktualisieren" },
       "maintenanceAction": true
     }
   },
@@ -102,7 +102,7 @@
       "id": "list_devices",
       "template": "list_devices",
       "options": {
-        "title": { "en": "Select Vacuum" }
+        "title": { "en": "Select Vacuum", "nl": "Stofzuiger kiezen", "de": "Saugroboter auswählen" }
       },
       "navigation": { "next": "add_devices" }
     },
@@ -110,7 +110,7 @@
       "id": "add_devices",
       "template": "add_devices",
       "options": {
-        "title": { "en": "Devices Added" }
+        "title": { "en": "Devices Added", "nl": "Apparaten toegevoegd", "de": "Geräte hinzugefügt" }
       }
     }
   ],
@@ -119,60 +119,60 @@
       "id": "login_credentials",
       "template": "login_credentials",
       "options": {
-        "title": { "en": "Reconnect Dreame Account" },
-        "usernameLabel": { "en": "Email" },
-        "usernamePlaceholder": { "en": "you@example.com" },
-        "passwordLabel": { "en": "Password" },
-        "passwordPlaceholder": { "en": "Password" }
+        "title": { "en": "Reconnect Dreame Account", "nl": "Dreame-account opnieuw verbinden", "de": "Dreame-Konto erneut verbinden" },
+        "usernameLabel": { "en": "Email", "nl": "E-mail", "de": "E-Mail" },
+        "usernamePlaceholder": { "en": "you@example.com", "nl": "jij@example.com", "de": "du@example.com" },
+        "passwordLabel": { "en": "Password", "nl": "Wachtwoord", "de": "Passwort" },
+        "passwordPlaceholder": { "en": "Password", "nl": "Wachtwoord", "de": "Passwort" }
       }
     }
   ],
   "settings": [
     {
       "type": "group",
-      "label": { "en": "General" },
+      "label": { "en": "General", "nl": "Algemeen", "de": "Allgemein" },
       "children": [
         {
           "id": "consumable_threshold",
           "type": "number",
-          "label": { "en": "Consumable alert threshold (%)" },
+          "label": { "en": "Consumable alert threshold (%)", "nl": "Waarschuwingsdrempel verbruiksartikelen (%)", "de": "Warnschwelle für Verbrauchsmaterialien (%)" },
           "value": 10,
           "min": 5,
           "max": 50,
-          "hint": { "en": "Trigger flows when a consumable's remaining life drops to this percentage or lower." }
+          "hint": { "en": "Trigger flows when a consumable's remaining life drops to this percentage or lower.", "nl": "Flows worden gestart wanneer de resterende levensduur van een verbruiksartikel tot dit percentage of lager daalt.", "de": "Flows werden ausgelöst, wenn die verbleibende Lebensdauer eines Verbrauchsmaterials auf diesen Prozentsatz oder darunter fällt." }
         },
         {
           "id": "country",
           "type": "dropdown",
-          "label": { "en": "Server region" },
+          "label": { "en": "Server region", "nl": "Serverregio", "de": "Serverregion" },
           "value": "eu",
-          "hint": { "en": "The Dreame server region of your account. Changing it reconnects all your vacuums." },
+          "hint": { "en": "The Dreame server region of your account. Changing it reconnects all your vacuums.", "nl": "De Dreame-serverregio van je account. Als je deze wijzigt, worden al je stofzuigers opnieuw verbonden.", "de": "Die Dreame-Serverregion deines Kontos. Eine Änderung verbindet alle deine Saugroboter neu." },
           "values": [
-            { "id": "eu", "label": { "en": "Europe" } },
-            { "id": "us", "label": { "en": "Americas" } },
-            { "id": "sg", "label": { "en": "Asia-Pacific (incl. Australia and Israel)" } },
-            { "id": "cn", "label": { "en": "China" } },
-            { "id": "ru", "label": { "en": "Russia" } },
-            { "id": "kr", "label": { "en": "South Korea" } }
+            { "id": "eu", "label": { "en": "Europe", "nl": "Europa", "de": "Europa" } },
+            { "id": "us", "label": { "en": "Americas", "nl": "Amerika", "de": "Amerika" } },
+            { "id": "sg", "label": { "en": "Asia-Pacific (incl. Australia and Israel)", "nl": "Azië-Pacific (incl. Australië en Israël)", "de": "Asien-Pazifik (inkl. Australien und Israel)" } },
+            { "id": "cn", "label": { "en": "China", "nl": "China", "de": "China" } },
+            { "id": "ru", "label": { "en": "Russia", "nl": "Rusland", "de": "Russland" } },
+            { "id": "kr", "label": { "en": "South Korea", "nl": "Zuid-Korea", "de": "Südkorea" } }
           ]
         },
         {
           "id": "multi_floor_enabled",
           "type": "checkbox",
-          "label": { "en": "Multi-floor management" },
+          "label": { "en": "Multi-floor management", "nl": "Beheer van meerdere verdiepingen", "de": "Verwaltung mehrerer Etagen" },
           "value": true,
-          "hint": { "en": "Let Homey manage multiple floors/maps (floor selector, per-floor rooms and flow cards). Disable if you manage maps in the Dreame app only, or if floor switching causes problems. Only applies to vacuums that support multiple maps." }
+          "hint": { "en": "Let Homey manage multiple floors/maps (floor selector, per-floor rooms and flow cards). Disable if you manage maps in the Dreame app only, or if floor switching causes problems. Only applies to vacuums that support multiple maps.", "nl": "Laat Homey meerdere verdiepingen/kaarten beheren (verdiepingskeuze, kamers per verdieping en Flow-kaarten). Zet dit uit als je kaarten alleen in de Dreame-app beheert, of als het wisselen van verdieping problemen geeft. Geldt alleen voor stofzuigers die meerdere kaarten ondersteunen.", "de": "Lass Homey mehrere Etagen/Karten verwalten (Etagenauswahl, Räume pro Etage und Flow-Karten). Deaktiviere diese Option, wenn du Karten nur in der Dreame-App verwaltest oder wenn der Etagenwechsel Probleme verursacht. Gilt nur für Saugroboter, die mehrere Karten unterstützen." }
         },
         {
           "id": "cleaning_mode_swap",
           "type": "dropdown",
-          "label": { "en": "Sweeping / Sweeping & Mopping mapping" },
+          "label": { "en": "Sweeping / Sweeping & Mopping mapping", "nl": "Koppeling Stofzuigen / Stofzuigen en dweilen", "de": "Zuordnung Saugen / Staubsaugen und Wischen" },
           "value": "auto",
-          "hint": { "en": "Some models use opposite values for Sweeping and Sweeping & Mopping. Auto detects this from the dock type. If these two modes are swapped on your vacuum, try the other options." },
+          "hint": { "en": "Some models use opposite values for Sweeping and Sweeping & Mopping. Auto detects this from the dock type. If these two modes are swapped on your vacuum, try the other options.", "nl": "Sommige modellen gebruiken omgekeerde waarden voor 'Stofzuigen' en 'Stofzuigen en dweilen'. 'Automatisch' bepaalt dit aan de hand van het type basisstation. Als deze twee modi bij jouw stofzuiger zijn omgewisseld, probeer dan de andere opties.", "de": "Einige Modelle verwenden für „Saugen“ und „Staubsaugen und Wischen“ vertauschte Werte. „Automatisch“ erkennt dies anhand des Typs der Basisstation. Wenn diese beiden Modi bei deinem Saugroboter vertauscht sind, probiere die anderen Optionen aus." },
           "values": [
-            { "id": "auto", "label": { "en": "Auto (detect from dock type)" } },
-            { "id": "normal", "label": { "en": "Normal (no swap)" } },
-            { "id": "swapped", "label": { "en": "Swapped" } }
+            { "id": "auto", "label": { "en": "Auto (detect from dock type)", "nl": "Automatisch (op basis van type basisstation)", "de": "Automatisch (anhand des Basisstationstyps)" } },
+            { "id": "normal", "label": { "en": "Normal (no swap)", "nl": "Normaal (niet omgewisseld)", "de": "Normal (nicht vertauscht)" } },
+            { "id": "swapped", "label": { "en": "Swapped", "nl": "Omgewisseld", "de": "Vertauscht" } }
           ]
         }
       ]

@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Clean a specific room"
+    "en": "Clean a specific room",
+    "nl": "Maak een specifieke kamer schoon",
+    "de": "Einen bestimmten Raum reinigen"
   },
   "titleFormatted": {
-    "en": "Clean room [[room]] in [[mode]] mode, [[suction]] suction, [[water]] water, [[repeats]]x"
+    "en": "Clean room [[room]] in [[mode]] mode, [[suction]] suction, [[water]] water, [[repeats]]x",
+    "nl": "Maak kamer [[room]] schoon: modus [[mode]], zuigkracht [[suction]], water [[water]], [[repeats]]x",
+    "de": "Raum [[room]] reinigen: Modus [[mode]], Saugleistung [[suction]], Wasser [[water]], [[repeats]]x"
   },
   "hint": {
-    "en": "Start cleaning a specific room. Rooms are discovered automatically from the vacuum's map."
+    "en": "Start cleaning a specific room. Rooms are discovered automatically from the vacuum's map.",
+    "nl": "Begint met het schoonmaken van een specifieke kamer. Kamers worden automatisch herkend op de kaart van de stofzuiger.",
+    "de": "Startet die Reinigung eines bestimmten Raums. Räume werden automatisch anhand der Karte des Saugroboters erkannt."
   },
   "deprecated": true,
   "args": [
@@ -19,56 +25,68 @@
       "type": "autocomplete",
       "name": "room",
       "title": {
-        "en": "Room"
+        "en": "Room",
+        "nl": "Kamer",
+        "de": "Raum"
       },
       "placeholder": {
-        "en": "Search rooms..."
+        "en": "Search rooms...",
+        "nl": "Zoek kamers...",
+        "de": "Räume suchen..."
       }
     },
     {
       "type": "dropdown",
       "name": "mode",
       "title": {
-        "en": "Cleaning mode"
+        "en": "Cleaning mode",
+        "nl": "Schoonmaakmodus",
+        "de": "Reinigungsmodus"
       },
       "values": [
-        { "id": "current", "title": { "en": "Current setting" } },
-        { "id": "sweeping", "title": { "en": "Sweeping" } },
-        { "id": "mopping", "title": { "en": "Mopping" } },
-        { "id": "sweeping_and_mopping", "title": { "en": "Sweeping & Mopping" } },
-        { "id": "mopping_after_sweeping", "title": { "en": "Vacuum then Mop" } }
+        { "id": "current", "title": { "en": "Current setting", "nl": "Huidige instelling", "de": "Aktuelle Einstellung" } },
+        { "id": "sweeping", "title": { "en": "Sweeping", "nl": "Stofzuigen", "de": "Saugen" } },
+        { "id": "mopping", "title": { "en": "Mopping", "nl": "Dweilen", "de": "Wischen" } },
+        { "id": "sweeping_and_mopping", "title": { "en": "Sweeping & Mopping", "nl": "Stofzuigen en dweilen", "de": "Staubsaugen und Wischen" } },
+        { "id": "mopping_after_sweeping", "title": { "en": "Vacuum then Mop", "nl": "Dweilen na stofzuigen", "de": "Wischen nach dem Saugen" } }
       ]
     },
     {
       "type": "dropdown",
       "name": "suction",
       "title": {
-        "en": "Suction"
+        "en": "Suction",
+        "nl": "Zuigkracht",
+        "de": "Saugleistung"
       },
       "values": [
-        { "id": "quiet", "title": { "en": "Quiet" } },
-        { "id": "standard", "title": { "en": "Standard" } },
-        { "id": "strong", "title": { "en": "Strong" } },
-        { "id": "turbo", "title": { "en": "Turbo" } }
+        { "id": "quiet", "title": { "en": "Quiet", "nl": "Stil", "de": "Leise" } },
+        { "id": "standard", "title": { "en": "Standard", "nl": "Standaard", "de": "Standard" } },
+        { "id": "strong", "title": { "en": "Strong", "nl": "Sterk", "de": "Stark" } },
+        { "id": "turbo", "title": { "en": "Turbo", "nl": "Turbo", "de": "Turbo" } }
       ]
     },
     {
       "type": "dropdown",
       "name": "water",
       "title": {
-        "en": "Water Volume"
+        "en": "Water Volume",
+        "nl": "Waterniveau",
+        "de": "Wassermenge"
       },
       "values": [
-        { "id": "low", "title": { "en": "Low" } },
-        { "id": "medium", "title": { "en": "Medium" } },
-        { "id": "high", "title": { "en": "High" } }
+        { "id": "low", "title": { "en": "Low", "nl": "Laag", "de": "Niedrig" } },
+        { "id": "medium", "title": { "en": "Medium", "nl": "Gemiddeld", "de": "Mittel" } },
+        { "id": "high", "title": { "en": "High", "nl": "Hoog", "de": "Hoch" } }
       ]
     },
     {
       "type": "number",
       "name": "repeats",
       "title": {
-        "en": "Repeats"
+        "en": "Repeats",
+        "nl": "Herhalingen",
+        "de": "Wiederholungen"
       },
       "min": 1,
       "max": 3,

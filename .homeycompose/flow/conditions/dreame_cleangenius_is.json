@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "CleanGenius !{{is|is not}} ..."
+    "en": "CleanGenius !{{is|is not}} ...",
+    "nl": "CleanGenius !{{is|is niet}} ...",
+    "de": "CleanGenius !{{ist|ist nicht}} ..."
   },
   "titleFormatted": {
-    "en": "CleanGenius !{{is|is not}} [[level]]"
+    "en": "CleanGenius !{{is|is not}} [[level]]",
+    "nl": "CleanGenius !{{is|is niet}} [[level]]",
+    "de": "CleanGenius !{{ist|ist nicht}} [[level]]"
   },
   "hint": {
-    "en": "Check the current CleanGenius level"
+    "en": "Check the current CleanGenius level",
+    "nl": "Controleert het huidige CleanGenius-niveau",
+    "de": "Prüft die aktuelle CleanGenius-Stufe"
   },
   "args": [
     {
@@ -18,25 +24,33 @@
       "type": "dropdown",
       "name": "level",
       "title": {
-        "en": "Level"
+        "en": "Level",
+        "nl": "Niveau",
+        "de": "Stufe"
       },
       "values": [
         {
           "id": "off",
           "title": {
-            "en": "Off"
+            "en": "Off",
+            "nl": "Uit",
+            "de": "Aus"
           }
         },
         {
           "id": "routine",
           "title": {
-            "en": "Routine Cleaning"
+            "en": "Routine Cleaning",
+            "nl": "Routinereiniging",
+            "de": "Routinereinigung"
           }
         },
         {
           "id": "deep",
           "title": {
-            "en": "Deep Cleaning"
+            "en": "Deep Cleaning",
+            "nl": "Grondige reiniging",
+            "de": "Tiefenreinigung"
           }
         }
       ]

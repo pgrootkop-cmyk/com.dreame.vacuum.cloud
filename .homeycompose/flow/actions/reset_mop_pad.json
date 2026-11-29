@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Reset mop pad life"
+    "en": "Reset mop pad life",
+    "nl": "Reset levensduur dweilpad",
+    "de": "Lebensdauer des Wischpads zurücksetzen"
   },
   "titleFormatted": {
-    "en": "Reset mop pad life counter"
+    "en": "Reset mop pad life counter",
+    "nl": "Reset de levensduurteller van de dweilpad",
+    "de": "Lebensdauerzähler des Wischpads zurücksetzen"
   },
   "hint": {
-    "en": "Reset after replacing the mop pad"
+    "en": "Reset after replacing the mop pad",
+    "nl": "Reset na het vervangen van de dweilpad",
+    "de": "Nach dem Austausch des Wischpads zurücksetzen"
   },
   "deprecated": true,
   "args": [

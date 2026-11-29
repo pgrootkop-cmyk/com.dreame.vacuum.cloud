@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Do Not Disturb !{{is|is not}} on"
+    "en": "Do Not Disturb !{{is|is not}} on",
+    "nl": "Niet storen !{{staat|staat niet}} aan",
+    "de": "Nicht stören !{{ist|ist nicht}} eingeschaltet"
   },
   "titleFormatted": {
-    "en": "Do Not Disturb !{{is|is not}} on"
+    "en": "Do Not Disturb !{{is|is not}} on",
+    "nl": "Niet storen !{{staat|staat niet}} aan",
+    "de": "Nicht stören !{{ist|ist nicht}} eingeschaltet"
   },
   "hint": {
-    "en": "Check if Do Not Disturb mode is enabled"
+    "en": "Check if Do Not Disturb mode is enabled",
+    "nl": "Controleert of de modus Niet storen aan staat",
+    "de": "Prüft, ob der Modus „Nicht stören“ eingeschaltet ist"
   },
   "args": [
     {

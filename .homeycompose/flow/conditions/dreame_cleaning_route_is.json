@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Cleaning route !{{is|is not}} ..."
+    "en": "Cleaning route !{{is|is not}} ...",
+    "nl": "Schoonmaakroute !{{is|is niet}} ...",
+    "de": "Reinigungsroute !{{ist|ist nicht}} ..."
   },
   "titleFormatted": {
-    "en": "Cleaning route !{{is|is not}} [[route]]"
+    "en": "Cleaning route !{{is|is not}} [[route]]",
+    "nl": "Schoonmaakroute !{{is|is niet}} [[route]]",
+    "de": "Reinigungsroute !{{ist|ist nicht}} [[route]]"
   },
   "hint": {
-    "en": "Check the current cleaning route"
+    "en": "Check the current cleaning route",
+    "nl": "Controleert de huidige schoonmaakroute",
+    "de": "Prüft die aktuelle Reinigungsroute"
   },
   "args": [
     {
@@ -18,31 +24,41 @@
       "type": "dropdown",
       "name": "route",
       "title": {
-        "en": "Route"
+        "en": "Route",
+        "nl": "Route",
+        "de": "Route"
       },
       "values": [
         {
           "id": "standard",
           "title": {
-            "en": "Standard"
+            "en": "Standard",
+            "nl": "Standaard",
+            "de": "Standard"
           }
         },
         {
           "id": "intensive",
           "title": {
-            "en": "Intensive"
+            "en": "Intensive",
+            "nl": "Intensief",
+            "de": "Intensiv"
           }
         },
         {
           "id": "deep",
           "title": {
-            "en": "Deep"
+            "en": "Deep",
+            "nl": "Grondig",
+            "de": "Gründlich"
           }
         },
         {
           "id": "quick",
           "title": {
-            "en": "Quick"
+            "en": "Quick",
+            "nl": "Snel",
+            "de": "Schnell"
           }
         }
       ]

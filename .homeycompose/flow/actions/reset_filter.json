@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Reset filter life"
+    "en": "Reset filter life",
+    "nl": "Reset levensduur filter",
+    "de": "Lebensdauer des Filters zurücksetzen"
   },
   "titleFormatted": {
-    "en": "Reset filter life counter"
+    "en": "Reset filter life counter",
+    "nl": "Reset de levensduurteller van het filter",
+    "de": "Lebensdauerzähler des Filters zurücksetzen"
   },
   "hint": {
-    "en": "Reset after replacing the filter"
+    "en": "Reset after replacing the filter",
+    "nl": "Reset na het vervangen van het filter",
+    "de": "Nach dem Austausch des Filters zurücksetzen"
   },
   "deprecated": true,
   "args": [

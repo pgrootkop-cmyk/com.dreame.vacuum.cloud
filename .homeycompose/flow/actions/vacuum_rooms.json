@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Vacuum rooms without mopping"
+    "en": "Vacuum rooms without mopping",
+    "nl": "Stofzuig kamers zonder te dweilen",
+    "de": "Räume saugen, ohne zu wischen"
   },
   "titleFormatted": {
-    "en": "Vacuum [[rooms]] without mopping, suction [[suction]], [[repeats]]"
+    "en": "Vacuum [[rooms]] without mopping, suction [[suction]], [[repeats]]",
+    "nl": "Stofzuig [[rooms]] zonder te dweilen, zuigkracht [[suction]], [[repeats]]",
+    "de": "[[rooms]] saugen, ohne zu wischen: Saugleistung [[suction]], [[repeats]]"
   },
   "hint": {
-    "en": "Vacuum only, without mopping. Pick a room, a room pair, or type several room names separated by commas (for example: Kitchen, Hall) and pick that combination."
+    "en": "Vacuum only, without mopping. Pick a room, a room pair, or type several room names separated by commas (for example: Kitchen, Hall) and pick that combination.",
+    "nl": "Alleen stofzuigen, zonder dweilen. Kies een kamer of een kamerpaar, of typ meerdere kamernamen gescheiden door komma's (bijvoorbeeld: Keuken, Hal) en kies die combinatie.",
+    "de": "Nur saugen, ohne zu wischen. Wähle einen Raum oder ein Raumpaar, oder gib mehrere Raumnamen durch Kommas getrennt ein (zum Beispiel: Küche, Flur) und wähle diese Kombination."
   },
   "args": [
     {
@@ -18,38 +24,46 @@
       "type": "autocomplete",
       "name": "rooms",
       "title": {
-        "en": "Rooms"
+        "en": "Rooms",
+        "nl": "Kamers",
+        "de": "Räume"
       },
       "placeholder": {
-        "en": "Search rooms..."
+        "en": "Search rooms...",
+        "nl": "Zoek kamers...",
+        "de": "Räume suchen..."
       }
     },
     {
       "type": "dropdown",
       "name": "suction",
       "title": {
-        "en": "Suction"
+        "en": "Suction",
+        "nl": "Zuigkracht",
+        "de": "Saugleistung"
       },
       "values": [
-        { "id": "room_default", "title": { "en": "Each room's default" } },
-        { "id": "current", "title": { "en": "Current setting" } },
-        { "id": "quiet", "title": { "en": "Quiet" } },
-        { "id": "standard", "title": { "en": "Standard" } },
-        { "id": "strong", "title": { "en": "Strong" } },
-        { "id": "turbo", "title": { "en": "Turbo" } }
+        { "id": "room_default", "title": { "en": "Each room's default", "nl": "Standaard per kamer", "de": "Standard je Raum" } },
+        { "id": "current", "title": { "en": "Current setting", "nl": "Huidige instelling", "de": "Aktuelle Einstellung" } },
+        { "id": "quiet", "title": { "en": "Quiet", "nl": "Stil", "de": "Leise" } },
+        { "id": "standard", "title": { "en": "Standard", "nl": "Standaard", "de": "Standard" } },
+        { "id": "strong", "title": { "en": "Strong", "nl": "Sterk", "de": "Stark" } },
+        { "id": "turbo", "title": { "en": "Turbo", "nl": "Turbo", "de": "Turbo" } }
       ]
     },
     {
       "type": "dropdown",
       "name": "repeats",
       "title": {
-        "en": "Passes"
+        "en": "Passes",
+        "nl": "Rondes",
+        "de": "Durchgänge"
       },
       "values": [
-        { "id": "room_default", "title": { "en": "Each room's default" } },
-        { "id": "1", "title": { "en": "1 pass" } },
-        { "id": "2", "title": { "en": "2 passes" } },
-        { "id": "3", "title": { "en": "3 passes" } }
+        { "id": "room_default", "title": { "en": "Each room's default", "nl": "Standaard per kamer", "de": "Standard je Raum" } },
+        { "id": "1", "title": { "en": "1 pass", "nl": "1 ronde", "de": "1 Durchgang" } },
+        { "id": "2", "title": { "en": "2 passes", "nl": "2 rondes", "de": "2 Durchgänge" } },
+        { "id": "3", "title": { "en": "3 passes", "nl": "3 rondes", "de": "3 Durchgänge" } }
       ]
     }
   ]

@@ -1,13 +1,15 @@
 {
   "name": {
-    "en": "Vacuum Rooms"
+    "en": "Vacuum Rooms",
+    "nl": "Kamers stofzuiger",
+    "de": "Saugroboter-Räume"
   },
   "settings": [
     {
       "id": "showHidden",
       "type": "checkbox",
-      "title": { "en": "Show hidden rooms" },
-      "hint": { "en": "Also show the rooms you hid in the app settings." },
+      "title": { "en": "Show hidden rooms", "nl": "Verborgen kamers tonen", "de": "Ausgeblendete Räume anzeigen" },
+      "hint": { "en": "Also show the rooms you hid in the app settings.", "nl": "Toon ook de kamers die je in de app-instellingen hebt verborgen.", "de": "Zeigt auch die Räume an, die du in den App-Einstellungen ausgeblendet hast." },
       "value": false
     }
   ],

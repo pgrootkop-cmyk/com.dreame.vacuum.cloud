@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Set carpet cleaning mode"
+    "en": "Set carpet cleaning mode",
+    "nl": "Stel de modus voor tapijtreiniging in",
+    "de": "Teppichreinigungsmodus einstellen"
   },
   "titleFormatted": {
-    "en": "Set carpet cleaning to [[mode]]"
+    "en": "Set carpet cleaning to [[mode]]",
+    "nl": "Stel tapijtreiniging in op [[mode]]",
+    "de": "Teppichreinigung auf [[mode]] einstellen"
   },
   "hint": {
-    "en": "Change how the vacuum handles carpets during cleaning"
+    "en": "Change how the vacuum handles carpets during cleaning",
+    "nl": "Wijzigt hoe de stofzuiger met tapijt omgaat tijdens het schoonmaken",
+    "de": "Ändert, wie der Saugroboter beim Reinigen mit Teppichen umgeht"
   },
   "args": [
     {
@@ -18,49 +24,65 @@
       "type": "dropdown",
       "name": "mode",
       "title": {
-        "en": "Mode"
+        "en": "Mode",
+        "nl": "Modus",
+        "de": "Modus"
       },
       "values": [
         {
           "id": "avoidance",
           "title": {
-            "en": "Avoidance"
+            "en": "Avoidance",
+            "nl": "Vermijden",
+            "de": "Vermeiden"
           }
         },
         {
           "id": "adaptation",
           "title": {
-            "en": "Adaptation"
+            "en": "Adaptation",
+            "nl": "Aanpassen",
+            "de": "Anpassen"
           }
         },
         {
           "id": "remove_mop",
           "title": {
-            "en": "Remove Mop"
+            "en": "Remove Mop",
+            "nl": "Dweil verwijderen",
+            "de": "Mopp entfernen"
           }
         },
         {
           "id": "adaptation_without_route",
           "title": {
-            "en": "Adaptation without Route"
+            "en": "Adaptation without Route",
+            "nl": "Aanpassen zonder route",
+            "de": "Anpassen ohne Route"
           }
         },
         {
           "id": "vacuum_and_mop",
           "title": {
-            "en": "Vacuum and Mop"
+            "en": "Vacuum and Mop",
+            "nl": "Stofzuigen en dweilen",
+            "de": "Staubsaugen und Wischen"
           }
         },
         {
           "id": "ignore",
           "title": {
-            "en": "Ignore"
+            "en": "Ignore",
+            "nl": "Negeren",
+            "de": "Ignorieren"
           }
         },
         {
           "id": "cross",
           "title": {
-            "en": "Cross"
+            "en": "Cross",
+            "nl": "Oversteken",
+            "de": "Überqueren"
           }
         }
       ]

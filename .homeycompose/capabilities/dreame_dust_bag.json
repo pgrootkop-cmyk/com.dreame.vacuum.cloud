@@ -1,13 +1,13 @@
 {
   "type": "enum",
-  "title": { "en": "Dust Bag" },
+  "title": { "en": "Dust Bag", "nl": "Stofzak", "de": "Staubbeutel" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
   "values": [
-    { "id": "installed", "title": { "en": "OK" } },
-    { "id": "not_installed", "title": { "en": "Not Installed" } },
-    { "id": "full", "title": { "en": "Full" } },
-    { "id": "check", "title": { "en": "Check Dust Bag" } }
+    { "id": "installed", "title": { "en": "OK", "nl": "OK", "de": "OK" } },
+    { "id": "not_installed", "title": { "en": "Not Installed", "nl": "Niet geplaatst", "de": "Nicht eingesetzt" } },
+    { "id": "full", "title": { "en": "Full", "nl": "Vol", "de": "Voll" } },
+    { "id": "check", "title": { "en": "Check Dust Bag", "nl": "Controleer stofzak", "de": "Staubbeutel prüfen" } }
   ]
 }

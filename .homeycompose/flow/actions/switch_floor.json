@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Switch to floor"
+    "en": "Switch to floor",
+    "nl": "Schakel over naar verdieping",
+    "de": "Zu Etage wechseln"
   },
   "titleFormatted": {
-    "en": "Switch to [[floor]]"
+    "en": "Switch to [[floor]]",
+    "nl": "Schakel over naar [[floor]]",
+    "de": "Zu [[floor]] wechseln"
   },
   "hint": {
-    "en": "Switch the vacuum's active floor map. Only available on multi-floor devices."
+    "en": "Switch the vacuum's active floor map. Only available on multi-floor devices.",
+    "nl": "Wisselt de actieve verdiepingskaart van de stofzuiger. Alleen beschikbaar op apparaten met meerdere verdiepingen.",
+    "de": "Wechselt die aktive Etagenkarte des Saugroboters. Nur bei Geräten mit mehreren Etagen verfügbar."
   },
   "args": [
     {
@@ -18,10 +24,14 @@
       "type": "autocomplete",
       "name": "floor",
       "title": {
-        "en": "Floor"
+        "en": "Floor",
+        "nl": "Verdieping",
+        "de": "Etage"
       },
       "placeholder": {
-        "en": "Select a floor..."
+        "en": "Select a floor...",
+        "nl": "Kies een verdieping...",
+        "de": "Etage auswählen..."
       }
     }
   ]

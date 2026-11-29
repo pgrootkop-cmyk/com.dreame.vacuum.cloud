@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Vacuum !{{is|is not}} charging"
+    "en": "Vacuum !{{is|is not}} charging",
+    "nl": "Stofzuiger !{{is|is niet}} aan het opladen",
+    "de": "Saugroboter !{{lädt|lädt nicht}}"
   },
   "titleFormatted": {
-    "en": "Vacuum !{{is|is not}} charging"
+    "en": "Vacuum !{{is|is not}} charging",
+    "nl": "Stofzuiger !{{is|is niet}} aan het opladen",
+    "de": "Saugroboter !{{lädt|lädt nicht}}"
   },
   "hint": {
-    "en": "Check if the vacuum is currently charging"
+    "en": "Check if the vacuum is currently charging",
+    "nl": "Controleert of de stofzuiger op dit moment oplaadt",
+    "de": "Prüft, ob der Saugroboter gerade lädt"
   },
   "args": [
     {

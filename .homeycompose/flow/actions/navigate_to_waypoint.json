@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Navigate to waypoint"
+    "en": "Navigate to waypoint",
+    "nl": "Navigeer naar waypoint",
+    "de": "Zu Wegpunkt navigieren"
   },
   "titleFormatted": {
-    "en": "Navigate to [[waypoint]], then [[after_arrival]]"
+    "en": "Navigate to [[waypoint]], then [[after_arrival]]",
+    "nl": "Navigeer naar [[waypoint]], daarna [[after_arrival]]",
+    "de": "Zu [[waypoint]] navigieren, danach [[after_arrival]]"
   },
   "hint": {
-    "en": "Send the vacuum to a specific point on the map using a tiny zone clean. Configure waypoints in the app settings."
+    "en": "Send the vacuum to a specific point on the map using a tiny zone clean. Configure waypoints in the app settings.",
+    "nl": "Stuurt de stofzuiger naar een bepaald punt op de kaart met een heel kleine zoneschoonmaak. Stel waypoints in via de app-instellingen.",
+    "de": "Schickt den Saugroboter mit einer winzigen Zonenreinigung an einen bestimmten Punkt auf der Karte. Richte Wegpunkte in den App-Einstellungen ein."
   },
   "args": [
     {
@@ -18,26 +24,32 @@
       "type": "autocomplete",
       "name": "waypoint",
       "title": {
-        "en": "Waypoint"
+        "en": "Waypoint",
+        "nl": "Waypoint",
+        "de": "Wegpunkt"
       },
       "placeholder": {
-        "en": "Select a waypoint..."
+        "en": "Select a waypoint...",
+        "nl": "Kies een waypoint...",
+        "de": "Wegpunkt auswählen..."
       }
     },
     {
       "type": "dropdown",
       "name": "after_arrival",
       "title": {
-        "en": "After arrival"
+        "en": "After arrival",
+        "nl": "Na aankomst",
+        "de": "Nach der Ankunft"
       },
       "values": [
         {
           "id": "dock",
-          "title": { "en": "Return to dock" }
+          "title": { "en": "Return to dock", "nl": "Terugkeren naar basisstation", "de": "Zur Basisstation zurückkehren" }
         },
         {
           "id": "stop",
-          "title": { "en": "Stop in place" }
+          "title": { "en": "Stop in place", "nl": "Ter plekke stoppen", "de": "An Ort und Stelle anhalten" }
         }
       ]
     }

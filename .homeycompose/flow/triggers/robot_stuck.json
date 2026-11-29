@@ -1,19 +1,27 @@
 {
   "title": {
-    "en": "The robot is stuck"
+    "en": "The robot is stuck",
+    "nl": "De robot zit vast",
+    "de": "Der Roboter steckt fest"
   },
   "hint": {
-    "en": "Triggers when the vacuum gets stuck or blocked"
+    "en": "Triggers when the vacuum gets stuck or blocked",
+    "nl": "Wordt geactiveerd wanneer de stofzuiger vastloopt of geblokkeerd raakt",
+    "de": "Wird ausgelöst, wenn der Saugroboter feststeckt oder blockiert wird"
   },
   "tokens": [
     {
       "name": "error",
       "type": "string",
       "title": {
-        "en": "Error"
+        "en": "Error",
+        "nl": "Fout",
+        "de": "Fehler"
       },
       "example": {
-        "en": "Robot stuck"
+        "en": "Robot stuck",
+        "nl": "Robot zit vast",
+        "de": "Roboter steckt fest"
       }
     }
   ],

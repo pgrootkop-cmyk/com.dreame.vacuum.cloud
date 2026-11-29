@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Resume cleaning"
+    "en": "Resume cleaning",
+    "nl": "Hervat het schoonmaken",
+    "de": "Reinigung fortsetzen"
   },
   "titleFormatted": {
-    "en": "Resume cleaning"
+    "en": "Resume cleaning",
+    "nl": "Hervat het schoonmaken",
+    "de": "Reinigung fortsetzen"
   },
   "hint": {
-    "en": "Continue the paused cleaning task."
+    "en": "Continue the paused cleaning task.",
+    "nl": "Zet de gepauzeerde schoonmaaktaak voort.",
+    "de": "Setzt die pausierte Reinigung fort."
   },
   "highlight": true,
   "args": [

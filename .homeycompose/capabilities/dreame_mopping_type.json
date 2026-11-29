@@ -1,7 +1,9 @@
 {
   "type": "enum",
   "title": {
-    "en": "Mopping Type"
+    "en": "Mopping Type",
+    "nl": "Dweiltype",
+    "de": "Wischart"
   },
   "getable": true,
   "setable": true,
@@ -10,19 +12,25 @@
     {
       "id": "standard",
       "title": {
-        "en": "Daily"
+        "en": "Daily",
+        "nl": "Dagelijks",
+        "de": "Täglich"
       }
     },
     {
       "id": "quick",
       "title": {
-        "en": "Accurate"
+        "en": "Accurate",
+        "nl": "Nauwkeurig",
+        "de": "Präzise"
       }
     },
     {
       "id": "deep",
       "title": {
-        "en": "Deep"
+        "en": "Deep",
+        "nl": "Grondig",
+        "de": "Gründlich"
       }
     }
   ]

@@ -1,7 +1,7 @@
 {
   "type": "boolean",
-  "title": { "en": "Resume Cleaning" },
-  "hint": { "en": "Resume cleaning after recharge" },
+  "title": { "en": "Resume Cleaning", "nl": "Schoonmaken hervatten", "de": "Reinigung fortsetzen" },
+  "hint": { "en": "Resume cleaning after recharge", "nl": "Hervat het schoonmaken na het opladen", "de": "Reinigung nach dem Aufladen fortsetzen" },
   "getable": true,
   "setable": true,
   "uiComponent": "toggle",

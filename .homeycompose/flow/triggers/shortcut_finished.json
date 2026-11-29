@@ -1,19 +1,25 @@
 {
   "title": {
-    "en": "Shortcut finished"
+    "en": "Shortcut finished",
+    "nl": "Snelkoppeling voltooid",
+    "de": "Kurzbefehl abgeschlossen"
   },
   "titleFormatted": {
-    "en": "Shortcut [[shortcut]] finished"
+    "en": "Shortcut [[shortcut]] finished",
+    "nl": "Snelkoppeling [[shortcut]] voltooid",
+    "de": "Kurzbefehl [[shortcut]] abgeschlossen"
   },
   "hint": {
-    "en": "Triggers when a shortcut from the Dreame Home app finishes. Choose 'Any shortcut' to trigger for every shortcut."
+    "en": "Triggers when a shortcut from the Dreame Home app finishes. Choose 'Any shortcut' to trigger for every shortcut.",
+    "nl": "Wordt geactiveerd wanneer een snelkoppeling uit de Dreame Home-app klaar is. Kies 'Elke snelkoppeling' om voor elke snelkoppeling te activeren.",
+    "de": "Wird ausgelöst, wenn ein Kurzbefehl aus der Dreame-Home-App abgeschlossen ist. Wähle „Beliebiger Kurzbefehl“, um bei jedem Kurzbefehl auszulösen."
   },
   "tokens": [
     {
       "name": "shortcut",
       "type": "string",
-      "title": { "en": "Shortcut" },
-      "example": { "en": "Morning clean" }
+      "title": { "en": "Shortcut", "nl": "Snelkoppeling", "de": "Kurzbefehl" },
+      "example": { "en": "Morning clean", "nl": "Ochtendschoonmaak", "de": "Morgenreinigung" }
     }
   ],
   "args": [
@@ -26,10 +32,14 @@
       "type": "autocomplete",
       "name": "shortcut",
       "title": {
-        "en": "Shortcut"
+        "en": "Shortcut",
+        "nl": "Snelkoppeling",
+        "de": "Kurzbefehl"
       },
       "placeholder": {
-        "en": "Any shortcut"
+        "en": "Any shortcut",
+        "nl": "Elke snelkoppeling",
+        "de": "Beliebiger Kurzbefehl"
       }
     }
   ]

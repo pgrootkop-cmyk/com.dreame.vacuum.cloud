@@ -1,6 +1,6 @@
 {
   "type": "string",
-  "title": { "en": "Error" },
+  "title": { "en": "Error", "nl": "Fout", "de": "Fehler" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor"

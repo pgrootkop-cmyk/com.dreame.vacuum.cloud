@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Set CleanGenius cleaning method"
+    "en": "Set CleanGenius cleaning method",
+    "nl": "Stel de schoonmaakmethode van CleanGenius in",
+    "de": "CleanGenius-Reinigungsmethode einstellen"
   },
   "titleFormatted": {
-    "en": "Set CleanGenius method to [[method]]"
+    "en": "Set CleanGenius method to [[method]]",
+    "nl": "Stel de CleanGenius-methode in op [[method]]",
+    "de": "CleanGenius-Methode auf [[method]] einstellen"
   },
   "hint": {
-    "en": "Choose how CleanGenius cleans (only works when CleanGenius is on)"
+    "en": "Choose how CleanGenius cleans (only works when CleanGenius is on)",
+    "nl": "Kies hoe CleanGenius schoonmaakt (werkt alleen als CleanGenius aan staat)",
+    "de": "Wähle, wie CleanGenius reinigt (funktioniert nur, wenn CleanGenius eingeschaltet ist)"
   },
   "args": [
     {
@@ -18,19 +24,25 @@
       "type": "dropdown",
       "name": "method",
       "title": {
-        "en": "Method"
+        "en": "Method",
+        "nl": "Methode",
+        "de": "Methode"
       },
       "values": [
         {
           "id": "vacuum_and_mop",
           "title": {
-            "en": "Vacuum & Mop"
+            "en": "Vacuum & Mop",
+            "nl": "Stofzuigen en dweilen",
+            "de": "Staubsaugen und Wischen"
           }
         },
         {
           "id": "mop_after_vacuum",
           "title": {
-            "en": "Vacuum then Mop"
+            "en": "Vacuum then Mop",
+            "nl": "Dweilen na stofzuigen",
+            "de": "Wischen nach dem Saugen"
           }
         }
       ]

@@ -1,6 +1,6 @@
 {
   "type": "boolean",
-  "title": { "en": "Do Not Disturb" },
+  "title": { "en": "Do Not Disturb", "nl": "Niet storen", "de": "Nicht stören" },
   "getable": true,
   "setable": true,
   "uiComponent": "toggle"

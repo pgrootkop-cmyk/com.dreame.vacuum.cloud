@@ -1,6 +1,6 @@
 {
   "type": "boolean",
-  "title": { "en": "Max+ suction" },
+  "title": { "en": "Max+ suction", "nl": "Zuigkracht Max+", "de": "Saugleistung Max+" },
   "getable": true,
   "setable": true,
   "uiComponent": "toggle"

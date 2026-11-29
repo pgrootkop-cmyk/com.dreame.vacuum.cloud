@@ -1,12 +1,18 @@
 {
   "title": {
-    "en": "Is cleaning room..."
+    "en": "Is cleaning room...",
+    "nl": "Is kamer ... aan het schoonmaken",
+    "de": "Reinigt gerade Raum ..."
   },
   "titleFormatted": {
-    "en": "Is cleaning room [[room]]"
+    "en": "Is cleaning room [[room]]",
+    "nl": "Is [[room]] aan het schoonmaken",
+    "de": "Reinigt gerade [[room]]"
   },
   "hint": {
-    "en": "Check if the vacuum is currently cleaning a specific room"
+    "en": "Check if the vacuum is currently cleaning a specific room",
+    "nl": "Controleert of de stofzuiger op dit moment een bepaalde kamer schoonmaakt",
+    "de": "Prüft, ob der Saugroboter gerade einen bestimmten Raum reinigt"
   },
   "args": [
     {
@@ -18,10 +24,14 @@
       "type": "autocomplete",
       "name": "room",
       "title": {
-        "en": "Room"
+        "en": "Room",
+        "nl": "Kamer",
+        "de": "Raum"
       },
       "placeholder": {
-        "en": "Search rooms..."
+        "en": "Search rooms...",
+        "nl": "Zoek kamers...",
+        "de": "Räume suchen..."
       }
     }
   ]

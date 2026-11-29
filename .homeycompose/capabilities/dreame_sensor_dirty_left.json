@@ -1,10 +1,10 @@
 {
   "type": "number",
-  "title": { "en": "Sensor" },
+  "title": { "en": "Sensor", "nl": "Sensor", "de": "Sensor" },
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "units": { "en": "%" },
+  "units": { "en": "%", "nl": "%", "de": "%" },
   "min": 0,
   "max": 100,
   "insights": true

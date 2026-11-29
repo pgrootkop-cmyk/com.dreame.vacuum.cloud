@@ -1,6 +1,6 @@
 {
   "type": "boolean",
-  "title": { "en": "Off-peak charging" },
+  "title": { "en": "Off-peak charging", "nl": "Opladen in daluren", "de": "Laden in Niedertarifzeiten" },
   "getable": true,
   "setable": true,
   "uiComponent": "toggle"
