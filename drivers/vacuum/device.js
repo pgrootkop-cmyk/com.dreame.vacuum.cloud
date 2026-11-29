@@ -175,6 +175,7 @@ class DreameVacuumDevice extends Homey.Device {
     this._optimisticState = null; // { value, at }: state set by a start command
     this._errorTriggersSeeded = false;
     this._lastAuthRefreshAt = 0;
+    this._mapListKey = null; // object name + md5 of the last fully processed map list
     this._operationalState = null;
     this._session = new SessionTracker();
 
@@ -1500,6 +1501,7 @@ class DreameVacuumDevice extends Homey.Device {
     const buffer = await api.getMapData(this._did, filePath, model, this.getStoreValue('masterUid') || undefined);
     const raw = buffer.toString('utf8').trim();
     const full = mapKey ? `${raw},${mapKey}` : raw;
+    const previous = { mapId: this._currentMapId, raw: this.getStoreValue('mapRawBase64') };
     if (!this._processMap(full, { source: 'download' })) {
       this._warnOnce(`map-decode-${model}`, `[MAP] Could not decode the map of ${model} (key: ${mapKey ? 'yes' : 'no'}, iv: ${this._model.mapIv ? 'model' : 'none'})`);
       return;
@@ -1507,7 +1509,7 @@ class DreameVacuumDevice extends Homey.Device {
     await this.setStoreValue('mapObjectName', objectName).catch(this.error);
     await this.setStoreValue('mapRawBase64', full).catch(this.error);
     if (this.isMultiFloor() && this._mapCache && this._mapCache.mapId != null) {
-      await this._updateFloorFromMap(this._mapCache.mapId, objectName, full);
+      await this._updateFloorFromMap(this._mapCache.mapId, objectName, previous);
     }
   }
 
@@ -1545,10 +1547,30 @@ class DreameVacuumDevice extends Homey.Device {
     }
     const charger = decoded.charger || base.charger;
     this._chargerRoomId = charger ? MapCodec.segmentAtWorld(base, charger.x, charger.y, { radius: 10 }) : null;
-    const active = MapCodec.activeSegments(decoded);
-    if (active && active.length) this._activeSegments = active;
+    // A stored map (app start, floor switch) only has the last job's segments
+    if (source === 'download') this._noteActiveSegments(decoded);
     if (source === 'download') this.log(`[MAP] Map decoded: ${base.width}x${base.height}, ${rooms.length} rooms, saved map ${mapId ?? '-'} (frame ${frameMapId ?? '-'})`);
     return true;
+  }
+
+  /**
+   * Job rooms from the map's active segments ("sa"), only while a segment job runs: map data
+   * always carries the last active segments (Tasshack device.py:3242-3247).
+   */
+  _noteActiveSegments(map) {
+    if (!this._segmentCleaning()) {
+      this._activeSegments = null;
+      return;
+    }
+    const active = MapCodec.activeSegments(map);
+    if (active && active.length) this._activeSegments = active;
+  }
+
+  /** A segment (room) job runs (Tasshack segment_cleaning: task 3/8/13/17, device.py:9283-9294). */
+  _segmentCleaning() {
+    const task = num(this._val('4-7'));
+    if (task !== null) return C.SEGMENT_TASKS.has(task);
+    return num(this._val('4-1')) === C.STATUS.SEGMENT_CLEANING;
   }
 
   /** Live P/I frames from MQTT 6-1: robot position, current room, job rooms and progress. */
@@ -1566,8 +1588,7 @@ class DreameVacuumDevice extends Homey.Device {
       const room = base ? MapCodec.segmentAtWorld(base, frame.robot.x, frame.robot.y) : null;
       if (room != null) this._robotCurrentRoomId = room;
     }
-    const active = MapCodec.activeSegments(frame);
-    if (active && active.length) this._activeSegments = active;
+    this._noteActiveSegments(frame);
     const progress = MapCodec.progress(frame);
     if (progress && progress.completed && progress.completed.length) this._completedRooms = progress.completed;
     this._enqueue(() => this._commit());
@@ -2644,9 +2665,15 @@ class DreameVacuumDevice extends Homey.Device {
     await this._activateFloor(mapId); // only after the robot accepted the switch
   }
 
+  /**
+   * Make a floor the current one. The current floor's map lives in mapRawBase64 only; the
+   * floorMapRaw_<id> copies are for the other floors (viewing). The floor that stops being
+   * current keeps its last map as its copy.
+   */
   async _activateFloor(mapId) {
     const floor = this._floorMaps[mapId];
     if (!floor) return;
+    await this._keepFloorMap(this._currentMapId, mapId, this.getStoreValue('mapRawBase64'));
     this._currentMapId = mapId;
     this._rooms = floor.rooms || [];
     this._zones = this._floorZones[mapId] || [];
@@ -2659,9 +2686,16 @@ class DreameVacuumDevice extends Homey.Device {
     const raw = this.getStoreValue(`floorMapRaw_${mapId}`);
     if (raw) {
       await this.setStoreValue('mapRawBase64', raw);
+      await this.unsetStoreValue(`floorMapRaw_${mapId}`).catch(() => {});
       this._processMap(raw, { source: 'floor' });
     }
     await this._set('dreame_current_floor', floor.name);
+  }
+
+  /** The current floor changes from `fromId` to `toId`: store the outgoing floor's map copy. */
+  async _keepFloorMap(fromId, toId, raw) {
+    if (fromId == null || String(fromId) === String(toId) || !raw || !this._floorMaps[fromId]) return;
+    await this.setStoreValue(`floorMapRaw_${fromId}`, raw).catch(this.error);
   }
 
   async _probeMultiFloor() {
@@ -2703,35 +2737,52 @@ class DreameVacuumDevice extends Homey.Device {
     await this.setStoreValue('floorMigrated', true);
   }
 
+  /**
+   * MAP_LIST (6-8) names the saved-map list. It is only fetched when its object name or md5
+   * changed since the last complete fetch (Tasshack set_map_list_object_name, map.py:1610-1619),
+   * not on every map refresh.
+   */
   async _applyMapList(value) {
     if (!this.isMultiFloor()) return;
     let data;
     try { data = typeof value === 'string' ? JSON.parse(value) : value; } catch (_) { return; }
     const objectName = data && (data.object_name || data.obj_name);
-    if (objectName) await this._fetchMapList(objectName).catch(e => this._warn(`[FLOOR] Map list: ${e.message}`));
+    if (!objectName) return;
+    const listKey = `${objectName}|${data.md5 || ''}`;
+    if (listKey === this._mapListKey) return;
+    await this._fetchMapList(objectName, listKey).catch(e => this._warn(`[FLOOR] Map list: ${e.message}`));
   }
 
-  async _updateFloorFromMap(mapId, objectName, full) {
+  async _updateFloorFromMap(mapId, objectName, previous = {}) {
     if (!this._floorMaps[mapId]) {
       // Only the robot's saved-map list defines floors: refresh it instead of inventing one
       if (Date.now() - (this._lastMapListRefresh || 0) > MAP_LIST_REFRESH_MIN_MS) {
         this._lastMapListRefresh = Date.now();
         this.log(`[FLOOR] Saved map ${mapId} is not a known floor; refreshing the map list`);
+        this._mapListKey = null; // fetch it even when 6-8 did not change
         this._probeMultiFloor().catch(e => this._warn(`[FLOOR] Map list refresh failed: ${e.message}`));
       }
       return;
     }
     if (this._rooms.length) this._floorMaps[mapId].rooms = this._rooms;
     this._floorMaps[mapId].mapObjectName = objectName;
+    // The robot changed floors: the old floor keeps its last map for viewing
+    if (previous.mapId != null) await this._keepFloorMap(previous.mapId, mapId, previous.raw);
+    // The current floor's map is mapRawBase64 only (versions before 1.1 stored it twice)
+    if (this.getStoreValue(`floorMapRaw_${mapId}`)) await this.unsetStoreValue(`floorMapRaw_${mapId}`).catch(() => {});
     this._currentMapId = mapId;
     await this.setStoreValue('currentMapId', mapId);
     await this.setStoreValue('floorMaps', this._floorMaps);
-    await this.setStoreValue(`floorMapRaw_${mapId}`, full).catch(this.error);
     await this._set('dreame_current_floor', this._floorMaps[mapId].name);
   }
 
-  /** Floors from the saved-map list. Never deletes floors on an empty/undecodable list (07a F10). */
-  async _fetchMapList(objectName) {
+  /**
+   * Floors from the saved-map list. Never deletes floors on an empty/undecodable list (07a F10),
+   * nor when a saved map could not be downloaded or decoded this time.
+   * @param {string} objectName
+   * @param {string} [listKey] object name + md5; remembered after a complete fetch
+   */
+  async _fetchMapList(objectName, listKey = null) {
     const api = this._getApi();
     const model = this.getStoreValue('model') || '';
     const buffer = await api.getMapData(this._did, objectName, model, this.getStoreValue('masterUid') || undefined);
@@ -2739,6 +2790,7 @@ class DreameVacuumDevice extends Homey.Device {
     const saved = Array.isArray(json.mapstr) ? json.mapstr : [];
     const lang = this._getLanguage();
     const discovered = new Map();
+    let incomplete = false;
     for (const entry of saved) {
       if (!entry) continue;
       if (!entry.map && json.server === 1 && entry.rismobj) {
@@ -2749,15 +2801,25 @@ class DreameVacuumDevice extends Homey.Device {
           entry.map = key ? `${buf.toString('utf8').trim()},${key}` : buf.toString('utf8').trim();
         } catch (e) {
           this._warn(`[FLOOR] Saved map download failed: ${e.message}`);
+          incomplete = true;
           continue;
         }
       }
-      if (!entry.map) continue;
+      if (!entry.map) {
+        if (entry.rismobj) incomplete = true;
+        continue;
+      }
       const decoded = MapCodec.decode(entry.map, this._mapOptions());
-      if (!decoded) continue;
+      if (!decoded) {
+        incomplete = true;
+        continue;
+      }
       const base = MapCodec.decodeSaved(decoded, this._mapOptions()) || decoded;
       const mapId = MapCodec.extractMapId(decoded) ?? MapCodec.extractMapId(base);
-      if (mapId == null) continue;
+      if (mapId == null) {
+        incomplete = true;
+        continue;
+      }
       discovered.set(mapId, {
         name: (entry.name && String(entry.name).trim()) || null,
         rooms: MapCodec.extractRooms(base, { lang }),
@@ -2785,12 +2847,14 @@ class DreameVacuumDevice extends Homey.Device {
         if (d.rooms.length && JSON.stringify(d.rooms) !== JSON.stringify(existing.rooms)) { existing.rooms = d.rooms; changed = true; }
         if (d.mapobj && !existing.mapObjectName) { existing.mapObjectName = d.mapobj; changed = true; }
       }
-      await this.setStoreValue(`floorMapRaw_${mapId}`, d.raw).catch(this.error);
+      // The current floor's map is mapRawBase64; the copies are for viewing the other floors
+      if (String(mapId) !== String(this._currentMapId)) await this.setStoreValue(`floorMapRaw_${mapId}`, d.raw).catch(this.error);
       if (!this._floorZones[mapId]) this._floorZones[mapId] = [];
       if (!this._floorWaypoints[mapId]) this._floorWaypoints[mapId] = [];
     }
-    // Remove floors that are absent from a list that decoded completely (their zones are kept)
-    if (discovered.size === saved.filter(e => e && e.map).length) {
+    // Remove floors that are absent from a list that decoded completely (their zones are kept).
+    // Entries count with an inline map or a server object, so a failed download is no deletion.
+    if (!incomplete && discovered.size === saved.filter(e => e && (e.map || e.rismobj)).length) {
       for (const id of Object.keys(this._floorMaps)) {
         if (!discovered.has(Number(id))) {
           delete this._floorMaps[id];
@@ -2809,6 +2873,7 @@ class DreameVacuumDevice extends Homey.Device {
     } else if (this._currentMapId != null && this._floorMaps[this._currentMapId]) {
       await this._set('dreame_current_floor', this._floorMaps[this._currentMapId].name);
     }
+    if (!incomplete && listKey) this._mapListKey = listKey;
   }
 
   // ════════════════════════════════════════════════════════════════════════
