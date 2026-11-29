@@ -139,6 +139,52 @@ test('error override away from the dock only', () => {
   assert.strictEqual(S.deriveOperationalState({ state: 13, hasError: true, chargingStatus: 3 }), 'charging');
 });
 
+test('IDLE with a started task is the paused operational state (review #14)', () => {
+  assert.strictEqual(S.deriveOperationalState({ state: 2, taskStatus: 6, status: 1 }), 'paused');
+  assert.strictEqual(S.deriveOperationalState({ state: 2, taskStatus: null, status: 18 }), 'paused');
+  assert.strictEqual(S.deriveOperationalState({ state: 2, taskStatus: 0, status: 0 }), 'idle');
+  assert.strictEqual(S.deriveOperationalState({ state: 2, taskStatus: 11, status: 0 }), 'idle'); // docking paused is no task
+});
+
+test('job flags mirror Tasshack start / resume predicates (review #6, #22)', () => {
+  const flags = snap => S.jobFlags({ selfWashBase: true, ...snap });
+  // Paused room clean
+  const paused = flags({ state: 3, status: 1, taskStatus: 8, chargingStatus: 2 });
+  assert.strictEqual(paused.paused, true);
+  assert.strictEqual(paused.resumable, true);
+  // Docked and done: nothing to resume
+  const idle = flags({ state: 13, status: 6, taskStatus: 0, chargingStatus: 3, selfWashStatus: 0 });
+  assert.strictEqual(idle.resumable, false);
+  assert.strictEqual(idle.docked, true);
+  // Return to wash paused (4-25 = 3, 6 or 7 with STATE or STATUS paused)
+  for (const sw of [3, 6, 7]) {
+    assert.strictEqual(flags({ state: 3, status: 18, taskStatus: 3, selfWashStatus: sw, chargingStatus: 2 }).returningToWashPaused, true);
+    assert.strictEqual(flags({ state: 10, status: 1, taskStatus: 3, selfWashStatus: sw, chargingStatus: 2 }).returningToWashPaused, true);
+  }
+  assert.strictEqual(flags({ state: 10, status: 3, taskStatus: 3, selfWashStatus: 3, chargingStatus: 2 }).returningToWashPaused, false);
+  // Washing paused at the dock (4-25 = 4), in the middle of a job (task 31-33) or not
+  const midJob = flags({ state: 21, status: 6, taskStatus: 31, selfWashStatus: 4, chargingStatus: 1, battery: 60 });
+  assert.strictEqual(midJob.washingPaused, true);
+  assert.strictEqual(midJob.midJobWashPaused, true);
+  assert.strictEqual(flags({ state: 21, status: 6, taskStatus: 0, selfWashStatus: 4, chargingStatus: 1 }).midJobWashPaused, false);
+  // No self-wash base: 4-25 is ignored
+  assert.strictEqual(S.jobFlags({ selfWashBase: false, selfWashStatus: 4 }).washingPaused, false);
+  // Return to the dock paused is a docking-paused task away from the dock
+  const retPaused = flags({ state: 3, status: 1, taskStatus: 17, chargingStatus: 2 });
+  assert.strictEqual(retPaused.returningPaused, true);
+  assert.strictEqual(retPaused.resumable, true);
+  assert.strictEqual(flags({ state: 13, status: 6, taskStatus: 17, chargingStatus: 1 }).returningPaused, false); // docked
+  // Return to auto-empty paused
+  assert.strictEqual(flags({ state: 3, status: 1, taskStatus: 0, chargingStatus: 2, autoEmptyStatus: 3 }).returningToEmptyPaused, true);
+  // Fast mapping paused (resumed with START_CUSTOM 21, not START)
+  assert.strictEqual(flags({ state: 3, status: 1, taskStatus: 5 }).fastMappingPaused, true);
+  // A started task at the dock that is not charging (STATUS CHARGING reads as IDLE) is paused
+  assert.strictEqual(flags({ state: 6, status: 6, taskStatus: 3, chargingStatus: 3 }).paused, true);
+  assert.strictEqual(flags({ state: 6, status: 6, taskStatus: 3, chargingStatus: 1, battery: 40 }).paused, false);
+  // An unknown task status is not a started task (Tasshack's UNKNOWN would be)
+  assert.strictEqual(flags({ state: 2, status: 0, taskStatus: null, chargingStatus: 2 }).resumable, false);
+});
+
 test('washing paused (21) is a paused job at the dock, not washing (Tasshack vacuum.py)', () => {
   assert.strictEqual(S.deriveOperationalState({ state: 21 }), 'paused');
   assert.strictEqual(S.deriveHomeyState({ state: 21 }), 'docked');
