@@ -2,46 +2,61 @@
 <html>
 <head></head>
 <body>
-  <form class="homey-form">
+  <form class="homey-form" onsubmit="return false;">
+    <p class="homey-subtitle" id="hint"></p>
     <fieldset class="homey-form-fieldset">
-      <legend class="homey-form-legend">Dreame Home Region</legend>
+      <legend class="homey-form-legend" id="account-legend"></legend>
       <div class="homey-form-group">
-        <label class="homey-form-label" for="region">Region selected during Dreame Home signup</label>
+        <label class="homey-form-label" for="username" id="username-label"></label>
+        <input class="homey-form-input" type="email" id="username" placeholder="you@example.com"
+               inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" />
+      </div>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="password" id="password-label"></label>
+        <input class="homey-form-input" type="password" id="password" autocomplete="current-password" />
+      </div>
+    </fieldset>
+    <fieldset class="homey-form-fieldset">
+      <legend class="homey-form-legend" id="region-legend"></legend>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="region" id="region-label"></label>
         <select class="homey-form-select" id="region">
-          <option value="eu" selected>Europe</option>
-          <option value="cn">China</option>
-          <option value="de">Germany (EU)</option>
-          <option value="us">United States</option>
-          <option value="sg">Singapore</option>
-          <option value="sg">Australia / Oceania (Singapore server)</option>
-          <option value="kr">South Korea</option>
-          <option value="ru">Russia</option>
+          <option value="auto" selected data-i18n="pair.login.region_auto"></option>
+          <option value="eu" data-i18n="pair.login.region_eu"></option>
+          <option value="us" data-i18n="pair.login.region_us"></option>
+          <option value="sg" data-i18n="pair.login.region_sg"></option>
+          <option value="cn" data-i18n="pair.login.region_cn"></option>
+          <option value="ru" data-i18n="pair.login.region_ru"></option>
+          <option value="kr" data-i18n="pair.login.region_kr"></option>
         </select>
       </div>
     </fieldset>
-    <fieldset class="homey-form-fieldset">
-      <legend class="homey-form-legend">Dreame Account</legend>
-      <div class="homey-form-group">
-        <label class="homey-form-label" for="username">Email</label>
-        <input class="homey-form-input" type="text" id="username" placeholder="you@example.com" inputmode="email" autocomplete="email" />
-      </div>
-      <div class="homey-form-group">
-        <label class="homey-form-label" for="password">Password</label>
-        <input class="homey-form-input" type="password" id="password" placeholder="Password" autocomplete="current-password" />
-      </div>
-    </fieldset>
-    <button class="homey-button-primary-full" id="submit" type="button">Log in</button>
+    <button class="homey-button-primary-full" id="submit" type="button"></button>
   </form>
   <script>
-    var btn = document.getElementById('submit');
+    function t(key) { return Homey.__(key); }
+    function setText(id, key) { document.getElementById(id).textContent = t(key); }
 
+    setText('hint', 'pair.login.hint');
+    setText('account-legend', 'pair.login.account');
+    setText('username-label', 'pair.login.email');
+    setText('password-label', 'pair.login.password');
+    setText('region-legend', 'pair.login.region');
+    setText('region-label', 'pair.login.region_label');
+    setText('submit', 'pair.login.submit');
+    document.getElementById('password').placeholder = t('pair.login.password');
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+
+    var btn = document.getElementById('submit');
     btn.addEventListener('click', function () {
       var username = document.getElementById('username').value.trim();
       var password = document.getElementById('password').value;
       var region = document.getElementById('region').value;
 
       if (!username || !password) {
-        Homey.alert('Please enter your email and password.');
+        Homey.alert(t('pair.login.missing'));
         return;
       }
 
@@ -55,7 +70,7 @@
         .catch(function (err) {
           btn.classList.remove('is-loading');
           btn.disabled = false;
-          Homey.alert(err.message || 'Login failed');
+          Homey.alert((err && err.message) || t('pair.login.failed'));
         });
     });
   </script>

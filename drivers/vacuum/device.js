@@ -3,6 +3,7 @@
 const Homey = require('homey');
 const zlib = require('zlib');
 const crypto = require('crypto');
+const DreameApi = require('../../lib/DreameApi');
 const DreameMqtt = require('../../lib/DreameMqtt');
 
 // SIID/PIID property constants
@@ -505,7 +506,6 @@ const POLL_IDLE = 60000;       // MQTT connected + idle (safety net)
 const MQTT_STALE_MS = 120000;  // If no MQTT message for 2min during cleaning, fall back to fast poll
 const MAP_REFRESH_INTERVAL = 600000; // 10min — periodic map refresh via HTTP when MQTT is down
 const MQTT_RESTART_DELAY = 1800000;  // 30min — full MQTT restart after giving up
-const TOKEN_REFRESH_MARGIN = 100;    // seconds before expiry to proactively refresh (matches ioBroker)
 
 // Segment/room type names from Dreame protocol, localized
 const SEGMENT_TYPE_NAMES = {
@@ -1004,6 +1004,13 @@ class DreameVacuumDevice extends Homey.Device {
     // values are used when the cloud is unreachable
     await this._fetchDeviceInfo();
 
+    // The server region belongs to the account (app setting): mirror it in the device setting
+    // (also migrates the removed 'de' option)
+    const appRegion = this.homey.app.getRegion();
+    if (this.getSetting('country') !== appRegion) {
+      await this.setSettings({ country: appRegion }).catch(this.error);
+    }
+
     // Start polling (HTTP as primary on Cloud, fallback on Local)
     this.restartPolling();
 
@@ -1083,11 +1090,9 @@ class DreameVacuumDevice extends Homey.Device {
         return;
       }
 
-      // Ensure we have a valid token and uid
-      if (!api.accessToken || !api.uid) {
-        await api.login();
-        this.homey.app.saveUid(api.uid);
-      }
+      // Ensure a valid token (refresh first, password login only when needed) and a uid
+      await api.ensureSession();
+      if (!api.uid) await api.login();
 
       const uid = api.uid;
       // Topic country = the region the user selected (as Tasshack and the Dreame app do); the
@@ -1181,9 +1186,7 @@ class DreameVacuumDevice extends Homey.Device {
         country,
         region,
       });
-
-      // Start proactive token refresh to prevent auth expiry
-      this._startTokenRefreshTimer();
+      // Token renewal is handled app-wide (app._scheduleTokenRefresh)
     } catch (e) {
       this.error('[MQTT] Connect error:', e.message);
       this._diagError(e, { context: 'mqtt_connect' });
@@ -1226,59 +1229,36 @@ class DreameVacuumDevice extends Homey.Device {
   }
 
   /**
-   * Start proactive token refresh timer.
-   * Refreshes token before expiry to prevent auth failures on MQTT and API.
-   * Matches ioBroker pattern: setInterval((expires_in - 100) * 1000).
+   * The cloud rejected the account credentials (app-wide). Stop hammering the cloud and show
+   * the reason; polls fail fast (no network) while the API's auth latch is set.
    */
-  _startTokenRefreshTimer() {
-    this._stopTokenRefreshTimer();
-    const api = this.homey.app.getApi();
-    if (!api || !api.tokenExpiry) return;
-
-    const msUntilRefresh = api.tokenExpiry - Date.now() - (TOKEN_REFRESH_MARGIN * 1000);
-    const delay = Math.max(msUntilRefresh, 60000); // At least 1 minute
-    this._diag(`[TOKEN] Proactive refresh scheduled in ${Math.round(delay / 1000)}s`, null, 'debug');
-
-    this._tokenRefreshTimer = this.homey.setTimeout(async () => {
-      this._tokenRefreshTimer = null;
-      try {
-        const currentApi = this.homey.app.getApi();
-        if (!currentApi) return;
-        this._diag('[TOKEN] Proactive refresh triggered', null, 'debug');
-        await currentApi.refreshAccessToken();
-        this.homey.app.saveUid(currentApi.uid);
-        // MQTT gets new token via onTokenUpdate → updateToken
-        // Schedule next refresh
-        this._startTokenRefreshTimer();
-      } catch (e) {
-        this.error('[TOKEN] Proactive refresh failed:', e.message);
-        // Retry in 5 minutes
-        this._tokenRefreshTimer = this.homey.setTimeout(() => {
-          this._tokenRefreshTimer = null;
-          this._startTokenRefreshTimer();
-        }, 300000);
-      }
-    }, delay);
+  onAuthFailure(err) {
+    this._cancelMqttRetryTimer();
+    this._cancelMqttRestartTimer();
+    const mqttClient = this.homey.app.getMqtt(this._did);
+    if (mqttClient) mqttClient.disconnect();
+    this.setUnavailable(`${err.message} Use Repair to sign in again.`).catch(this.error);
   }
 
-  _stopTokenRefreshTimer() {
-    if (this._tokenRefreshTimer) {
-      this.homey.clearTimeout(this._tokenRefreshTimer);
-      this._tokenRefreshTimer = null;
-    }
+  /** New credentials / region (repair, region setting): reconnect everything. */
+  onCredentialsChanged() {
+    if (this._deleted) return;
+    this.setSettings({ country: this.homey.app.getRegion() }).catch(() => {});
+    this.setAvailable().catch(this.error);
+    this._restartMqtt().catch(e => this.error('[MQTT] Restart after credentials change failed:', e.message));
+    this.restartPolling();
   }
 
   /**
-   * Full MQTT restart: fresh login, new connection from scratch.
+   * Full MQTT restart: fresh token, device info and a new connection.
    */
   async _restartMqtt() {
     try {
       const api = this.homey.app.getApi();
       if (!api) return;
 
-      // Fresh login to get new tokens
-      await api.login();
-      this.homey.app.saveUid(api.uid);
+      // Fresh token (refresh first; falls back to one password login when rejected)
+      await api.refreshAccessToken();
 
       // Re-fetch bindDomain in case it changed
       await this._fetchDeviceInfo();
@@ -1323,9 +1303,9 @@ class DreameVacuumDevice extends Homey.Device {
     try {
       const api = this.homey.app.getApi();
       if (!api) return;
-      await api.login();
-      this.homey.app.saveUid(api.uid);
-      // updateToken triggers reconnect with fresh credentials
+      // A refreshed token reaches every MQTT client via app onTokenUpdate -> updateToken,
+      // which reconnects a disconnected client
+      await api.refreshAccessToken();
       const mqttClient = this.homey.app.getMqtt(this._did);
       mqttClient.updateToken(api.accessToken);
     } catch (e) {
@@ -2188,10 +2168,8 @@ class DreameVacuumDevice extends Homey.Device {
       if (!api) {
         return;
       }
-
-      if (!api.accessToken) {
-        await api.login();
-      }
+      // Credentials rejected: don't poll (the device shows the reason; Repair clears it)
+      if (api.authFailure) return;
 
       const props = [
         PROP.STATE,
@@ -2341,8 +2319,9 @@ class DreameVacuumDevice extends Homey.Device {
     } catch (err) {
       this.error('Poll failed:', err.message);
 
-      if (err.message.includes('401') || err.message.includes('Authentication') || err.message.includes('Login failed')) {
-        await this.setUnavailable('Authentication failed. Use Repair to reconnect.');
+      // Only a rejected login makes the device unavailable; a cloud outage does not
+      if (err instanceof DreameApi.DreameAuthError) {
+        await this.setUnavailable(`${err.message} Use Repair to sign in again.`).catch(this.error);
       }
     }
   }
@@ -3680,15 +3659,10 @@ class DreameVacuumDevice extends Homey.Device {
   }
 
   async onSettings({ oldSettings, newSettings, changedKeys }) {
-    if (changedKeys.includes('poll_interval') || changedKeys.includes('adaptive_polling')) {
-      this.restartPolling();
-    }
-
     if (changedKeys.includes('country')) {
-      const api = this.homey.app.getApi();
-      if (api) {
-        api.country = newSettings.country;
-      }
+      // The region belongs to the account: log in on the new region and reconnect every
+      // vacuum. A failed login rejects the change (Homey shows the message).
+      await this.homey.app.changeRegion(newSettings.country);
     }
 
     if (changedKeys.includes('multi_floor_enabled') && newSettings.multi_floor_enabled && this._multiFloor) {
@@ -3699,8 +3673,8 @@ class DreameVacuumDevice extends Homey.Device {
 
   onDeleted() {
     this.stopPolling();
+    this._deleted = true;
     this._stopMapRefreshTimer();
-    this._stopTokenRefreshTimer();
     this._cancelMqttRetryTimer();
     this._cancelMqttRestartTimer();
     if (this._mapResponseTimeout) {

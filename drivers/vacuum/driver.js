@@ -500,73 +500,93 @@ class DreameVacuumDriver extends Homey.Driver {
     // --- Cleaning finished trigger (no args to filter) ---
   }
 
+  /**
+   * Log in, detecting the server region when asked. Only an "unknown e-mail" answer moves on to
+   * the next region: a wrong password stops immediately, so automatic detection never burns the
+   * 5 attempts before Dreame's 15-minute lock. A region where the login works but that has no
+   * vacuums is skipped in favour of one that has (EU/US/SG accounts are shared, devices are not).
+   * @returns {Promise<{ api: DreameApi, region: string, vacuums: object[] }>}
+   */
+  async _loginAndDiscover(username, password, region) {
+    const order = region === 'auto'
+      ? DreameApi.REGIONS
+      : [DreameApi.normalizeRegion(region)];
+    let firstLogin = null;
+    let lastError = null;
+
+    for (const r of order) {
+      const api = new DreameApi({ username, password, country: r });
+      api.logger = (...args) => this.log(...args);
+      try {
+        await api.login({ force: true });
+      } catch (err) {
+        lastError = err;
+        this.log('Pairing: login failed', { region: r, kind: err.kind, status: err.status });
+        if (err instanceof DreameApi.DreameAuthError && err.kind === 'unknown_user' && order.length > 1) continue;
+        throw err;
+      }
+      let vacuums = [];
+      try {
+        vacuums = (await api.getDevices()).filter(d => d.model && d.model.startsWith('dreame.vacuum.'));
+      } catch (err) {
+        lastError = err;
+        this.log('Pairing: device list failed', { region: r, error: err.message });
+      }
+      this.log('Pairing: login ok', { region: r, vacuums: vacuums.length, models: vacuums.map(v => v.model) });
+      if (vacuums.length > 0) return { api, region: r, vacuums };
+      if (!firstLogin) firstLogin = { api, region: r, vacuums: [] };
+    }
+    if (firstLogin) return firstLogin;
+    throw lastError || new Error('Login failed');
+  }
+
+  /** Homey supports one Dreame account; refuse to silently re-point existing devices. */
+  _assertSameAccount(api, username) {
+    if (this.getDevices().length === 0) return;
+    const storedUid = this.homey.settings.get('uid');
+    const storedUser = String(this.homey.settings.get('username') || '').trim().toLowerCase();
+    const sameUid = storedUid && api.uid && String(storedUid) === String(api.uid);
+    const sameUser = storedUser && storedUser === String(username).trim().toLowerCase();
+    if (sameUid || (!storedUid && sameUser) || (!storedUid && !storedUser)) return;
+    throw new Error('This is a different Dreame account than the one your other vacuums use. Homey can use one Dreame account at a time: log in with the same account, or remove the other vacuums first.');
+  }
+
   async onPair(session) {
-    let api = null;
-    let country = 'eu';
+    let pairing = null;
 
     session.setHandler('login', async (data) => {
-      const username = data.username;
-      const password = data.password;
-      country = data.region || 'eu';
+      const username = String((data && data.username) || '').trim();
+      const password = (data && data.password) || '';
+      const region = (data && data.region) || 'auto';
+      if (!username || !password) throw new Error('Please enter your e-mail address and password.');
 
-      api = new DreameApi({ username, password, country });
-
-      try {
-        const result = await api.login();
-        this.homey.app.setCredentials(username, password, country);
-        if (result.refresh_token) {
-          this.homey.app.saveRefreshToken(result.refresh_token);
-        }
-        if (result.uid) {
-          this.homey.app.saveUid(result.uid);
-        }
-        this.log('Pairing: login success', { region: country });
-        return true;
-      } catch (err) {
-        this.error('Login failed:', err.message);
-        this.log('Pairing: login failed', { region: country, error: err.message });
-        throw new Error(`Login failed: ${err.message}`);
-      }
+      pairing = await this._loginAndDiscover(username, password, region);
+      this._assertSameAccount(pairing.api, username);
+      this.homey.app.useSession(pairing.api, { username, password, country: pairing.region });
+      this.log('Pairing: logged in', { region: pairing.region });
+      return true;
     });
 
     session.setHandler('list_devices', async () => {
-      if (!api) {
-        api = this.homey.app.getApi();
+      if (!pairing) throw new Error('Please log in first.');
+      const { region, vacuums } = pairing;
+      if (vacuums.length === 0) {
+        throw new Error(`No robot vacuums found in this Dreame account on the ${region.toUpperCase()} server. If your vacuum shows up in the Dreame Home app, go back and choose "Detect automatically" or another region.`);
       }
-      if (!api) {
-        this.log('Pairing: list_devices called without API', { region: country }, 'warning');
-        throw new Error('Not logged in');
-      }
-
-      try {
-        const devices = await api.getDevices();
-        const vacuums = devices
-          .filter(d => d.model && d.model.startsWith('dreame.vacuum.'))
-          .map(device => ({
-            name: device.customName || device.name || 'Dreame Vacuum',
-            data: {
-              id: device.did,
-            },
-            store: {
-              model: device.model,
-              bindDomain: device.bindDomain || '',
-              masterUid: device.uid || '',
-            },
-          }));
-
-        this.log('Pairing: devices discovered', {
-          region: country,
-          totalDevices: devices.length,
-          vacuums: vacuums.length,
-          models: vacuums.map(v => v.store.model),
-        });
-
-        return vacuums;
-      } catch (err) {
-        this.error('Failed to list devices:', err.message);
-        this.log('Pairing: device discovery failed', { region: country, error: err.message }, 'error');
-        throw new Error('Failed to list devices. Please try again.');
-      }
+      const existing = new Set(this.getDevices().map(d => String(d.getData().id)));
+      return vacuums
+        .filter(d => !existing.has(String(d.did)))
+        .map(d => ({
+          name: d.customName || (d.deviceInfo && d.deviceInfo.displayName) || d.name || 'Dreame Vacuum',
+          data: { id: String(d.did) },
+          store: {
+            model: d.model,
+            bindDomain: d.bindDomain || '',
+            masterUid: d.masterUid ? String(d.masterUid) : '',
+            firmwareVersion: d.ver ? String(d.ver) : '',
+          },
+          settings: { country: region },
+        }));
     });
   }
 
@@ -865,36 +885,27 @@ class DreameVacuumDriver extends Homey.Driver {
 
   async onRepair(session, device) {
     session.setHandler('login', async (data) => {
-      const username = data.username;
-      const password = data.password;
-      const country = this.homey.settings.get('country') || 'eu';
+      const username = String((data && data.username) || '').trim();
+      const password = (data && data.password) || '';
+      if (!username || !password) throw new Error('Please enter your e-mail address and password.');
 
-      const api = new DreameApi({ username, password, country });
-
+      // Try the stored region first; an "unknown e-mail" answer falls back to detection
+      let result;
       try {
-        const result = await api.login();
-        this.homey.app.setCredentials(username, password, country);
-        if (result.refresh_token) {
-          this.homey.app.saveRefreshToken(result.refresh_token);
-        }
-        if (result.uid) {
-          this.homey.app.saveUid(result.uid);
-        }
-
-        // Re-enable all devices for this driver
-        const devices = this.getDevices();
-        for (const d of devices) {
-          await d.setAvailable();
-          d.restartPolling();
-        }
-
-        this.log('Repair: login success', { region: country });
-        return true;
+        result = await this._loginAndDiscover(username, password, this.homey.app.getRegion());
       } catch (err) {
-        this.error('Repair login failed:', err.message);
-        this.log('Repair: login failed', { region: country, error: err.message }, 'error');
-        throw new Error('Login failed. Check your credentials.');
+        if (!(err instanceof DreameApi.DreameAuthError && err.kind === 'unknown_user')) throw err;
+        result = await this._loginAndDiscover(username, password, 'auto');
       }
+
+      const did = String(device.getData().id);
+      if (result.vacuums.length > 0 && !result.vacuums.some(v => String(v.did) === did)) {
+        throw new Error('This vacuum is not in that Dreame account. Log in with the account the vacuum was added with.');
+      }
+      this.homey.app.useSession(result.api, { username, password, country: result.region });
+      this.homey.app.notifyCredentialsChanged();
+      this.log('Repair: logged in', { region: result.region });
+      return true;
     });
   }
 
