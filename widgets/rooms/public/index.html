@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; }
+    body {
+      color: var(--homey-text-color, #1b1b1f);
+      -webkit-tap-highlight-color: transparent;
+    }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:disabled { cursor: default; }
+    button:focus-visible { outline: 2px solid var(--homey-color-blue, #0a84ff); outline-offset: 2px; }
+
+    /* ── Header ── */
+    .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .head-text { min-width: 0; flex: 1; }
+    .title {
+      font-size: var(--homey-font-size-default, 17px);
+      line-height: var(--homey-line-height-default, 24px);
+      font-weight: var(--homey-font-weight-bold, 700);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .status {
+      display: flex; align-items: center; gap: 6px;
+      font-size: var(--homey-font-size-small, 14px);
+      line-height: var(--homey-line-height-small, 20px);
+      color: var(--homey-text-color-light, #85858c);
+      min-width: 0;
+    }
+    .status-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .status.warn .status-text { color: var(--homey-text-color-orange, #c76c00); }
+    .status.bad .status-text { color: var(--homey-text-color-red, #d70015); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--homey-color-mono-300, #b4b4bb); }
+    .status-dot.active { background: var(--homey-color-green, #30d158); }
+    .status-dot.charging, .status-dot.paused { background: var(--homey-color-orange, #ff9f0a); }
+    .status-dot.docked { background: var(--homey-color-blue, #0a84ff); }
+    .status-dot.bad { background: var(--homey-color-red, #ff453a); }
+    .battery {
+      display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+      padding: 3px 9px 3px 7px;
+      border-radius: 999px;
+      background: var(--homey-color-mono-050, #f4f4f7);
+      font-size: var(--homey-font-size-small, 14px);
+      line-height: var(--homey-line-height-small, 20px);
+      font-weight: var(--homey-font-weight-medium, 500);
+      font-variant-numeric: tabular-nums;
+    }
+    .battery svg { width: 22px; height: 11px; display: block; }
+    .battery.low { color: var(--homey-text-color-red, #d70015); }
+    .battery.charging svg { color: var(--homey-color-green, #30d158); }
+
+    /* ── Floors (tabs) ── */
+    .tabs {
+      display: flex; gap: 2px; margin-top: 12px; padding: 2px;
+      border-radius: 10px;
+      background: var(--homey-color-mono-050, #f4f4f7);
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 1 0 auto; min-height: 32px; padding: 0 12px;
+      border: 0; border-radius: 8px; background: transparent;
+      font-size: var(--homey-font-size-small, 14px);
+      font-weight: var(--homey-font-weight-medium, 500);
+      color: var(--homey-text-color-light, #85858c);
+      white-space: nowrap;
+    }
+    .tab[aria-selected="true"] {
+      background: var(--homey-color-mono-000, #fff);
+      color: var(--homey-text-color, #1b1b1f);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+    .tab-current::after {
+      content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%;
+      background: var(--homey-color-green, #30d158); vertical-align: 1px;
+    }
+
+    /* ── Modes ── */
+    .modes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .mode {
+      min-height: 32px; padding: 0 12px;
+      border-radius: 16px;
+      border: 1px solid var(--homey-line-color, rgba(0, 0, 0, 0.12));
+      background: transparent;
+      font-size: var(--homey-font-size-small, 14px);
+      line-height: 18px;
+    }
+    .mode[aria-checked="true"] {
+      border-color: var(--homey-color-blue, #0a84ff);
+      background: var(--homey-color-blue, #0a84ff);
+      color: var(--homey-text-color-white, #fff);
+    }
+
+    /* ── Rooms ── */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip {
+      display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center;
+      max-width: 100%; min-height: 40px; padding: 6px 14px;
+      border: 0; border-radius: 12px;
+      background: var(--homey-color-mono-050, #f4f4f7);
+      text-align: left;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .chip:active:not(:disabled) { transform: scale(0.97); }
+    .chip-name {
+      max-width: 100%;
+      font-size: var(--homey-font-size-small, 14px);
+      line-height: 18px;
+      font-weight: var(--homey-font-weight-medium, 500);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .chip-badges { font-size: 12px; line-height: 16px; color: var(--homey-text-color-light, #85858c); }
+    .chip[aria-pressed="true"] { background: var(--homey-color-blue, #0a84ff); color: var(--homey-text-color-white, #fff); }
+    .chip[aria-pressed="true"] .chip-badges { color: rgba(255, 255, 255, 0.85); }
+    .chip.is-hidden .chip-name { font-style: italic; }
+    .chip.is-current { box-shadow: inset 0 0 0 2px var(--homey-color-green, #30d158); }
+    .chip:disabled { opacity: 0.55; }
+    .chip.is-current:disabled { opacity: 1; }
+    .note {
+      margin: 12px 0 0;
+      font-size: var(--homey-font-size-small, 14px);
+      line-height: var(--homey-line-height-small, 20px);
+      color: var(--homey-text-color-light, #85858c);
+    }
+    .note:empty { display: none; }
+
+    /* ── Actions ── */
+    .actions { display: flex; gap: 8px; margin-top: 16px; }
+    .btn {
+      min-height: 44px; padding: 0 16px;
+      border: 0; border-radius: 12px;
+      font-size: var(--homey-font-size-small, 14px);
+      font-weight: var(--homey-font-weight-medium, 500);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; }
+    .btn-primary { flex: 1 1 auto; min-width: 0; background: var(--homey-color-blue, #0a84ff); color: var(--homey-text-color-white, #fff); }
+    .btn-secondary { flex: 0 0 auto; background: var(--homey-color-mono-050, #f4f4f7); }
+    .btn-danger { color: var(--homey-text-color-red, #d70015); }
+    .btn.is-loading::before {
+      content: ''; display: inline-block; width: 13px; height: 13px; margin-right: 8px; vertical-align: -2px;
+      border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error {
+      margin-top: 8px;
+      font-size: 12px; line-height: 16px;
+      color: var(--homey-text-color-red, #d70015);
+    }
+    .error:empty { display: none; }
+    .message {
+      padding: 24px 0;
+      text-align: center;
+      font-size: var(--homey-font-size-small, 14px);
+      color: var(--homey-text-color-light, #85858c);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .chip, .btn { transition: none; }
+      .btn.is-loading::before { animation-duration: 2s; }
+    }
+  </style>
+</head>
+<body class="homey-widget">
+  <div id="app">
+    <div class="message" id="message"></div>
+    <div id="main" hidden>
+      <div class="head">
+        <div class="head-text">
+          <div class="title" id="title"></div>
+          <div class="status" id="status"><span class="status-dot" id="statusDot"></span><span class="status-text" id="statusText"></span></div>
+        </div>
+        <div class="battery" id="battery" hidden>
+          <svg viewBox="0 0 24 12" aria-hidden="true">
+            <rect x="0.75" y="0.75" width="20" height="10.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+            <rect x="22" y="3.5" width="1.6" height="5" rx="0.8" fill="currentColor"></rect>
+            <rect id="batteryFill" x="2.5" y="2.5" width="16.5" height="7" rx="1.2" fill="currentColor"></rect>
+          </svg>
+          <span id="batteryText"></span>
+        </div>
+      </div>
+      <div class="tabs" id="floors" role="tablist" hidden></div>
+      <div class="modes" id="modes" role="radiogroup" hidden></div>
+      <div class="chips" id="rooms" role="group"></div>
+      <p class="note" id="note"></p>
+      <div class="actions" id="idleActions">
+        <button type="button" class="btn btn-primary" id="btnClean"></button>
+        <button type="button" class="btn btn-secondary" id="btnDock"></button>
+      </div>
+      <div class="actions" id="taskActions" hidden>
+        <button type="button" class="btn btn-primary" id="btnPause"></button>
+        <button type="button" class="btn btn-secondary btn-danger" id="btnStop"></button>
+        <button type="button" class="btn btn-secondary" id="btnTaskDock"></button>
+      </div>
+      <div class="error" id="error" role="alert"></div>
+    </div>
+  </div>
+
+<script>
+var POLL_MS = 10000;
+var MODE_ORDER = ['sweeping', 'sweeping_and_mopping', 'mopping', 'mopping_after_sweeping'];
+var ACTIVE_STATES = ['cleaning', 'spot_cleaning'];
+
+var R = {
+  homey: null,
+  did: '',
+  showHidden: false,
+  device: null,
+  floorId: null,     // floor tab shown (multi-floor)
+  mode: 'room_default',
+  selected: {},      // room id -> true, for the floor shown
+  busy: null,        // button id while a command runs
+  timer: null,
+  followUps: [],
+  height: 0,
+  readyCalled: false,
+  storageKey: null,
+  sigs: {},
+};
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+function $(id) { return document.getElementById(id); }
+
+function t(key, tokens) {
+  var s = R.homey ? R.homey.__(key, tokens) : null;
+  return (typeof s === 'string' && s && s !== key) ? s : key;
+}
+function tOr(key, fallback, tokens) {
+  var s = R.homey ? R.homey.__(key, tokens) : null;
+  return (typeof s === 'string' && s && s !== key) ? s : fallback;
+}
+
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined && text !== null) n.textContent = String(text);
+  return n;
+}
+function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+function logError(what, err) {
+  console.error('[Vacuum rooms] ' + what + ':', err && err.message ? err.message : err);
+}
+
+function haptic() {
+  try { R.homey.hapticFeedback(); } catch (err) { /* only works right after a touch */ }
+}
+
+function storageGet(key) {
+  try { return window.localStorage.getItem(key); } catch (err) { return null; }
+}
+function storageSet(key, value) {
+  try { window.localStorage.setItem(key, value); } catch (err) { /* private mode */ }
+}
+
+function state() { return (R.device && R.device.state) || {}; }
+function supports() { return (R.device && R.device.supports) || {}; }
+function isTaskActive(s) { return ACTIVE_STATES.indexOf(s.vacuum) !== -1 || s.paused === true; }
+
+function floors() {
+  var d = R.device;
+  return d && d.isMultiFloor && Array.isArray(d.floors) ? d.floors : [];
+}
+function multiFloor() { return floors().length > 1; }
+function viewingActiveFloor() {
+  var d = R.device;
+  return !multiFloor() || d.currentMapId == null || R.floorId === d.currentMapId;
+}
+function shownFloor() {
+  return floors().filter(function (f) { return f.mapId === R.floorId; })[0] || null;
+}
+
+// Rooms of the floor shown; hidden rooms only when the widget setting allows it.
+function visibleRooms() {
+  var f = shownFloor();
+  var rooms = f ? f.rooms : ((R.device && R.device.rooms) || []);
+  return (rooms || []).filter(function (r) { return R.showHidden || !r.hidden; });
+}
+function selectedRooms() {
+  return visibleRooms().filter(function (r) { return R.selected[r.id]; });
+}
+
+function availableModes() {
+  var list = supports().cleaningModes || [];
+  return MODE_ORDER.filter(function (m) { return list.indexOf(m) !== -1; });
+}
+
+function stateLabel(s) {
+  if (s.operational) return tOr('operationalStates.' + s.operational, s.operationalLabel || s.operational);
+  if (s.paused) return t('vacuumStates.paused');
+  return tOr('vacuumStates.' + (s.vacuum || 'unknown'), s.vacuum || t('vacuumStates.unknown'));
+}
+
+function badgeText(defaults) {
+  var d = defaults || {};
+  var parts = [];
+  if (d.mode) parts.push(tOr('modes.' + d.mode, d.mode));
+  if (d.suction) parts.push(tOr('suction.' + d.suction, d.suction));
+  if (d.water) parts.push(t('common.waterLevel', { level: tOr('water.' + d.water, d.water) }));
+  if (d.repeats && d.repeats > 1) parts.push(t('common.repeats', { count: d.repeats }));
+  return parts.join(' · ');
+}
+
+// ── Start-up and polling ─────────────────────────────────────────────────────
+
+function onHomeyReady(Homey) {
+  R.homey = Homey;
+  var settings = Homey.getSettings() || {};
+  R.showHidden = settings.showHidden === true;
+  try {
+    var ids = Homey.getDeviceIds();
+    if (ids && ids.length) R.did = ids[0];
+  } catch (err) {
+    logError('Could not read the selected device', err);
+  }
+  try { R.storageKey = 'dreame.rooms.mode.' + Homey.getWidgetInstanceId(); } catch (err) { R.storageKey = null; }
+  var savedMode = R.storageKey ? storageGet(R.storageKey) : null;
+  if (savedMode) R.mode = savedMode;
+
+  $('message').textContent = t('common.loading');
+  $('floors').setAttribute('aria-label', t('widgets.rooms.floors'));
+  $('modes').setAttribute('aria-label', t('widgets.rooms.mode'));
+  $('rooms').setAttribute('aria-label', t('widgets.rooms.rooms'));
+  $('btnDock').textContent = t('widgets.rooms.dock');
+  $('btnTaskDock').textContent = t('widgets.rooms.dock');
+  $('btnStop').textContent = t('widgets.rooms.stop');
+  $('btnClean').addEventListener('click', onClean);
+  $('btnDock').addEventListener('click', function () { sendCommand('dock', 'btnDock'); });
+  $('btnTaskDock').addEventListener('click', function () { sendCommand('dock', 'btnTaskDock'); });
+  $('btnStop').addEventListener('click', function () { sendCommand('stop', 'btnStop'); });
+  $('btnPause').addEventListener('click', function () {
+    sendCommand(state().paused ? 'resume' : 'pause', 'btnPause');
+  });
+
+  refresh().then(startPolling);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { stopPolling(); return; }
+    refresh().then(startPolling);
+  });
+}
+
+function startPolling() {
+  if (document.hidden || R.timer) return;
+  R.timer = setInterval(refresh, POLL_MS);
+}
+function stopPolling() {
+  if (R.timer) clearInterval(R.timer);
+  R.timer = null;
+  R.followUps.forEach(clearTimeout);
+  R.followUps = [];
+}
+
+// Quick follow-up refreshes after a command, while the robot changes state.
+function refreshSoon() {
+  R.followUps.forEach(clearTimeout);
+  R.followUps = [1500, 5000].map(function (delay) { return setTimeout(refresh, delay); });
+}
+
+function refresh() {
+  var path = R.did ? '/data?did=' + encodeURIComponent(R.did) : '/data';
+  return R.homey.api('GET', path).then(function (dev) {
+    if (!dev) throw new Error(t('common.deviceNotFound'));
+    R.device = dev;
+    if (multiFloor()) {
+      if (!floors().some(function (f) { return f.mapId === R.floorId; })) {
+        R.floorId = dev.currentMapId != null ? dev.currentMapId : floors()[0].mapId;
+        R.selected = {};
+      }
+    } else if (R.floorId !== null) {
+      R.floorId = null;
+      R.selected = {};
+    }
+    render();
+  }).catch(function (err) {
+    logError('Refresh failed', err);
+    if (!R.device) {
+      $('message').textContent = (err && err.message) || t('common.loadFailed');
+      fitHeight();
+    }
+  });
+}
+
+// ── Rendering ────────────────────────────────────────────────────────────────
+
+// Rebuilds a section only when its data changed, so a poll does not swallow a tap.
+function renderSection(key, data, fn) {
+  var sig = JSON.stringify(data);
+  if (R.sigs[key] === sig) return;
+  R.sigs[key] = sig;
+  fn();
+}
+
+function render() {
+  var s = state();
+  var task = isTaskActive(s);
+  $('message').hidden = true;
+  $('main').hidden = false;
+  renderHeader();
+  renderSection('floors', [floors().map(function (f) { return [f.mapId, f.name]; }), R.device.currentMapId, R.floorId], renderFloors);
+  renderSection('modes', [availableModes(), R.mode, task], renderModes);
+  renderSection('rooms', [
+    visibleRooms().map(function (r) { return [r.id, r.name, r.hidden, r.defaults]; }),
+    Object.keys(R.selected), task, s.currentRoomId, R.floorId, viewingActiveFloor(),
+  ], renderRooms);
+  renderActions();
+  fitHeight();
+}
+
+function renderHeader() {
+  var d = R.device, s = state();
+  $('title').textContent = d.name || '';
+
+  var text = stateLabel(s);
+  var tone = '';
+  var dot = '';
+  if (s.error) {
+    text = s.error;
+    tone = 'bad';
+    dot = 'bad';
+  } else if (isTaskActive(s)) {
+    var extra = [];
+    if (s.currentRoom) extra.push(s.currentRoom);
+    if (typeof s.progress === 'number' && !s.paused) extra.push(t('common.percent', { value: s.progress }));
+    if (extra.length) text = t('widgets.rooms.statusDetail', { state: text, detail: extra.join(' · ') });
+    dot = s.paused ? 'paused' : 'active';
+  } else {
+    dot = s.vacuum === 'charging' ? 'charging' : s.vacuum === 'docked' ? 'docked' : '';
+    if (s.warning) {
+      text = t('widgets.rooms.statusDetail', { state: text, detail: s.warning });
+      tone = 'warn';
+    }
+  }
+  $('status').className = 'status' + (tone ? ' ' + tone : '');
+  $('statusDot').className = 'status-dot' + (dot ? ' ' + dot : '');
+  $('statusText').textContent = text;
+  $('status').title = text;
+
+  var battery = typeof s.battery === 'number' ? Math.max(0, Math.min(100, Math.round(s.battery))) : null;
+  $('battery').hidden = battery === null;
+  if (battery !== null) {
+    $('batteryText').textContent = t('common.percent', { value: battery });
+    $('batteryFill').setAttribute('width', String(Math.max(1, 16.5 * battery / 100)));
+    $('battery').className = 'battery' + (s.charging ? ' charging' : battery <= 20 ? ' low' : '');
+    $('battery').setAttribute('aria-label', t('widgets.rooms.battery', { value: battery }));
+  }
+}
+
+function renderFloors() {
+  var box = $('floors');
+  var list = floors();
+  box.hidden = list.length < 2;
+  clear(box);
+  if (list.length < 2) return;
+  list.forEach(function (f) {
+    var tab = el('button', 'tab' + (f.mapId === R.device.currentMapId ? ' tab-current' : ''), f.name);
+    tab.type = 'button';
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-selected', f.mapId === R.floorId ? 'true' : 'false');
+    if (f.mapId === R.device.currentMapId) tab.title = t('widgets.rooms.activeFloor');
+    tab.addEventListener('click', function () {
+      if (R.floorId === f.mapId) return;
+      haptic();
+      R.floorId = f.mapId;
+      R.selected = {};
+      render();
+    });
+    box.appendChild(tab);
+  });
+}
+
+function renderModes() {
+  var box = $('modes');
+  var modes = availableModes();
+  // One cleaning mode: nothing to choose, each room uses its own defaults.
+  if (modes.length < 2) {
+    box.hidden = true;
+    R.mode = 'room_default';
+    return;
+  }
+  var options = modes.concat(['room_default']);
+  if (options.indexOf(R.mode) === -1) R.mode = 'room_default';
+  box.hidden = false;
+  clear(box);
+  var locked = isTaskActive(state());
+  options.forEach(function (m) {
+    var b = el('button', 'mode', t('modes.' + m));
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', m === R.mode ? 'true' : 'false');
+    b.disabled = locked;
+    b.addEventListener('click', function () {
+      haptic();
+      R.mode = m;
+      if (R.storageKey) storageSet(R.storageKey, m);
+      renderModes();
+      renderActions();
+    });
+    box.appendChild(b);
+  });
+}
+
+function renderRooms() {
+  var box = $('rooms');
+  clear(box);
+  var s = state();
+  var locked = isTaskActive(s);
+  var rooms = visibleRooms();
+  rooms.forEach(function (r) {
+    var chip = el('button', 'chip');
+    chip.type = 'button';
+    chip.setAttribute('aria-pressed', R.selected[r.id] ? 'true' : 'false');
+    if (r.hidden) chip.classList.add('is-hidden');
+    if (locked && viewingActiveFloor() && s.currentRoomId === r.id) chip.classList.add('is-current');
+    chip.disabled = locked;
+    chip.appendChild(el('span', 'chip-name', r.name));
+    var badges = badgeText(r.defaults);
+    if (badges) chip.appendChild(el('span', 'chip-badges', badges));
+    chip.title = badges ? r.name + ' · ' + badges : r.name;
+    chip.addEventListener('click', function () {
+      haptic();
+      if (R.selected[r.id]) delete R.selected[r.id]; else R.selected[r.id] = true;
+      chip.setAttribute('aria-pressed', R.selected[r.id] ? 'true' : 'false');
+      renderActions();
+    });
+    box.appendChild(chip);
+  });
+  $('note').textContent = rooms.length ? '' : t('widgets.rooms.noRooms');
+}
+
+function renderActions() {
+  var s = state();
+  var task = isTaskActive(s);
+  $('idleActions').hidden = task;
+  $('taskActions').hidden = !task;
+
+  var canResume = supports().resume !== false;
+  var pause = $('btnPause');
+  pause.textContent = t(s.paused ? 'widgets.rooms.resume' : 'widgets.rooms.pause');
+  pause.hidden = s.paused && !canResume;
+
+  var clean = $('btnClean');
+  var picked = selectedRooms();
+  var rooms = visibleRooms();
+  if (picked.length === 1) clean.textContent = t('widgets.rooms.cleanRoom', { name: picked[0].name });
+  else if (picked.length > 1) clean.textContent = t('widgets.rooms.cleanRooms', { count: picked.length });
+  else clean.textContent = t(viewingActiveFloor() ? 'widgets.rooms.cleanHome' : 'widgets.rooms.cleanFloor');
+  clean.title = clean.textContent;
+
+  ['btnClean', 'btnDock', 'btnPause', 'btnStop', 'btnTaskDock'].forEach(function (id) {
+    var b = $(id);
+    b.classList.toggle('is-loading', R.busy === id);
+    b.disabled = !!R.busy;
+  });
+  // Another floor with nothing to clean: no target.
+  if (!R.busy && !picked.length && !viewingActiveFloor() && !rooms.length) clean.disabled = true;
+}
+
+// Height follows the content (rooms, floors and modes differ per robot).
+function fitHeight() {
+  var cs = window.getComputedStyle(document.body);
+  var h = Math.ceil($('app').getBoundingClientRect().height
+    + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0));
+  if (!R.readyCalled) {
+    R.readyCalled = true;
+    R.height = h;
+    R.homey.ready({ height: h });
+  } else if (Math.abs(h - R.height) > 2) {
+    R.height = h;
+    Promise.resolve(R.homey.setHeight(h)).catch(function (err) { logError('Resize failed', err); });
+  }
+}
+
+// ── Commands ─────────────────────────────────────────────────────────────────
+
+var errorTimer = null;
+function showError(text) {
+  $('error').textContent = text || '';
+  clearTimeout(errorTimer);
+  if (text) errorTimer = setTimeout(function () { showError(''); }, 6000);
+  fitHeight();
+}
+
+function run(buttonId, method, path, body) {
+  if (R.busy) return;
+  haptic();
+  showError('');
+  R.busy = buttonId;
+  renderActions();
+  R.homey.api(method, path, body).then(function () {
+    R.selected = {};
+    return refresh().then(refreshSoon);
+  }).catch(function (err) {
+    logError('Command failed', err);
+    showError((err && err.message) || t('widgets.rooms.commandFailed'));
+  }).then(function () {
+    R.busy = null;
+    if (R.device) render();
+  });
+}
+
+function onClean() {
+  var d = R.device;
+  if (!d) return;
+  var picked = selectedRooms();
+  var mapId = multiFloor() ? R.floorId : null;
+  if (!picked.length && viewingActiveFloor()) {
+    // Whole home has no per-room defaults: "Each room's default" means the robot's current mode.
+    run('btnClean', 'POST', '/cleanHome', { did: R.did, mode: R.mode === 'room_default' ? 'current' : R.mode });
+    return;
+  }
+  var rooms = picked.length ? picked : visibleRooms();
+  if (!rooms.length) return;
+  run('btnClean', 'POST', '/clean', {
+    did: R.did,
+    roomIds: rooms.map(function (r) { return r.id; }),
+    mode: R.mode,
+    mapId: mapId,
+  });
+}
+
+function sendCommand(action, buttonId) {
+  run(buttonId, 'POST', '/command', { did: R.did, action: action });
+}
+</script>
+</body>
+</html>
