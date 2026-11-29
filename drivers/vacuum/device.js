@@ -148,7 +148,6 @@ class DreameVacuumDevice extends Homey.Device {
     this._mqttConnectedAt = 0;
     this._mqttListeners = null;
     this._timers = new Set();
-    this._commandLog = [];
     this._loggedOnce = new Set();
     this._listenersRegistered = new Set();
     this._triggerState = {}; // last values for edge-triggered cards
@@ -309,22 +308,15 @@ class DreameVacuumDevice extends Homey.Device {
   }
 
   /**
-   * Every command sent to the robot is logged (visible in diagnostic reports) and kept in a
-   * small ring buffer, so "did the app start the robot?" questions can be answered (forum #134).
+   * Every command sent to the robot is logged (visible in diagnostic reports), so "did the app
+   * start the robot?" questions can be answered (forum #134).
    */
   _logCommand(text) {
-    const line = `${new Date().toISOString()} ${text}`;
-    this._commandLog.push(line);
-    if (this._commandLog.length > 30) this._commandLog.shift();
     this.log(`[CMD] ${text}`);
   }
 
   _logEvent(text) {
     this.log(`[EVENT] ${text}`);
-  }
-
-  getCommandLog() {
-    return [...this._commandLog];
   }
 
   // ════════════════════════════════════════════════════════════════════════
@@ -1098,10 +1090,10 @@ class DreameVacuumDevice extends Homey.Device {
       PROP.CARPET_BOOST, PROP.DND, PROP.STATUS, PROP.TASK_STATUS, PROP.CHARGING_STATUS, PROP.FAULTS,
       PROP.AUTO_SWITCH_SETTINGS, PROP.CLEANGENIUS_MODE, PROP.TASK_TYPE,
       PROP.CHILD_LOCK, PROP.RESUME_CLEANING, PROP.TIGHT_MOPPING, PROP.SILENT_DRYING, PROP.CARPET_SENSITIVITY,
-      PROP.CARPET_CLEANING, PROP.MOPPING_TYPE, PROP.MOP_WASH_LEVEL, PROP.DRYING_TIME, PROP.VOLUME,
+      PROP.CARPET_CLEANING, PROP.MOP_WASH_LEVEL, PROP.DRYING_TIME, PROP.VOLUME,
       PROP.WATER_TEMPERATURE, PROP.MOP_PRESSURE, PROP.DRYING_PROGRESS, PROP.DRAINAGE_STATUS,
       PROP.DOCK_CLEANING_STATUS, PROP.CARPET_RECOGNITION, PROP.WETNESS_LEVEL, PROP.ONBOARD_WETNESS_LEVEL,
-    ].filter(ok).filter(p => key(p) !== '2-8');
+    ].filter(ok);
 
     this._pollCycle = (this._pollCycle + 1) % 12;
     if (this._pollCycle === 1) {
@@ -2337,27 +2329,6 @@ class DreameVacuumDevice extends Homey.Device {
     if (suspended) await this._restoreCleanGenius().catch(err => this.error('Restore CleanGenius:', err.message));
   }
 
-  // Legacy entry points (deprecated cards keep working)
-  async startRoomCleaning(roomId, repeats, suction, water, mode) {
-    return this.cleanRooms({
-      roomIds: [roomId], repeats: repeats || 1, suction: suction || 'current', water: water || 'current', mode: mode || 'current',
-    });
-  }
-
-  async startMultiRoomCleaning(roomIds, repeats, suction, water, { mode = null } = {}) {
-    return this.cleanRooms({
-      roomIds, repeats: repeats || 1, suction: suction || 'current', water: water || 'current', mode: mode || 'current',
-    });
-  }
-
-  async startRoomCleaningSimple(roomId) {
-    return this.cleanRooms({ roomIds: [roomId] });
-  }
-
-  async startMultiRoomCleaningSimple(roomIds) {
-    return this.cleanRooms({ roomIds });
-  }
-
   /** Whole home with optional mode/suction/water ('current' keeps the robot's setting). */
   async cleanWholeHome({ mode = 'current', suction = 'current', water = 'current' } = {}) {
     const fixed = a => a !== null && a !== undefined && a !== 'current';
@@ -2659,12 +2630,6 @@ class DreameVacuumDevice extends Homey.Device {
       this._triggerState[`consumable:${def.key}`] = false;
       if (def.capability) await this._set(def.capability, 100);
     }
-  }
-
-  async resetConsumable(siid, aiid) {
-    const def = C.CONSUMABLES.find(c => c.reset.siid === siid && c.reset.aiid === aiid);
-    if (def) return this.resetConsumableByKey(def.key);
-    return this._action({ siid, aiid }, [], `reset ${siid}-${aiid}`);
   }
 
   // ════════════════════════════════════════════════════════════════════════
