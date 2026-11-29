@@ -1,0 +1,284 @@
+/*
+ * EMULATED Homey stylesheet for the preview harness. NOT Athom's real CSS.
+ *
+ * Athom publishes the variable and class names (see dev/design/HOMEY-UI-RULES.md) but not their values,
+ * so the values below are plausible stand-ins. They exist so a view that follows the rules renders
+ * sensibly in both themes; verify final colours, radii and fonts on a real Homey (§4.12 of the rules).
+ *
+ * The harness sets html[data-homey-surface="widget|settings|pair"] and, in dark mode, html.homey-dark-mode.
+ * Views must never depend on data-homey-surface; it only scopes this emulation.
+ */
+
+/* ── Widget variables (documented names, emulated values) ─────────────────────────────────────── */
+:root {
+  --homey-su: 4px;
+  --homey-su-1: calc(var(--homey-su) * 1);
+  --homey-su-2: calc(var(--homey-su) * 2);
+  --homey-su-3: calc(var(--homey-su) * 3);
+  --homey-su-4: calc(var(--homey-su) * 4);
+  --homey-su-5: calc(var(--homey-su) * 5);
+  --homey-su-6: calc(var(--homey-su) * 6);
+  --homey-su-7: calc(var(--homey-su) * 7);
+  --homey-su-8: calc(var(--homey-su) * 8);
+
+  --homey-font-size-xxlarge: 32px; --homey-line-height-xxlarge: 40px;
+  --homey-font-size-xlarge: 24px;  --homey-line-height-xlarge: 32px;
+  --homey-font-size-large: 20px;   --homey-line-height-large: 28px;
+  --homey-font-size-default: 17px; --homey-line-height-default: 24px;
+  --homey-font-size-small: 14px;   --homey-line-height-small: 20px;
+  --homey-font-weight-bold: 700;
+  --homey-font-weight-medium: 500;
+  --homey-font-weight-regular: 400;
+
+  --homey-color-mono-000: #FFFFFF;
+  --homey-color-mono-025: #FAFAFB;
+  --homey-color-mono-050: #F4F4F6;
+  --homey-color-mono-100: #EAEAEE;
+  --homey-color-mono-150: #E0E0E5;
+  --homey-color-mono-200: #D4D4DA;
+  --homey-color-mono-300: #BABAC1;
+  --homey-color-mono-400: #A0A0A8;
+  --homey-color-mono-500: #86868E;
+  --homey-color-mono-600: #6C6C74;
+  --homey-color-mono-700: #53535A;
+  --homey-color-mono-800: #3B3B40;
+  --homey-color-mono-900: #26262A;
+  --homey-color-mono-950: #19191C;
+  --homey-color-mono-1000: #000000;
+
+  --homey-color-blue-050: #EAF4FF; --homey-color-blue-100: #D2E8FF; --homey-color-blue-300: #7DBDFF;
+  --homey-color-blue-500: #1A8CFF; --homey-color-blue-700: #0062C4; --homey-color-blue-900: #00315F;
+  --homey-color-green-050: #E8F9EE; --homey-color-green-100: #C9F1D6; --homey-color-green-300: #7FDA9C;
+  --homey-color-green-500: #2FBF5F; --homey-color-green-700: #1C8440; --homey-color-green-900: #0D4320;
+  --homey-color-red-050: #FFEDEC; --homey-color-red-100: #FFD3D0; --homey-color-red-300: #FF8C84;
+  --homey-color-red-500: #FF3B30; --homey-color-red-700: #C2180F; --homey-color-red-900: #5E0A06;
+  --homey-color-orange-500: #FF9500;
+
+  --homey-color-white: #FFFFFF;
+  --homey-color-blue: var(--homey-color-blue-500);
+  --homey-color-green: var(--homey-color-green-500);
+  --homey-color-orange: var(--homey-color-orange-500);
+  --homey-color-red: var(--homey-color-red-500);
+  --homey-color-highlight: var(--homey-color-blue-500);
+  --homey-color-success: var(--homey-color-green-500);
+  --homey-color-warning: var(--homey-color-orange-500);
+  --homey-color-danger: var(--homey-color-red-500);
+
+  --homey-background-color: var(--homey-color-mono-000);
+  --homey-text-color: var(--homey-color-mono-950);
+  --homey-text-color-light: var(--homey-color-mono-600);
+  --homey-text-color-white: #FFFFFF;
+  --homey-text-color-blue: var(--homey-color-blue-700);
+  --homey-text-color-green: var(--homey-color-green-700);
+  --homey-text-color-orange: #B25E00;
+  --homey-text-color-red: var(--homey-color-red-700);
+  --homey-text-color-highlight: var(--homey-color-blue-700);
+  --homey-text-color-success: var(--homey-color-green-700);
+  --homey-text-color-warning: #B25E00;
+  --homey-text-color-danger: var(--homey-color-red-700);
+
+  --homey-line-color: var(--homey-color-mono-150);
+  --homey-line-color-light: var(--homey-color-mono-100);
+  --homey-line: 1px solid var(--homey-line-color);
+  --homey-line-light: 1px solid var(--homey-line-color-light);
+  --homey-border-radius-default: 12px;
+  --homey-border-radius-small: 8px;
+
+  --homey-icon-color-dark: var(--homey-color-mono-950);
+  --homey-icon-color-light: var(--homey-color-mono-500);
+  --homey-icon-color-white: #FFFFFF;
+  --homey-icon-color-blue: var(--homey-color-blue-500);
+  --homey-icon-color-green: var(--homey-color-green-500);
+  --homey-icon-color-orange: var(--homey-color-orange-500);
+  --homey-icon-color-red: var(--homey-color-red-500);
+  --homey-icon-size-medium: 20px;
+  --homey-icon-size-regular: 16px;
+  --homey-icon-size-small: 14px;
+}
+
+.homey-dark-mode {
+  --homey-color-mono-000: #000000;
+  --homey-color-mono-025: #0E0E10;
+  --homey-color-mono-050: #1C1C1F;
+  --homey-color-mono-100: #29292D;
+  --homey-color-mono-150: #323236;
+  --homey-color-mono-200: #3C3C41;
+  --homey-color-mono-300: #515157;
+  --homey-color-mono-400: #6A6A71;
+  --homey-color-mono-500: #84848C;
+  --homey-color-mono-600: #A0A0A7;
+  --homey-color-mono-700: #BABAC0;
+  --homey-color-mono-800: #D3D3D8;
+  --homey-color-mono-900: #EAEAEE;
+  --homey-color-mono-950: #F4F4F6;
+  --homey-color-mono-1000: #FFFFFF;
+
+  --homey-background-color: var(--homey-color-mono-050);
+  --homey-text-color: #FFFFFF;
+  --homey-text-color-light: var(--homey-color-mono-600);
+  --homey-text-color-blue: var(--homey-color-blue-300);
+  --homey-text-color-green: var(--homey-color-green-300);
+  --homey-text-color-orange: #FFB340;
+  --homey-text-color-red: var(--homey-color-red-300);
+  --homey-text-color-highlight: var(--homey-color-blue-300);
+  --homey-text-color-success: var(--homey-color-green-300);
+  --homey-text-color-warning: #FFB340;
+  --homey-text-color-danger: var(--homey-color-red-300);
+  --homey-line-color: var(--homey-color-mono-200);
+  --homey-line-color-light: var(--homey-color-mono-150);
+  --homey-icon-color-dark: #FFFFFF;
+  --homey-icon-color-light: var(--homey-color-mono-500);
+}
+
+/* ── Base (all surfaces) ──────────────────────────────────────────────────────────────────────── */
+/* color-scheme keeps the iframe transparent in the harness (Chrome paints a frame white when its scheme
+   differs from the embedder's) and gives native controls and scrollbars the right theme. */
+:root { color-scheme: light; }
+.homey-dark-mode { color-scheme: dark; }
+html {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Roboto, "Segoe UI", Arial, sans-serif;
+  font-size: var(--homey-font-size-default);
+  line-height: var(--homey-line-height-default);
+  color: var(--homey-text-color);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+body { margin: 0; }
+
+/* Widgets render on the frame's background, which the harness draws. */
+html[data-homey-surface="widget"], html[data-homey-surface="widget"] body { background: transparent; }
+html[data-homey-surface="settings"], html[data-homey-surface="pair"] { background: var(--homey-background-color); }
+html[data-homey-surface="settings"] body, html[data-homey-surface="pair"] body { padding: var(--homey-su-4) var(--homey-su-4) var(--homey-su-8); background: var(--homey-background-color); }
+
+/* ── Widget classes ───────────────────────────────────────────────────────────────────────────── */
+.homey-widget { padding: var(--homey-su-4); }
+.homey-widget-small { padding: var(--homey-su-2); }
+.homey-widget-full { padding: 0; }
+.homey-text-bold { font-size: var(--homey-font-size-default); line-height: var(--homey-line-height-default); font-weight: var(--homey-font-weight-bold); }
+.homey-text-medium { font-size: var(--homey-font-size-default); line-height: var(--homey-line-height-default); font-weight: var(--homey-font-weight-medium); }
+.homey-text-regular { font-size: var(--homey-font-size-default); line-height: var(--homey-line-height-default); font-weight: var(--homey-font-weight-regular); }
+.homey-text-small { font-size: var(--homey-font-size-small); line-height: var(--homey-line-height-small); }
+.homey-text-small-light { font-size: var(--homey-font-size-small); line-height: var(--homey-line-height-small); color: var(--homey-text-color-light); }
+.homey-text-align-left { text-align: left; }
+.homey-text-align-center { text-align: center; }
+.homey-text-align-right { text-align: right; }
+.homey-border { border: var(--homey-line); }
+.homey-border-top { border-top: var(--homey-line); }
+.homey-border-right { border-right: var(--homey-line); }
+.homey-border-bottom { border-bottom: var(--homey-line); }
+.homey-border-left { border-left: var(--homey-line); }
+.homey-table { width: 100%; border-collapse: collapse; font-size: var(--homey-font-size-small); }
+.homey-table td, .homey-table th { padding: var(--homey-su-2); border-bottom: var(--homey-line-light); text-align: start; }
+.homey-table-striped tr:nth-child(even) td { background: var(--homey-color-mono-025); }
+[class*="homey-custom-icon-"] {
+  display: inline-block;
+  width: var(--homey-icon-size, var(--homey-icon-size-medium));
+  height: var(--homey-icon-size, var(--homey-icon-size-medium));
+  background-color: var(--homey-icon-color, var(--homey-icon-color-dark));
+  -webkit-mask-size: contain; mask-size: contain;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: center; mask-position: center;
+}
+
+/* ── Style Library (settings and pairing views only) ──────────────────────────────────────────── */
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) .homey-header {
+  margin-bottom: var(--homey-su-6); padding-bottom: var(--homey-su-4); border-bottom: var(--homey-line);
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) .homey-title {
+  margin: 0 0 var(--homey-su-1); font-size: var(--homey-font-size-xlarge); line-height: var(--homey-line-height-xlarge); font-weight: var(--homey-font-weight-bold);
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) .homey-subtitle {
+  margin: 0 0 var(--homey-su-4); font-size: var(--homey-font-size-default); line-height: var(--homey-line-height-default); color: var(--homey-text-color-light);
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) .homey-form { margin: 0; }
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) .homey-form-fieldset {
+  margin: 0 0 var(--homey-su-6); padding: 0; border: 0; min-width: 0;
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) .homey-form-legend {
+  display: block; width: 100%; padding: 0 0 var(--homey-su-2);
+  font-size: var(--homey-font-size-large); line-height: var(--homey-line-height-large); font-weight: var(--homey-font-weight-bold);
+  color: var(--homey-text-color);
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) .homey-form-group { margin: 0 0 var(--homey-su-4); }
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) .homey-form-label {
+  display: block; margin: 0 0 var(--homey-su-1);
+  font-size: var(--homey-font-size-small); line-height: var(--homey-line-height-small); font-weight: var(--homey-font-weight-medium);
+  color: var(--homey-text-color-light);
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) :is(.homey-form-input, .homey-form-select, .homey-form-textarea) {
+  display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin: 0;
+  padding: 0 var(--homey-su-3); border: 1px solid var(--homey-line-color); border-radius: var(--homey-border-radius-small);
+  background: var(--homey-color-mono-000); color: var(--homey-text-color);
+  font: inherit; font-size: var(--homey-font-size-default);
+  -webkit-appearance: none; appearance: none;
+}
+.homey-dark-mode:is([data-homey-surface="settings"], [data-homey-surface="pair"]) :is(.homey-form-input, .homey-form-select, .homey-form-textarea) { background: var(--homey-color-mono-100); }
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) .homey-form-textarea { min-height: 96px; padding: var(--homey-su-2) var(--homey-su-3); }
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) .homey-form-select {
+  padding-inline-end: var(--homey-su-8);
+  background-image: linear-gradient(45deg, transparent 50%, var(--homey-text-color-light) 50%), linear-gradient(135deg, var(--homey-text-color-light) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px; background-repeat: no-repeat;
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) :is(.homey-form-input, .homey-form-select, .homey-form-textarea):focus {
+  outline: none; border-color: var(--homey-color-blue); box-shadow: 0 0 0 3px rgb(26 140 255 / 0.2);
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) :is(.homey-form-checkbox, .homey-form-radio) {
+  position: relative; display: flex; align-items: center; gap: var(--homey-su-3); min-height: 44px; cursor: pointer;
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) :is(.homey-form-checkbox-input, .homey-form-radio-input) {
+  position: absolute; opacity: 0; width: 1px; height: 1px;
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) :is(.homey-form-checkbox-checkmark, .homey-form-radio-checkmark) {
+  flex: 0 0 auto; width: 22px; height: 22px; box-sizing: border-box;
+  border: 2px solid var(--homey-color-mono-300); border-radius: 6px; background: var(--homey-color-mono-000);
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) .homey-form-radio-checkmark { border-radius: 50%; }
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) .homey-form-checkbox-input:checked + .homey-form-checkbox-checkmark {
+  background: var(--homey-color-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 16px no-repeat;
+  border-color: var(--homey-color-blue);
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) .homey-form-radio-input:checked + .homey-form-radio-checkmark {
+  border-color: var(--homey-color-blue); box-shadow: inset 0 0 0 4px var(--homey-color-mono-000); background: var(--homey-color-blue);
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) :is(.homey-form-checkbox-input, .homey-form-radio-input):focus-visible + span {
+  box-shadow: 0 0 0 3px rgb(26 140 255 / 0.3);
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) :is(.homey-form-checkbox-text, .homey-form-radio-text) { font-size: var(--homey-font-size-default); }
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) :is(.homey-form-checkbox-set, .homey-form-radio-set) { margin: 0; padding: 0; border: 0; }
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) :is(.homey-form-checkbox-set-title, .homey-form-radio-set-title) {
+  padding: 0 0 var(--homey-su-1); font-size: var(--homey-font-size-small); font-weight: var(--homey-font-weight-medium); color: var(--homey-text-color-light);
+}
+
+/* Buttons: .homey-button-{primary|secondary|danger}[-shadow][-full][-small], .homey-button-transparent */
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) [class*="homey-button-"] {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--homey-su-2);
+  min-height: 44px; padding: 0 var(--homey-su-5); box-sizing: border-box;
+  border: 0; border-radius: var(--homey-border-radius-small);
+  font: inherit; font-size: var(--homey-font-size-default); font-weight: var(--homey-font-weight-medium);
+  cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent;
+  transition: filter 120ms ease, transform 120ms ease;
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) [class*="homey-button-"]:active:not(:disabled) { transform: scale(0.98); }
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) :is(.homey-button-primary, .homey-button-primary-full, .homey-button-primary-shadow, .homey-button-primary-shadow-full) {
+  background: var(--homey-color-blue); color: #FFFFFF;
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) :is(.homey-button-primary-shadow, .homey-button-primary-shadow-full, .homey-button-secondary-shadow, .homey-button-danger-shadow) {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 2px 8px rgb(0 0 0 / 0.08);
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) :is(.homey-button-secondary-shadow) { background: var(--homey-color-mono-000); color: var(--homey-text-color); }
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) :is(.homey-button-danger-shadow) { background: var(--homey-color-mono-000); color: var(--homey-text-color-red); }
+.homey-dark-mode:is([data-homey-surface="settings"], [data-homey-surface="pair"]) :is(.homey-button-secondary-shadow, .homey-button-danger-shadow) { background: var(--homey-color-mono-100); }
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) .homey-button-transparent { background: transparent; color: var(--homey-text-color-blue); }
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) :is(.homey-button-primary-full, .homey-button-primary-shadow-full) { display: flex; width: 100%; }
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) .homey-button-small { min-height: 32px; padding: 0 var(--homey-su-3); font-size: var(--homey-font-size-small); }
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) [class*="homey-button-"]:is(:disabled, .is-disabled) { opacity: 0.4; cursor: default; }
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) [class*="homey-button-"].is-loading { color: transparent !important; pointer-events: none; }
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) [class*="homey-button-"].is-loading::after {
+  content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 0.9); border-right-color: transparent; animation: homey-spin 0.8s linear infinite;
+}
+:is([data-homey-surface="settings"], [data-homey-surface="pair"]) :is(.homey-button-secondary-shadow, .homey-button-danger-shadow, .homey-button-transparent).is-loading::after {
+  border-color: var(--homey-text-color-light); border-right-color: transparent;
+}
+@keyframes homey-spin { to { transform: rotate(360deg); } }

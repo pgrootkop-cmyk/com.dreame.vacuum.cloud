@@ -17,7 +17,8 @@
       "region_kr": "Zuid-Korea",
       "submit": "Inloggen",
       "missing": "Vul je e-mailadres en wachtwoord in.",
-      "failed": "Inloggen mislukt."
+      "failed": "Inloggen mislukt.",
+      "show_password": "Wachtwoord tonen"
     }
   },
   "settings": {
@@ -146,14 +147,15 @@
       "loadFailed": "Kan de kaart niet laden.",
       "refresh": "Kaart en kamers vernieuwen",
       "refreshRequested": "Kaart opgevraagd. De kaart en kamers worden bijgewerkt zodra de robot ze heeft verstuurd, meestal binnen een minuut.",
-      "refreshFailed": "Kan de kaart niet vernieuwen: __message__"
+      "refreshFailed": "Kan de kaart niet vernieuwen: __message__",
+      "title": "Kaart"
     },
     "zones": {
       "title": "Zones",
       "empty": "Nog geen zones",
       "nameLabel": "Zonenaam",
       "namePlaceholder": "Zonenaam (bijvoorbeeld Onder de tafel)",
-      "draw": "+ Zone tekenen",
+      "draw": "Zone tekenen",
       "drawHint": "Sleep over de kaart om een rechthoek te tekenen.",
       "nameFirst": "Voer eerst een zonenaam in.",
       "mapNotLoaded": "De kaart is nog niet geladen. Wacht tot de kaart verschijnt.",
@@ -169,7 +171,7 @@
       "empty": "Nog geen waypoints",
       "nameLabel": "Naam van waypoint",
       "namePlaceholder": "Naam van waypoint (bijvoorbeeld Keukenhoek)",
-      "place": "+ Op kaart plaatsen",
+      "place": "Op kaart plaatsen",
       "placeHint": "Tik op de kaart waar het waypoint moet komen.",
       "nameFirst": "Voer eerst een naam voor het waypoint in.",
       "saveFailed": "Kan het waypoint niet opslaan: __message__",
@@ -213,11 +215,39 @@
       "water": "Water",
       "repeats": "Herhalingen",
       "useCurrent": "Huidige instelling gebruiken",
-      "saveFailed": "Kan de kamer niet opslaan: __message__"
+      "saveFailed": "Kan de kamer niet opslaan: __message__",
+      "next": "Volgende kamer",
+      "dockedHere": "Staat hier",
+      "cleaningHere": "Maakt hier schoon"
     },
     "consumables": {
       "title": "Verbruiksartikelen",
-      "empty": "Nog geen gegevens over verbruiksartikelen."
+      "empty": "Nog geen gegevens over verbruiksartikelen.",
+      "partsTitle": "Onderdelen"
+    },
+    "plate": {
+      "nextPart": "Volgend onderdeel",
+      "model": "Model",
+      "allGood": "Alle onderdelen in orde",
+      "goToParts": "Onderdelen tonen",
+      "battery": "Accu",
+      "state": "Status",
+      "lastClean": "Laatste beurt"
+    },
+    "index": {
+      "roomsOne": "1 kamer",
+      "roomsMany": "__count__ kamers",
+      "partsDueOne": "1 onderdeel aan de beurt",
+      "partsDueMany": "__count__ onderdelen aan de beurt",
+      "partsOk": "Onderdelen in orde",
+      "zonesOne": "1 zone",
+      "zonesMany": "__count__ zones",
+      "label": "Op deze pagina",
+      "toReplace": "__count__ te vervangen",
+      "dueSoon": "__count__ bijna op"
+    },
+    "details": {
+      "title": "Details"
     }
   },
   "widgets": {
@@ -229,7 +259,9 @@
       "empty": "Geen gegevens over verbruiksartikelen",
       "allGood": "Alle onderdelen in orde",
       "needsOne": "1 onderdeel moet worden vervangen",
-      "needsMany": "__count__ onderdelen moeten worden vervangen"
+      "needsMany": "__count__ onderdelen moeten worden vervangen",
+      "soonOne": "1 onderdeel binnenkort aan de beurt",
+      "soonMany": "__count__ onderdelen binnenkort aan de beurt"
     },
     "rooms": {
       "floors": "Verdiepingen",
@@ -247,7 +279,8 @@
       "statusDetail": "__state__ · __detail__",
       "battery": "Accu __value__%",
       "noRooms": "Nog geen kamers gevonden. Open de app-instellingen en tik op 'Kaart en kamers vernieuwen'.",
-      "commandFailed": "De opdracht is niet gelukt. Probeer het opnieuw."
+      "commandFailed": "De opdracht is niet gelukt. Probeer het opnieuw.",
+      "robotSettings": "Robotinstellingen"
     }
   },
   "api": {

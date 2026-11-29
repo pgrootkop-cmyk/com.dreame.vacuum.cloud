@@ -295,6 +295,11 @@ class DreameApp extends Homey.App {
     for (const cap of d.getCapabilities()) caps[cap] = d.getCapabilityValue(cap);
     const multiFloor = d.isMultiFloor();
     const currentMapId = d.getCurrentMapId();
+    // Rooms of the active map carry their map colours, so every view tints a room the same way
+    const palette = typeof d.getRoomColors === 'function' ? d.getRoomColors() : { light: {}, dark: {} };
+    const withColors = rooms => rooms.map(r => ({
+      ...r, colors: { light: palette.light[r.id] || null, dark: palette.dark[r.id] || null },
+    }));
     return {
       id: d.getData().id,
       homeyId: d.__id,
@@ -304,9 +309,12 @@ class DreameApp extends Homey.App {
       capabilities: caps,
       isMultiFloor: multiFloor,
       currentMapId,
-      rooms: d.getRooms(),
+      rooms: withColors(d.getRooms()),
       floors: multiFloor ? d.getFloorList().map(f => ({
-        mapId: f.mapId, name: f.name, current: f.mapId === currentMapId, rooms: d.getFloorRooms(f.mapId),
+        mapId: f.mapId,
+        name: f.name,
+        current: f.mapId === currentMapId,
+        rooms: f.mapId === currentMapId ? withColors(d.getFloorRooms(f.mapId)) : d.getFloorRooms(f.mapId),
       })) : [],
       zones: d.getZones(),
       waypoints: d.getWaypoints(),

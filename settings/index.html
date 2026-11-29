@@ -7,230 +7,267 @@
   <style>
     [hidden] { display: none !important; }
 
-    legend.homey-form-legend {
-      padding-bottom: var(--homey-su-3, 12px) !important;
+    /* Care Label: the robot's care label. Dreame champagne, woven strips, champagne only for the
+       next action, state as shape plus words. Light/dark follows Homey's background. */
+    body {
+      --dl-champagne: #E8DEC1;
+      --dl-champagne-press: #CBB794;
+      --dl-on-champagne: #6E4E22;
+      --dl-tint: #F3ECDC;
+      --dl-on-tint: #6E4E22;
+      --dl-gold: #9B7648;
+      --dl-stitch: rgba(110, 78, 34, 0.36);
+      --dl-ink: var(--homey-text-color, #121212);
+      --dl-ink-2: #6B6B6B;
+      --dl-page: #F4F4F4;
+      --dl-card: #FFFFFF;
+      --dl-fill: rgba(120, 120, 128, 0.12);
+      --dl-line: rgba(18, 18, 18, 0.08);
+      --dl-line-strong: rgba(18, 18, 18, 0.22);
+      --dl-good-bar: rgba(18, 18, 18, 0.62);
+      --dl-success: #147A2E;
+      --dl-warn: #A85F0C;
+      --dl-danger: #C54242;
+      --dl-shadow: 0 1px 2px rgba(18, 18, 18, 0.04), 0 4px 14px rgba(18, 18, 18, 0.05);
+      --dl-radius: 16px;
+      color: var(--dl-ink);
+      background: var(--dl-page);
+      -webkit-tap-highlight-color: transparent;
     }
-    .section { margin-top: var(--homey-su-4, 16px); }
+    body.dl-dark {
+      --dl-champagne: #C9A971;
+      --dl-champagne-press: #B39257;
+      --dl-on-champagne: #1A140A;
+      --dl-tint: #2B251B;
+      --dl-on-tint: #D9C08F;
+      --dl-gold: #D9C08F;
+      --dl-stitch: rgba(217, 192, 143, 0.32);
+      --dl-ink-2: #A1A1A6;
+      --dl-page: #131314;
+      --dl-card: #1C1D1D;
+      --dl-line: rgba(255, 255, 255, 0.1);
+      --dl-line-strong: rgba(255, 255, 255, 0.26);
+      --dl-good-bar: rgba(255, 255, 255, 0.7);
+      --dl-success: #32D74B;
+      --dl-warn: #FF9F0A;
+      --dl-danger: #FF6961;
+      --dl-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+    ::selection { background: var(--dl-tint); color: inherit; }
+    input, textarea { caret-color: var(--dl-gold); }
+    button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible {
+      outline: 2px solid var(--dl-gold); outline-offset: 2px;
+    }
 
-    .hint {
-      font-size: 12px;
-      line-height: 1.4;
-      color: var(--homey-text-color-light, #888);
-      margin: 6px 0 0;
-    }
+    /* ── Page header ── */
+    .dl-head { display: flex; align-items: center; gap: 12px; margin: 4px 0 16px; }
+    .dl-title { flex: 1; min-width: 0; margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dl-device-select.homey-form-select { flex: 0 1 46%; min-width: 0; }
+
+    /* ── Sections: more space above a heading than below it ── */
+    .dl-section { margin-top: 32px; scroll-margin-top: 12px; }
+    .dl-h2 { margin: 0 0 10px; font-size: 20px; line-height: 28px; font-weight: 700; }
+    .dl-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .dl-sec-head .dl-h2 { margin: 0; }
+    .dl-panel { background: var(--dl-card); border-radius: var(--dl-radius); box-shadow: var(--dl-shadow); }
+
+    .hint { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--dl-ink-2); }
     .hint:empty { display: none; }
-
     .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: var(--homey-font-weight-medium, 500);
-      line-height: 16px;
-      background: var(--homey-color-mono-100, #eee);
-      color: var(--homey-text-color-light, #777);
-      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap;
+      background: var(--dl-fill); color: var(--dl-ink-2);
     }
-    .badge-green { background: rgba(52, 199, 89, 0.15); color: var(--homey-text-color-green, #248a3d); }
+    .badge-green { color: var(--dl-success); }
+    .badge-green::before { content: ''; width: 6px; height: 6px; border-radius: 1px; transform: rotate(45deg); background: currentColor; }
 
-    /* ── Floor ── */
-    .floor-bar {
-      display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
-      margin-top: 8px;
+    /* ── Rating plate ── */
+    .dl-plate { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+    .dl-cell { min-width: 0; padding: 12px 16px; }
+    .dl-cell:first-child { border-right: 1px solid var(--dl-line); }
+    .dl-cell.wide { grid-column: 1 / -1; border-top: 1px solid var(--dl-line); }
+    /* Rating-plate lettering: true small caps */
+    .dl-label { font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: 0.04em; font-variant-caps: all-small-caps; color: var(--dl-ink-2); }
+    .dl-value { display: flex; align-items: center; gap: 8px; margin-top: 4px; min-width: 0; font-size: 17px; line-height: 24px; font-weight: 600; }
+    .dl-value > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #plateState { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 22px; }
+    .dl-cell:first-child .dl-value { align-items: flex-start; }
+    .dl-cell:first-child .mark { margin-top: 5px; }
+    .dl-sub { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--dl-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dl-num { font-size: 32px; line-height: 40px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .dl-num small { margin-left: 2px; font-size: 17px; font-weight: 600; }
+    .dl-num.low { color: var(--dl-danger); }
+    .mark { flex-shrink: 0; width: 12px; height: 12px; color: var(--dl-ink-2); }
+    .mark svg { display: block; width: 12px; height: 12px; }
+    .mark.active { color: var(--dl-success); }
+    .mark.paused, .mark.charging { color: var(--dl-warn); }
+    .mark.bad { color: var(--dl-danger); }
+    /* The next action: the one champagne control on the page */
+    .dl-next {
+      display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 6px; padding: 8px 12px;
+      border: 0; border-radius: 12px; background: var(--dl-champagne); color: var(--dl-on-champagne);
+      font: inherit; font-size: 15px; line-height: 20px; font-weight: 600; text-align: left; cursor: pointer;
+      box-shadow: 0 2px 8px rgba(110, 78, 34, 0.18);
     }
+    .dl-next span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+    .dl-next svg { flex-shrink: 0; width: 16px; height: 16px; }
+    .dl-next:active { background: var(--dl-champagne-press); }
+    .dl-ok { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--dl-success); }
+
+    /* ── Index chips ── */
+    .dl-index { display: flex; flex-wrap: nowrap; gap: 8px; margin: 12px -16px 0; padding: 0 16px 2px; overflow-x: auto; scrollbar-width: none; }
+    .dl-index::-webkit-scrollbar { display: none; }
+    .dl-index.is-overflowing { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+    .dl-chip {
+      display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; min-height: 36px; padding: 0 11px; white-space: nowrap;
+      border-radius: 999px; background: var(--dl-card); box-shadow: inset 0 0 0 1px var(--dl-line-strong);
+      color: var(--dl-ink); font-size: 14px; font-weight: 500; text-decoration: none; font-variant-numeric: tabular-nums;
+    }
+    .dl-chip svg { width: 16px; height: 16px; }
+    .dl-chip.due { color: var(--dl-warn); }
+    .dl-chip.bad { color: var(--dl-danger); }
+
+    /* ── Rooms: care labels ── */
+    .room-list { overflow: hidden; }
+    .room-card + .room-card { border-top: 1px solid var(--dl-line); }
+    .room-row { padding: 8px 12px 10px 14px; }
+    .room-head {
+      display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0;
+      border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+    }
+    .room-chev {
+      flex-shrink: 0; width: 8px; height: 8px; margin: 0 6px 0 2px;
+      border-right: 2px solid var(--dl-ink-2); border-bottom: 2px solid var(--dl-ink-2);
+      transform: rotate(-45deg); transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .room-card.is-open .room-chev { transform: rotate(45deg); }
+    .room-no {
+      flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+      background: var(--room-tint, var(--dl-fill)); color: var(--room-ink, var(--dl-ink));
+      font-size: 13px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 0 0 1px rgba(18, 18, 18, 0.08);
+    }
+    .room-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .room-name { font-size: 17px; line-height: 22px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .room-card.is-hidden .room-name { color: var(--dl-ink-2); font-style: italic; }
+    .room-sub { font-size: 13px; line-height: 18px; color: var(--dl-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .room-meta { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .room-here { display: none; align-items: center; gap: 4px; font-size: 13px; color: var(--dl-success); white-space: nowrap; }
+    .room-here svg { width: 14px; height: 14px; }
+    .room-card.is-here .room-here { display: inline-flex; }
+    /* The care strip: four fixed slots, so rooms compare down a column. Each slot opens its setting. */
+    .strip {
+      position: relative; display: grid; grid-template-columns: 56px 60px 52px 36px; align-items: stretch;
+      width: max-content; max-width: 100%; margin: 6px 0 0 38px; border-radius: 10px;
+      background: var(--dl-tint); color: var(--dl-on-tint);
+    }
+    .strip::after { content: ''; position: absolute; inset: 2px; border: 1px dashed var(--dl-stitch); border-radius: 8px; pointer-events: none; }
+    .slot {
+      position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      min-height: 44px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent; color: inherit;
+      font: inherit; cursor: pointer;
+    }
+    .slot + .slot::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 1px; background: var(--dl-stitch); }
+    .slot:disabled { cursor: default; }
+    .slot:not(:disabled):active { background: rgba(110, 78, 34, 0.12); }
+    .slot svg { display: block; width: 16px; height: 16px; flex-shrink: 0; }
+    .slot-empty { font-size: 15px; opacity: 0.55; }
+    .seg-join { font-size: 11px; opacity: 0.75; }
+    .dots { display: inline-flex; gap: 2px; }
+    .dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+    .dot.off { background: transparent; box-shadow: inset 0 0 0 1px currentColor; opacity: 0.55; }
+    .passes { font-size: 13px; line-height: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .room-card.is-open { background: var(--dl-tint); }
+    .room-card.is-open .strip { background: var(--dl-champagne); color: var(--dl-on-champagne); }
+    .room-body { padding: 0 14px 16px; animation: dl-open 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes dl-open { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+    .room-body .homey-form-group { margin-bottom: 12px; }
+    .room-defaults-title { margin: 16px 0 0; font-size: 15px; line-height: 20px; font-weight: 600; }
+    .room-defaults { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin-top: 8px; }
+    @media (max-width: 420px) { .room-defaults { grid-template-columns: 1fr; } }
+    .room-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 8px; }
+    .room-saved { margin-right: auto; font-size: 13px; color: var(--dl-success); }
+    .room-next {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border: 0;
+      border-radius: 10px; background: var(--dl-fill); color: var(--dl-ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+    }
+    .room-next svg { width: 14px; height: 14px; }
+    /* Saving an edited room is the editor's next action */
+    .room-actions .homey-button-primary-shadow:not(:disabled) { background: var(--dl-champagne); color: var(--dl-on-champagne); box-shadow: 0 2px 8px rgba(110, 78, 34, 0.18); }
+    .room-actions .homey-button-primary-shadow:disabled { background: var(--dl-fill); color: var(--dl-ink-2); box-shadow: none; opacity: 1; }
+    .rooms-hint { margin: 10px 2px 0; }
+
+    /* ── Parts ── */
+    #consumables { padding: 4px 16px; }
+    .cons-row { display: grid; grid-template-columns: 32px 1fr; column-gap: 12px; align-items: center; padding: 12px 0; }
+    .cons-row + .cons-row { border-top: 1px solid var(--dl-line); }
+    .cons-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--dl-fill); }
+    .cons-icon svg { width: 18px; height: 18px; }
+    .cons-main { min-width: 0; }
+    .cons-header { display: flex; align-items: center; gap: 8px; }
+    .cons-name { flex: 1; min-width: 0; font-size: 15px; line-height: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cons-value { font-size: 15px; line-height: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .cons-value.warn { color: var(--dl-warn); }
+    .cons-value.bad { color: var(--dl-danger); }
+    .cons-line { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+    .cons-bar { flex: 1; height: 6px; border-radius: 3px; overflow: hidden; background: var(--dl-fill); }
+    .cons-fill { height: 100%; border-radius: 3px; background: var(--dl-good-bar); transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    .cons-fill.fill-warn { background: var(--dl-warn); }
+    .cons-fill.fill-bad { background: var(--dl-danger); }
+    .cons-left { flex-shrink: 0; font-size: 13px; color: var(--dl-ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cons-reset {
+      flex-shrink: 0; min-height: 32px; margin-left: 4px; padding: 0 12px; border: 0; border-radius: 16px;
+      background: transparent; box-shadow: inset 0 0 0 1px var(--dl-line-strong); color: var(--dl-ink);
+      font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .cons-reset.armed { background: var(--dl-danger); box-shadow: none; color: #fff; }
+    .cons-reset.is-loading { opacity: 0.6; }
+    .cons-row.is-target { animation: dl-flash 1.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes dl-flash { 0% { background: var(--dl-tint); } 100% { background: transparent; } }
 
     /* ── Map ── */
-    .map-wrap {
-      text-align: center;
-      background: var(--homey-color-mono-100, #f0f0f0);
-      border-radius: var(--homey-border-radius-small, 8px);
-      padding: var(--homey-su-2, 8px);
-      min-height: 80px;
-      position: relative;
-    }
-    .map-wrap canvas {
-      max-width: 100%; height: auto;
-      border-radius: var(--homey-border-radius-small, 6px);
-      cursor: crosshair; display: block; margin: 0 auto;
-      touch-action: none;
-    }
+    .floor-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+    .floor-bar .homey-form-select { flex: 1 1 160px; min-width: 0; }
+    .map-wrap { position: relative; min-height: 96px; padding: 10px; text-align: center; background: var(--dl-fill); border-radius: var(--dl-radius); }
+    .map-wrap canvas { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 10px; cursor: crosshair; touch-action: none; }
     .map-wrap canvas.default-cursor { cursor: default; touch-action: auto; }
-    .map-toolbar {
-      display: flex; justify-content: flex-end; align-items: center; gap: 8px;
-      margin-top: 8px;
-    }
-    .drawing-active {
-      outline: 2px solid var(--homey-color-blue, #007aff);
-      outline-offset: 2px;
-    }
+    .map-toolbar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 10px; }
 
-    /* ── Shared card grid ── */
-    .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .card {
-      padding: 8px 10px;
-      background: var(--homey-background-color, #f8f8f8);
-      border-radius: var(--homey-border-radius-small, 8px);
-      border: var(--homey-line-light, 1px solid #e8e8e8);
-      min-width: 0;
-    }
-    .card-label {
-      font-size: 10px;
-      color: var(--homey-text-color-light, #888);
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-    .card-value {
-      font-size: 15px;
-      font-weight: var(--homey-font-weight-medium, 500);
-      color: var(--homey-text-color, inherit);
-      margin-top: 1px;
-      overflow-wrap: anywhere;
-    }
-
-    .good { color: var(--homey-text-color-green, #34c759); }
-    .warn { color: var(--homey-text-color-orange, #ff9500); }
-    .bad  { color: var(--homey-text-color-red, #ff3b30); }
-
-    /* ── Empty / loading states ── */
-    .no-data {
-      color: var(--homey-text-color-light, #999);
-      padding: var(--homey-su-4, 16px) 0;
-      font-size: 13px;
-      text-align: center;
-    }
-    .spinner {
-      display: block;
-      width: 24px; height: 24px;
-      border: 3px solid var(--homey-color-mono-200, #ddd);
-      border-top-color: var(--homey-color-blue, #2196F3);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 8px auto;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .empty-state {
-      color: var(--homey-text-color-light, #999);
-      font-size: 12px;
-      text-align: center;
-      padding: var(--homey-su-2, 8px) 0;
-      grid-column: 1 / -1;
-    }
-
-    /* ── Zones / waypoints ── */
-    .zone-card { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
-    .zone-card-name {
-      font-size: 13px;
-      font-weight: var(--homey-font-weight-medium, 500);
-      color: var(--homey-text-color, inherit);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
+    /* ── Zones and waypoints ── */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .card { min-width: 0; padding: 10px 12px; border-radius: 12px; background: var(--dl-card); box-shadow: inset 0 0 0 1px var(--dl-line); }
+    .card-label { font-size: 14px; line-height: 16px; font-weight: 600; letter-spacing: 0.04em; font-variant-caps: all-small-caps; color: var(--dl-ink-2); }
+    .card-value { margin-top: 2px; font-size: 15px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; }
+    .card-value.good { color: var(--dl-success); }
+    .card-value.warn { color: var(--dl-warn); }
+    .card-value.bad { color: var(--dl-danger); }
+    .zone-card { display: flex; align-items: center; gap: 8px; }
+    .zone-card-name { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .zone-card-delete {
-      background: none; border: none; cursor: pointer;
-      font-size: 13px;
-      padding: 4px 8px;
-      border-radius: var(--homey-border-radius-small, 6px);
-      color: var(--homey-text-color-red, #ff3b30);
-      flex-shrink: 0;
+      flex-shrink: 0; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent;
+      color: var(--dl-ink-2); font-size: 18px; line-height: 32px; cursor: pointer;
     }
-    .zone-card-delete:hover { background: rgba(255, 59, 48, 0.08); }
-    .zone-add {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 6px;
-      align-items: center;
-      margin-top: 8px;
-    }
-    .zone-buttons { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .zone-card-delete:hover { color: var(--dl-danger); background: var(--dl-fill); }
+    .zone-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+    .zone-add .homey-form-input { flex: 1 1 160px; min-width: 0; }
+    .zone-buttons { display: flex; gap: 8px; }
+    .zone-buttons button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .zone-buttons svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .drawing-active { outline: 2px solid var(--dl-gold); outline-offset: 2px; }
+    .dl-save.homey-button-primary-shadow { background: var(--dl-champagne); color: var(--dl-on-champagne); }
 
-    /* ── Rooms editor ── */
-    .room-list { display: flex; flex-direction: column; gap: 6px; }
-    .room-card {
-      background: var(--homey-background-color, #f8f8f8);
-      border: var(--homey-line-light, 1px solid #e8e8e8);
-      border-radius: var(--homey-border-radius-small, 8px);
-    }
-    .room-card.is-hidden .room-name { color: var(--homey-text-color-light, #999); }
-    .room-summary {
-      display: flex; align-items: center; gap: 8px;
-      padding: 10px 12px;
-      cursor: pointer;
-      list-style: none;
-      min-height: 24px;
-    }
-    .room-summary::-webkit-details-marker { display: none; }
-    .room-summary::after {
-      content: '';
-      flex-shrink: 0;
-      width: 7px; height: 7px;
-      border-right: 2px solid var(--homey-text-color-light, #999);
-      border-bottom: 2px solid var(--homey-text-color-light, #999);
-      transform: rotate(45deg);
-      margin: 0 2px 4px 4px;
-      transition: transform 0.15s ease;
-    }
-    .room-card[open] > .room-summary::after { transform: rotate(-135deg); margin-bottom: 0; margin-top: 4px; }
-    .room-title { flex: 1; min-width: 0; }
-    .room-name {
-      display: block;
-      font-size: 14px;
-      font-weight: var(--homey-font-weight-medium, 500);
-      color: var(--homey-text-color, inherit);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .room-sub {
-      display: block;
-      font-size: 12px;
-      color: var(--homey-text-color-light, #888);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .room-meta { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .room-id { font-size: 11px; color: var(--homey-text-color-light, #aaa); white-space: nowrap; }
-    .room-body {
-      padding: 4px 12px 12px;
-      border-top: var(--homey-line-light, 1px solid #e8e8e8);
-    }
-    .room-body .homey-form-group { margin-top: 10px; }
-    .room-defaults-title {
-      margin: 14px 0 0;
-      font-size: 12px;
-      font-weight: var(--homey-font-weight-medium, 500);
-      color: var(--homey-text-color-light, #777);
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-    .room-defaults {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 0 10px;
-    }
-    .room-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 12px; }
-    .room-saved { font-size: 12px; color: var(--homey-text-color-green, #34c759); }
-
-    /* ── Consumables ── */
-    .cons-row { padding: 8px 0; border-bottom: var(--homey-line-light, 1px solid #eee); }
-    .cons-row:last-child { border-bottom: none; }
-    .cons-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .cons-name {
-      flex: 1; min-width: 0;
-      font-size: 13px;
-      font-weight: var(--homey-font-weight-medium, 500);
-      color: var(--homey-text-color, inherit);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .cons-value { font-size: 12px; color: var(--homey-text-color-light, #777); white-space: nowrap; }
-    .cons-bar {
-      height: 6px;
-      background: var(--homey-color-mono-200, #e0e0e0);
-      border-radius: 3px; overflow: hidden;
-    }
-    .cons-fill { height: 100%; border-radius: 3px; }
-    .fill-good { background: var(--homey-color-green, #34c759); }
-    .fill-warn { background: var(--homey-color-orange, #ff9500); }
-    .fill-bad { background: var(--homey-color-red, #ff3b30); }
-
-    @media (max-width: 340px) {
-      .card-grid { grid-template-columns: 1fr; }
-      .zone-add { grid-template-columns: 1fr; }
+    /* ── States ── */
+    .empty-state { padding: 16px; font-size: 14px; line-height: 20px; color: var(--dl-ink-2); text-align: center; }
+    .no-data { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 24px 0; font-size: 14px; color: var(--dl-ink-2); }
+    .spinner { width: 16px; height: 16px; border: 2px solid var(--dl-line-strong); border-top-color: var(--dl-gold); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .good { color: var(--dl-success); }
+    .warn { color: var(--dl-warn); }
+    .bad { color: var(--dl-danger); }
+    @media (prefers-reduced-motion: reduce) {
+      .room-body, .cons-row.is-target { animation: none; }
+      .room-summary::after, .cons-fill { transition: none; }
+      .spinner { animation-duration: 2s; }
     }
   </style>
 </head>
@@ -240,79 +277,92 @@
 
   <div id="page" hidden>
     <form class="homey-form" id="topForm">
-      <fieldset class="homey-form-fieldset">
-        <legend class="homey-form-legend" data-i18n="appSettings.device.title"></legend>
-        <div class="homey-form-group">
-          <select class="homey-form-select" id="deviceSelect" data-i18n-aria="appSettings.device.title"></select>
-        </div>
-      </fieldset>
+      <header class="dl-head">
+        <h1 class="dl-title" id="deviceTitle"></h1>
+        <select class="homey-form-select dl-device-select" id="deviceSelect" data-i18n-aria="appSettings.device.title"></select>
+      </header>
+    </form>
 
-      <fieldset class="homey-form-fieldset" id="floorSection" hidden>
-        <legend class="homey-form-legend" data-i18n="appSettings.floor.title"></legend>
-        <div class="homey-form-group">
-          <select class="homey-form-select" id="floorSelect" data-i18n-aria="appSettings.floor.title"></select>
-        </div>
+    <section class="dl-panel dl-plate" id="plate" data-i18n-aria="appSettings.status.title">
+      <div class="dl-cell">
+        <div class="dl-label" data-i18n="appSettings.plate.state"></div>
+        <div class="dl-value"><span class="mark" id="plateMark" aria-hidden="true"></span><span id="plateState"></span></div>
+        <div class="dl-sub" id="plateStateSub"></div>
+      </div>
+      <div class="dl-cell">
+        <div class="dl-label" data-i18n="appSettings.plate.battery"></div>
+        <div class="dl-num" id="plateBattery"></div>
+      </div>
+      <div class="dl-cell wide">
+        <div class="dl-label" data-i18n="appSettings.plate.nextPart"></div>
+        <div id="plateNext"></div>
+      </div>
+    </section>
+
+    <nav class="dl-index" id="indexChips" data-i18n-aria="appSettings.index.label"></nav>
+
+    <section class="dl-section" id="roomsSection">
+      <h2 class="dl-h2" data-i18n="appSettings.rooms.title"></h2>
+      <div class="dl-panel room-list" id="roomList"></div>
+      <p class="hint rooms-hint" data-i18n="appSettings.rooms.intro"></p>
+    </section>
+
+    <section class="dl-section" id="partsSection">
+      <h2 class="dl-h2" data-i18n="appSettings.consumables.partsTitle"></h2>
+      <div class="dl-panel" id="consumables"></div>
+    </section>
+
+    <section class="dl-section" id="mapSection">
+      <div class="dl-sec-head">
+        <h2 class="dl-h2" data-i18n="appSettings.map.title"></h2>
+        <button type="button" class="homey-button-secondary-shadow homey-button-small" id="btnRefreshMap" data-i18n="appSettings.map.refresh"></button>
+      </div>
+      <div id="floorSection" hidden>
         <div class="floor-bar">
+          <select class="homey-form-select" id="floorSelect" data-i18n-aria="appSettings.floor.title"></select>
           <span class="badge badge-green" id="floorActiveBadge" data-i18n="appSettings.floor.active"></span>
           <button type="button" class="homey-button-secondary-shadow homey-button-small" id="btnMakeActive" data-i18n="appSettings.floor.makeActive" hidden></button>
         </div>
         <p class="hint" id="floorHint"></p>
-      </fieldset>
-    </form>
-
-    <div class="section">
+      </div>
       <div class="map-wrap" id="mapWrap">
         <canvas id="mapCanvas" class="default-cursor" hidden></canvas>
         <div class="no-data" id="mapMessage"></div>
       </div>
-      <div class="map-toolbar">
-        <button type="button" class="homey-button-secondary-shadow homey-button-small" id="btnRefreshMap" data-i18n="appSettings.map.refresh"></button>
-      </div>
       <p class="hint" id="mapNotice"></p>
-    </div>
+    </section>
 
-    <fieldset class="homey-form-fieldset section">
-      <legend class="homey-form-legend" data-i18n="appSettings.zones.title"></legend>
+    <section class="dl-section" id="zonesSection">
+      <h2 class="dl-h2" data-i18n="appSettings.zones.title"></h2>
       <div class="card-grid" id="zoneGrid"></div>
       <div class="zone-add" id="zoneBar">
         <input class="homey-form-input" type="text" id="zoneNameInput" maxlength="40" data-i18n-placeholder="appSettings.zones.namePlaceholder" data-i18n-aria="appSettings.zones.nameLabel" />
         <span class="zone-buttons">
-          <button type="button" class="homey-button-primary-shadow" id="btnDraw" data-i18n="appSettings.zones.draw"></button>
-          <button type="button" class="homey-button-primary-shadow" id="btnSaveZone" data-i18n="common.save" hidden></button>
+          <button type="button" class="homey-button-secondary-shadow" id="btnDraw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="appSettings.zones.draw"></span></button>
+          <button type="button" class="homey-button-primary-shadow dl-save" id="btnSaveZone" data-i18n="common.save" hidden></button>
           <button type="button" class="homey-button-secondary-shadow" id="btnCancelZone" data-i18n="common.cancel" hidden></button>
         </span>
       </div>
       <p class="hint" id="zoneHint"></p>
-    </fieldset>
+    </section>
 
-    <fieldset class="homey-form-fieldset section">
-      <legend class="homey-form-legend" data-i18n="appSettings.waypoints.title"></legend>
+    <section class="dl-section" id="waypointsSection">
+      <h2 class="dl-h2" data-i18n="appSettings.waypoints.title"></h2>
       <div class="card-grid" id="waypointGrid"></div>
       <div class="zone-add" id="waypointBar">
         <input class="homey-form-input" type="text" id="waypointNameInput" maxlength="40" data-i18n-placeholder="appSettings.waypoints.namePlaceholder" data-i18n-aria="appSettings.waypoints.nameLabel" />
         <span class="zone-buttons">
-          <button type="button" class="homey-button-primary-shadow" id="btnPlaceWp" data-i18n="appSettings.waypoints.place"></button>
+          <button type="button" class="homey-button-secondary-shadow" id="btnPlaceWp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="appSettings.waypoints.place"></span></button>
           <button type="button" class="homey-button-secondary-shadow" id="btnCancelWp" data-i18n="common.cancel" hidden></button>
         </span>
       </div>
       <p class="hint" id="waypointHint"></p>
-    </fieldset>
+    </section>
 
-    <fieldset class="homey-form-fieldset section">
-      <legend class="homey-form-legend" data-i18n="appSettings.status.title"></legend>
+    <section class="dl-section" id="detailsSection">
+      <h2 class="dl-h2" data-i18n="appSettings.details.title"></h2>
       <div class="card-grid" id="statusGrid"></div>
-    </fieldset>
-
-    <fieldset class="homey-form-fieldset section">
-      <legend class="homey-form-legend" data-i18n="appSettings.rooms.title"></legend>
-      <p class="hint" data-i18n="appSettings.rooms.intro"></p>
-      <div class="room-list section" id="roomList"></div>
-    </fieldset>
-
-    <fieldset class="homey-form-fieldset section">
-      <legend class="homey-form-legend" data-i18n="appSettings.consumables.title"></legend>
-      <div id="consumables"></div>
-    </fieldset>
+    </section>
   </div>
 
 <script>
@@ -382,6 +432,97 @@ function el(tag, attrs, children) {
   return node;
 }
 function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+// ── Care-label pictograms: authored SVG, one stroke weight. Static markup only, never user data.
+var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+var ICONS = {
+  vacuum: '<circle cx="12" cy="12" r="1.7"/><path d="M12 10.3c-.2-2.9.9-5.3 3-5.4 1.8-.1 2.5 1.9 1.2 3.3-1.1 1.1-2.6 1.6-4.2 2.1"/><path d="M13.5 12.9c2.5 1.4 4 3.6 2.9 5.4-.9 1.5-3 1-3.4-.9-.3-1.5.1-3-.2-4.5"/><path d="M10.5 12.9c-2.6 1.3-5.1 1.4-6.1-.4-.8-1.6.7-3 2.6-2.5 1.5.4 2.5 1.5 3.5 2.9"/>',
+  mop: '<path d="M12 3.5V14"/><path d="M6 14h12l-1.1 4.6a1.3 1.3 0 0 1-1.3 1H8.4a1.3 1.3 0 0 1-1.3-1z"/><path d="M9.5 17v2.4M12 17v2.4M14.5 17v2.4"/>',
+  suction: '<path d="M3.5 9h10a2.8 2.8 0 1 0-2.8-2.8"/><path d="M3.5 15h13a2.8 2.8 0 1 1-2.8 2.8"/><path d="M3.5 12h6.5"/>',
+  water: '<path d="M12 3.6c3.1 3.9 5.4 7 5.4 9.9a5.4 5.4 0 0 1-10.8 0c0-2.9 2.3-6 5.4-9.9z"/>',
+  cross: '<path d="M4.5 19.5 19.5 4.5"/>',
+  next: '<path d="M9 5l7 7-7 7"/>',
+  close: '<path d="M7 7l10 10M17 7 7 17"/>',
+  rooms: '<path d="M4 5h16v14H4z"/><path d="M11 5v6H4M11 15v4M15 11h5"/>',
+  zone: '<path d="M5 5h14v14H5z" stroke-dasharray="3 2.5"/>',
+  part: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>',
+  main_brush: '<rect x="3.5" y="9" width="17" height="6" rx="3"/><path d="M7 15v3M10 15v3.5M14 15v3.5M17 15v3"/>',
+  side_brush: '<circle cx="12" cy="12" r="2"/><path d="M12 10V3.5M13.7 13l5.6 3.3M10.3 13l-5.6 3.3"/>',
+  filter: '<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 4v16M11 4v16M14 4v16M17 4v16" stroke-width="1.2"/>',
+  sensor: '<circle cx="12" cy="12" r="2.2"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/>',
+  mop_pad: '<circle cx="12" cy="12" r="7.5"/><path d="M8 11c1.3-1 2.7-1 4 0s2.7 1 4 0M8 14c1.3-1 2.7-1 4 0s2.7 1 4 0"/>',
+  squeegee: '<path d="M4 9.5h16"/><path d="M5.5 9.5 7 6h10l1.5 3.5"/><path d="M12 9.5V20"/>',
+  detergent: '<path d="M10 3h4M10.5 3v3L8 9v10.5A1.5 1.5 0 0 0 9.5 21h5a1.5 1.5 0 0 0 1.5-1.5V9l-2.5-3V3"/><path d="M8 13.5h8"/>',
+  dirty_water_channel: '<path d="M5 4v8a7 7 0 0 0 14 0V4"/><path d="M9 4v8a3 3 0 0 0 6 0V4"/>',
+  silver_ion: '<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/>',
+  tank_filter: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M5 10h14M8.5 14h7M9.5 17h5"/>',
+  onboard_dirty_water_tank: '<rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M5 12.5c2.3-1.4 4.7-1.4 7 0s4.7 1.4 7 0"/>',
+  deodorizer: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/>',
+  wheel: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v5.5M12 14.5V20M4 12h5.5M14.5 12H20"/>',
+  scale_inhibitor: '<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M12 9c1.5 2 2.5 3.3 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.2 1-2.5 2.5-4.5z"/>',
+  fluffing_roller: '<rect x="4" y="9" width="16" height="6" rx="3"/><path d="M7 9V6M12 9V5M17 9V6M7 15v3M12 15v4M17 15v3"/>',
+  roller_mop_filter: '<rect x="4" y="8" width="16" height="8" rx="4"/><path d="M8.5 8v8M12 8v8M15.5 8v8" stroke-width="1.2"/>',
+  water_outlet_filter: '<path d="M4 9h9a3 3 0 0 1 3 3v2"/><path d="M4 6v6"/><path d="M16 17c.9 1.2 1.4 2 1.4 2.6a1.4 1.4 0 0 1-2.8 0c0-.6.5-1.4 1.4-2.6z"/>',
+  washboard: '<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 8h8M8 11h8M8 14h8M8 17h8"/>',
+  wrench: '<path d="M14.5 4.2a4.3 4.3 0 0 0-5.3 5.4L3.8 15a1.8 1.8 0 0 0 0 2.6l2.6 2.6a1.8 1.8 0 0 0 2.6 0l5.4-5.4a4.3 4.3 0 0 0 5.4-5.3l-2.7 2.7-2.9-.6-.6-2.9z"/>',
+  here: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/>',
+};
+var MARKS = {
+  active: '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>',
+  paused: '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1" fill="currentColor"/><rect x="7" y="1.5" width="3" height="9" rx="1" fill="currentColor"/></svg>',
+  charging: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6.8 0.8 2.5 6.6h3l-.6 4.6 4.6-6.2H6.4z" fill="currentColor"/></svg>',
+  docked: '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" rx="2.5" fill="currentColor"/></svg>',
+  bad: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11.2 10.4H.8z" fill="currentColor"/></svg>',
+  idle: '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+  ok: '<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.6 7.2 6.3 8.9 9.6 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+var SUCTION_LEVEL = { quiet: 1, standard: 2, strong: 3, turbo: 4 };
+var WATER_LEVEL = { low: 1, medium: 2, high: 3 };
+
+function svgFrom(markup) {
+  var tpl = document.createElement('template');
+  tpl.innerHTML = markup; // static markup from the tables above only
+  return tpl.content.firstChild;
+}
+function icon(name, crossed) { return svgFrom(SVG_OPEN + ICONS[name] + (crossed ? ICONS.cross : '') + '</svg>'); }
+
+function dotsEl(level, max) {
+  var box = el('span', { class: 'dots' });
+  for (var i = 1; i <= max; i++) box.appendChild(el('span', { class: 'dot' + (i > level ? ' off' : '') }));
+  return box;
+}
+
+// The care strip: four fixed slots (mode, suction, water, passes) so rooms compare down a column.
+// A crossed symbol means "not used by this mode", a dash means "the robot's own setting".
+// onSlot(field) makes each slot a button that opens that setting; without it the slots are static.
+function careStrip(defaults, onSlot, labels) {
+  var d = defaults || {};
+  var strip = el('div', { class: 'strip', role: 'group', 'aria-label': labels && labels.group ? labels.group : null });
+  function slot(field, children, label) {
+    strip.appendChild(el(onSlot ? 'button' : 'span', {
+      class: 'slot', type: onSlot ? 'button' : null, 'aria-label': onSlot ? label : null, title: label,
+      onclick: onSlot ? function (e) { e.stopPropagation(); onSlot(field); } : null,
+    }, children));
+  }
+  function empty() { return el('span', { class: 'slot-empty', text: '\u2013' }); }
+  var vac = d.mode && d.mode !== 'mopping';
+  var mop = d.mode && d.mode !== 'sweeping';
+  var robot = t('appSettings.rooms.useCurrent');
+  slot('mode', d.mode ? [
+    vac ? icon('vacuum') : null,
+    vac && mop ? el('span', { class: 'seg-join', text: d.mode === 'mopping_after_sweeping' ? '\u2192' : '+' }) : null,
+    mop ? icon('mop') : null,
+  ] : [empty()], t('appSettings.rooms.mode') + ': ' + (d.mode ? tOr('modes.' + d.mode, d.mode) : robot));
+  slot('suction', d.mode === 'mopping' ? [icon('suction', true)]
+    : d.suction && SUCTION_LEVEL[d.suction] ? [icon('suction'), dotsEl(SUCTION_LEVEL[d.suction], 4)] : [icon('suction'), empty()],
+  t('appSettings.rooms.suction') + ': ' + (d.suction ? tOr('suction.' + d.suction, d.suction) : robot));
+  slot('water', d.mode === 'sweeping' ? [icon('water', true)]
+    : d.water && WATER_LEVEL[d.water] ? [icon('water'), dotsEl(WATER_LEVEL[d.water], 3)] : [icon('water'), empty()],
+  t('appSettings.rooms.water') + ': ' + (d.water ? tOr('water.' + d.water, d.water) : robot));
+  slot('repeats', [d.repeats ? el('span', { class: 'passes', text: '\u00d7' + d.repeats }) : empty()],
+    t('appSettings.rooms.repeats') + ': ' + (d.repeats ? t('common.repeats', { count: d.repeats }) : robot));
+  return strip;
+}
 
 function api(method, path, body) {
   return new Promise(function (resolve, reject) {
@@ -472,6 +613,13 @@ function onHomeyReady(Homey) {
   H = Homey;
   applyI18n(document);
   COLOR_SCHEME = detectColorScheme();
+  document.body.classList.toggle('dl-dark', COLOR_SCHEME === 'dreame_dark');
+  // The page ground: Homey paints settings pages with its own background, so set ours inline
+  var ground = window.getComputedStyle(document.body).getPropertyValue('--dl-page').trim();
+  if (ground) {
+    document.documentElement.style.background = ground;
+    document.body.style.background = ground;
+  }
   bindEvents();
   loadDevices().then(function () { H.ready(); }, function () { H.ready(); });
 }
@@ -506,6 +654,7 @@ function loadDevices() {
     var keep = S.devices.filter(function (d) { return d.id === S.did; })[0];
     S.did = keep ? keep.id : S.devices[0].id;
     sel.value = S.did;
+    sel.hidden = S.devices.length < 2;
     $('page').hidden = false;
     showDevice(keep || S.devices[0]);
   }, function (err) {
@@ -530,6 +679,7 @@ function showDevice(d) {
   cancelEditors();
   disarmReset();
   S.device = d;
+  $('deviceTitle').textContent = d.name || '';
   S.zones = [];
   S.waypoints = [];
   S.map.lastRobotPos = null;
@@ -811,19 +961,40 @@ function renderMapToCanvas(canvas, data) {
   if (Array.isArray(data.roomLabels) && data.roomLabels.length) {
     var tc = data.textColor || (m.dark ? [255, 255, 255] : [0, 0, 0]);
     var fontSize = Math.max(11, Math.min(16, scale * 5));
-    offCtx.font = '700 ' + fontSize + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+    var r = Math.round(fontSize * 0.95);
     offCtx.textAlign = 'center';
     offCtx.textBaseline = 'middle';
     offCtx.lineJoin = 'round';
-    offCtx.lineWidth = Math.max(3, scale * 1.5);
     data.roomLabels.forEach(function (label) {
+      var x = label.x * scale;
       var name = String(label.name == null ? '' : label.name);
-      offCtx.strokeStyle = m.dark ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.95)';
-      offCtx.strokeText(name, label.x * scale, label.y * scale);
-      offCtx.fillStyle = 'rgba(' + tc[0] + ',' + tc[1] + ',' + tc[2] + ',0.85)';
-      offCtx.fillText(name, label.x * scale, label.y * scale);
+      var by = label.y * scale - (name ? r * 0.7 : 0);
+      // Numbered badge: the same number as the room's row in the room list
+      offCtx.beginPath();
+      offCtx.arc(x, by, r, 0, Math.PI * 2);
+      offCtx.fillStyle = m.dark ? 'rgba(28,29,29,0.94)' : 'rgba(255,255,255,0.96)';
+      offCtx.fill();
+      offCtx.lineWidth = Math.max(1, scale * 0.5);
+      offCtx.strokeStyle = m.dark ? 'rgba(217,192,143,0.7)' : 'rgba(110,78,34,0.5)';
+      offCtx.stroke();
+      offCtx.font = '700 ' + Math.round(fontSize * 0.95) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+      offCtx.fillStyle = m.dark ? '#F3ECDC' : '#121212';
+      offCtx.fillText(String(label.id), x, by + 0.5);
+      if (name) {
+        var ny = by + r + Math.round(fontSize * 0.8);
+        offCtx.font = '600 ' + Math.round(fontSize * 0.85) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        offCtx.lineWidth = Math.max(3, scale * 1.5);
+        // The halo always contrasts with the label colour (schemes may send light text on a light map)
+        offCtx.strokeStyle = (0.2126 * tc[0] + 0.7152 * tc[1] + 0.0722 * tc[2]) / 255 > 0.5 ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.95)';
+        offCtx.strokeText(name, x, ny);
+        offCtx.fillStyle = 'rgba(' + tc[0] + ',' + tc[1] + ',' + tc[2] + ',0.85)';
+        offCtx.fillText(name, x, ny);
+      }
     });
   }
+  S.roomColors = {};
+  (data.roomLabels || []).forEach(function (label) { if (label.color) S.roomColors[label.id] = label.color; });
+  applyRoomTints();
   m.baseImage = off;
   // While the robot moves, a polled position is newer than the map's. Otherwise the map's position
   // is the current one (the dock after a clean), so it replaces the last polled one.
@@ -1014,15 +1185,16 @@ function itemCard(item, editable, deleteLabelKey, onDelete) {
   return el('div', { class: 'card zone-card' }, [
     el('span', { class: 'zone-card-name', text: item.name, title: item.name }),
     editable ? el('button', {
-      type: 'button', class: 'zone-card-delete', text: '✕', title: label, 'aria-label': label,
+      type: 'button', class: 'zone-card-delete', title: label, 'aria-label': label,
       onclick: function () { onDelete(item); },
-    }) : null,
+    }, icon('close')) : null,
   ]);
 }
 
 function renderZoneList() {
   var grid = $('zoneGrid');
   clear(grid);
+  if (S.device) renderIndex();
   if (!S.zones.length) {
     grid.appendChild(el('div', { class: 'empty-state', text: t('appSettings.zones.empty') }));
     return;
@@ -1246,26 +1418,27 @@ function initCanvasHandlers() {
 
 function renderStatus() {
   var d = S.device, s = d.state, c = d.capabilities || {};
-  var dash = '–';
-  var battery = typeof s.battery === 'number' ? s.battery : null;
+  renderPlate();
+  renderIndex();
+  updateRoomMarkers();
+
+  var dash = '\u2013';
   var items = [
-    ['appSettings.status.state', stateLabel(s), isTaskActive(s) ? 'good' : ''],
-    ['appSettings.status.battery', battery != null ? t('common.percent', { value: battery }) : dash,
-      battery == null ? '' : battery > 50 ? 'good' : battery > 20 ? 'warn' : 'bad'],
     ['appSettings.status.suction', c.dreame_suction_level ? tOr('suction.' + c.dreame_suction_level, c.dreame_suction_level) : dash, ''],
     ['appSettings.status.mode', c.dreame_cleaning_mode ? tOr('modes.' + c.dreame_cleaning_mode, c.dreame_cleaning_mode) : dash, ''],
     ['appSettings.status.progress', s.progress != null ? t('common.percent', { value: s.progress }) : dash, ''],
     ['appSettings.status.area', s.cleanedArea != null ? t('appSettings.status.areaValue', { value: s.cleanedArea }) : dash, ''],
     ['appSettings.status.time', s.cleaningTime != null ? t('appSettings.status.timeValue', { value: s.cleaningTime }) : dash, ''],
-    ['appSettings.status.error', s.error || t('common.none'), s.error ? 'bad' : 'good'],
+    ['appSettings.status.error', s.error || t('common.none'), s.error ? 'bad' : ''],
   ];
   if (s.warning) items.push(['appSettings.status.warning', s.warning, 'warn']);
   if (s.currentRoom && isTaskActive(s)) items.push(['appSettings.status.room', s.currentRoom, '']);
   if (c.dreame_cleangenius !== undefined) {
     var cg = c.dreame_cleangenius;
-    items.push(['appSettings.status.cleanGenius', cg ? tOr('cleanGenius.' + cg, cg) : dash, cg && cg !== 'off' ? 'good' : '']);
+    items.push(['appSettings.status.cleanGenius', cg ? tOr('cleanGenius.' + cg, cg) : dash, '']);
   }
-  items.push(['appSettings.status.multiFloor', t(d.isMultiFloor ? 'common.enabled' : 'common.disabled'), d.isMultiFloor ? 'good' : '']);
+  items.push(['appSettings.status.multiFloor', t(d.isMultiFloor ? 'common.enabled' : 'common.disabled'), '']);
+  items.push(['appSettings.plate.model', modelName(d), '']);
 
   var grid = $('statusGrid');
   clear(grid);
@@ -1275,6 +1448,105 @@ function renderStatus() {
       el('div', { class: 'card-value' + (i[2] ? ' ' + i[2] : ''), text: i[1] }),
     ]));
   });
+}
+
+function stateMark(s) {
+  if (s.error) return 'bad';
+  if (isTaskActive(s)) return s.paused ? 'paused' : 'active';
+  if (s.paused) return 'paused';
+  if (s.vacuum === 'charging') return 'charging';
+  if (s.vacuum === 'docked') return 'docked';
+  return 'idle';
+}
+
+// The rating plate: state, battery, the next part due (the page's one champagne action), model.
+function renderPlate() {
+  var d = S.device, s = d.state;
+  var markEl = $('plateMark');
+  var mark = stateMark(s);
+  if (markEl.getAttribute('data-mark') !== mark) {
+    markEl.setAttribute('data-mark', mark);
+    markEl.className = 'mark ' + mark;
+    clear(markEl);
+    markEl.appendChild(svgFrom(MARKS[mark]));
+  }
+  $('plateState').textContent = s.error || stateLabel(s);
+  var sub = [];
+  if (!s.error && s.warning) sub.push(s.warning);
+  if (s.currentRoom) sub.push(s.currentRoom);
+  $('plateStateSub').textContent = sub.join(' \u00b7 ');
+
+  var batt = $('plateBattery');
+  clear(batt);
+  if (typeof s.battery === 'number') {
+    batt.appendChild(document.createTextNode(String(Math.round(s.battery))));
+    batt.appendChild(el('small', { text: '%' }));
+    batt.className = 'dl-num' + (s.battery <= 20 && !s.charging ? ' low' : '');
+  } else {
+    batt.textContent = '\u2013';
+    batt.className = 'dl-num';
+  }
+
+  var next = $('plateNext');
+  clear(next);
+  // Most urgent first: parts that need replacing, then parts due soon (the same rule as the widget)
+  var parts = sortConsumables(d.consumables || []);
+  var due = parts.filter(function (c) { return consumableLevel(c) === 'bad'; })[0]
+    || parts.filter(function (c) { return consumableLevel(c) === 'warn'; })[0];
+  if (due) {
+    var left = hoursLeftText(due.hoursLeft);
+    next.appendChild(el('button', {
+      type: 'button', class: 'dl-next', 'aria-label': t('appSettings.plate.goToParts'),
+      onclick: function () { focusPart(due.key); },
+    }, [el('span', { text: consumableName(due) + (left ? ' \u00b7 ' + left : '') }), icon('next')]));
+  } else if ((d.consumables || []).length) {
+    next.appendChild(el('div', { class: 'dl-ok' }, [svgFrom(MARKS.ok), el('span', { text: t('appSettings.plate.allGood') })]));
+  } else {
+    next.appendChild(el('div', { class: 'dl-value' }, el('span', { text: '\u2013' })));
+  }
+}
+
+function modelName(d) {
+  var m = String(d.model || '');
+  return m.indexOf('dreame.vacuum.') === 0 ? m.slice('dreame.vacuum.'.length).toUpperCase() : (m || '\u2013');
+}
+
+// Index chips: the page's extent at a glance, each one a jump to its section.
+function renderIndex() {
+  var d = S.device;
+  var nav = $('indexChips');
+  clear(nav);
+  var rooms = roomsForView().filter(function (r) { return !r.hidden; }).length;
+  var needs = (d.consumables || []).filter(function (c) { return consumableLevel(c) === 'bad'; }).length;
+  var soon = (d.consumables || []).filter(function (c) { return consumableLevel(c) === 'warn'; }).length;
+  var zones = (S.zones || []).length;
+  function chip(target, iconName, text, extra) {
+    nav.appendChild(el('a', {
+      class: 'dl-chip' + (extra ? ' ' + extra : ''), href: '#' + target,
+      onclick: function (e) { e.preventDefault(); $(target).scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+    }, [icon(iconName), el('span', { text: text })]));
+  }
+  chip('roomsSection', 'rooms', rooms === 1 ? t('appSettings.index.roomsOne') : t('appSettings.index.roomsMany', { count: rooms }));
+  if ((d.consumables || []).length) {
+    // Short form of the widget's wording (same rule): all three chips fit one phone line
+    var partsText = needs ? t('appSettings.index.toReplace', { count: needs })
+      : soon ? t('appSettings.index.dueSoon', { count: soon })
+        : t('appSettings.index.partsOk');
+    chip('partsSection', 'wrench', partsText, needs ? 'bad' : soon ? 'due' : '');
+  }
+  chip('zonesSection', 'zone', zones === 1 ? t('appSettings.index.zonesOne') : t('appSettings.index.zonesMany', { count: zones }));
+  nav.classList.toggle('is-overflowing', nav.scrollWidth > nav.clientWidth + 1);
+}
+
+function focusPart(key) {
+  var row = document.querySelector('.cons-row[data-key="' + key + '"]');
+  var target = row || $('partsSection');
+  target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (row) {
+    row.classList.remove('is-target');
+    void row.offsetWidth;
+    row.classList.add('is-target');
+  }
 }
 
 // ── Rooms editor ─────────────────────────────────────────────────────────────
@@ -1310,6 +1582,10 @@ function renderRooms() {
     return;
   }
   rooms.forEach(function (room) { list.appendChild(roomCard(room)); });
+  var last = list.lastElementChild;
+  var lastNext = last && last.querySelector('.room-next');
+  if (lastNext) lastNext.hidden = true;
+  if (S.device) { renderIndex(); updateRoomMarkers(); }
 }
 
 // options: [{ id, label }]. A saved value the robot no longer lists is kept as an option.
@@ -1339,19 +1615,38 @@ function roomCard(room) {
   var alias = roomAlias(room);
   var summaryText = defaultsSummary(room.defaults);
 
-  var card = el('details', { class: 'room-card' + (room.hidden ? ' is-hidden' : ''), 'data-room': key });
-  var summary = el('summary', { class: 'room-summary' }, [
+  var bodyId = 'room-' + key + '-body';
+  var card = el('div', { class: 'room-card' + (room.hidden ? ' is-hidden' : ''), 'data-room': key, 'data-room-id': room.id });
+  var tint = S.roomColors && S.roomColors[room.id];
+  var badge = el('span', { class: 'room-no', text: room.id }); // the same number (and colour) as the map badge
+  if (tint) applyTint(badge, tint);
+  var head = el('button', {
+    type: 'button', class: 'room-head', 'aria-expanded': 'false', 'aria-controls': bodyId,
+    'aria-label': room.name + (summaryText ? ', ' + summaryText : '') + (room.hidden ? ', ' + t('appSettings.rooms.hiddenBadge') : ''),
+    onclick: function () { setRoomOpen(card, !card.classList.contains('is-open')); },
+  }, [
+    badge,
     el('span', { class: 'room-title' }, [
       el('span', { class: 'room-name', text: room.name }),
       alias ? el('span', { class: 'room-sub', text: t('appSettings.rooms.originalName', { name: room.originalName }) }) : null,
-      summaryText ? el('span', { class: 'room-sub', text: summaryText }) : null,
     ]),
     el('span', { class: 'room-meta' }, [
+      el('span', { class: 'room-here' }, [icon('here'), el('span', { class: 'room-here-text' })]),
       room.hidden ? el('span', { class: 'badge', text: t('appSettings.rooms.hiddenBadge') }) : null,
-      el('span', { class: 'room-id', text: t('appSettings.rooms.id', { id: room.id }) }),
     ]),
+    el('span', { class: 'room-chev', 'aria-hidden': 'true' }),
   ]);
-  card.appendChild(summary);
+  // Tapping a slot opens this room with that setting's control ready
+  var editable = (d.supports || {}).perRoomSettings !== false;
+  var strip = careStrip(room.defaults, editable ? function (field) {
+    setRoomOpen(card, true);
+    var f = fields[field];
+    if (!f) return;
+    f.select.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    f.select.focus({ preventScroll: true });
+    try { f.select.showPicker(); } catch (err) { /* older web views: the focused select is ready */ }
+  } : null, { group: t('appSettings.rooms.defaultsTitle') });
+  card.appendChild(el('div', { class: 'room-row' }, [head, strip]));
 
   var nameInput = el('input', {
     class: 'homey-form-input', type: 'text', id: 'room-' + key + '-name', maxlength: '40',
@@ -1359,7 +1654,7 @@ function roomCard(room) {
   });
   var hideInput = el('input', { class: 'homey-form-checkbox-input', type: 'checkbox', checked: !!room.hidden });
 
-  var body = el('div', { class: 'room-body' }, [
+  var body = el('div', { class: 'room-body', id: bodyId, hidden: true }, [
     el('div', { class: 'homey-form-group' }, [
       el('label', { class: 'homey-form-label', for: 'room-' + key + '-name', text: t('appSettings.rooms.name') }),
       nameInput,
@@ -1402,7 +1697,19 @@ function roomCard(room) {
 
   var saved = el('span', { class: 'room-saved', 'aria-live': 'polite' });
   var saveBtn = el('button', { type: 'button', class: 'homey-button-primary-shadow homey-button-small', text: t('common.save'), disabled: true });
-  body.appendChild(el('div', { class: 'room-actions' }, [saved, saveBtn]));
+  // The next room is one tap away
+  var nextBtn = el('button', {
+    type: 'button', class: 'room-next',
+    onclick: function () {
+      var next = card.nextElementSibling;
+      if (!next || !next.classList.contains('room-card')) return;
+      setRoomOpen(next, true);
+      next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var focusable = next.querySelector('.room-head');
+      if (focusable) focusable.focus({ preventScroll: true });
+    },
+  }, [el('span', { text: t('appSettings.rooms.next') }), icon('next')]);
+  body.appendChild(el('div', { class: 'room-actions' }, [saved, nextBtn, saveBtn]));
   card.appendChild(body);
 
   function readForm() {
@@ -1453,7 +1760,7 @@ function roomCard(room) {
       if (!merged.defaults) merged.defaults = f.defaults;
       replaceRoom(mapId, merged);
       var fresh = roomCard(merged);
-      fresh.open = true;
+      setRoomOpen(fresh, true, true);
       card.parentNode.replaceChild(fresh, card);
       fresh.querySelector('.room-saved').textContent = t('common.saved');
       loadMap({ silent: true });
@@ -1463,6 +1770,47 @@ function roomCard(room) {
     });
   });
   return card;
+}
+
+// One room owns the editor at a time (unsaved edits keep their room open).
+function setRoomOpen(card, open, keepOthers) {
+  var body = card.querySelector('.room-body');
+  var head = card.querySelector('.room-head');
+  card.classList.toggle('is-open', open);
+  if (body) body.hidden = !open;
+  if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (!open || keepOthers) return;
+  document.querySelectorAll('.room-card.is-open').forEach(function (other) {
+    if (other !== card && other.getAttribute('data-dirty') !== '1') setRoomOpen(other, false, true);
+  });
+}
+
+// Badge tint from the map's room colour, with readable ink.
+function applyTint(node, rgb) {
+  var lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+  node.style.setProperty('--room-tint', 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')');
+  node.style.setProperty('--room-ink', lum > 0.55 ? '#121212' : '#FFFFFF');
+}
+
+function applyRoomTints() {
+  document.querySelectorAll('.room-card[data-room-id]').forEach(function (card) {
+    var rgb = S.roomColors && S.roomColors[card.getAttribute('data-room-id')];
+    var badge = card.querySelector('.room-no');
+    if (rgb && badge) applyTint(badge, rgb);
+  });
+}
+
+// Marks the room the robot is in: docked there, or cleaning it now.
+function updateRoomMarkers() {
+  var s = S.device && S.device.state;
+  var roomId = s && s.currentRoomId != null && isViewingActiveFloor() ? String(s.currentRoomId) : null;
+  var text = s && isTaskActive(s) ? t('appSettings.rooms.cleaningHere') : t('appSettings.rooms.dockedHere');
+  document.querySelectorAll('.room-card[data-room-id]').forEach(function (card) {
+    var here = roomId !== null && card.getAttribute('data-room-id') === roomId;
+    card.classList.toggle('is-here', here);
+    var label = card.querySelector('.room-here-text');
+    if (label) label.textContent = here ? text : '';
+  });
 }
 
 function replaceRoom(mapId, room) {
@@ -1494,30 +1842,36 @@ function renderConsumables() {
 function consumableRow(c) {
   var name = consumableName(c);
   var hasPercent = typeof c.percent === 'number';
-  var value = hasPercent ? t('common.percent', { value: Math.round(c.percent) }) : t('common.unknown');
   var left = hoursLeftText(c.hoursLeft);
-  if (left) value += ' · ' + left;
   var armed = S.armedReset && S.armedReset.key === c.key;
   var busy = S.resetting === c.key;
+  // Resets stand apart and stay outlined until armed
   var btn = el('button', {
     type: 'button',
-    class: (armed ? 'homey-button-danger-shadow' : 'homey-button-secondary-shadow') + ' homey-button-small' + (busy ? ' is-loading' : ''),
+    class: 'cons-reset' + (armed ? ' armed' : '') + (busy ? ' is-loading' : ''),
     text: t(armed ? 'common.confirmReset' : 'common.reset'),
     'aria-label': armed ? t('common.confirmResetLabel', { name: name }) : t('common.resetLabel', { name: name }),
     disabled: busy,
     onclick: function () { onResetClick(c); },
   });
   var level = consumableLevel(c);
-  return el('div', { class: 'cons-row' }, [
-    el('div', { class: 'cons-header' }, [
-      el('span', { class: 'cons-name', text: name, title: name }),
-      el('span', { class: 'cons-value ' + (level === 'good' ? '' : level), text: value }),
-      btn,
+  var bar = el('div', {
+    class: 'cons-bar', role: 'meter', 'aria-label': name, 'aria-valuemin': '0', 'aria-valuemax': '100',
+    'aria-valuenow': hasPercent ? String(Math.round(c.percent)) : null,
+  }, el('div', {
+    class: 'cons-fill fill-' + level,
+    style: 'width:' + (hasPercent ? Math.max(0, Math.min(100, c.percent)) : 0) + '%',
+  }));
+  return el('div', { class: 'cons-row', 'data-key': c.key }, [
+    el('span', { class: 'cons-icon' }, icon(ICONS[c.key] ? c.key : 'part')),
+    el('div', { class: 'cons-main' }, [
+      el('div', { class: 'cons-header' }, [
+        el('span', { class: 'cons-name', text: name, title: name }),
+        el('span', { class: 'cons-value ' + (level === 'good' ? '' : level),
+          text: hasPercent ? t('common.percent', { value: Math.round(c.percent) }) : t('common.unknown') }),
+      ]),
+      el('div', { class: 'cons-line' }, [bar, left ? el('span', { class: 'cons-left', text: left }) : null, btn]),
     ]),
-    el('div', { class: 'cons-bar' }, el('div', {
-      class: 'cons-fill fill-' + level,
-      style: 'width:' + (hasPercent ? Math.max(0, Math.min(100, c.percent)) : 0) + '%',
-    })),
   ]);
 }
 

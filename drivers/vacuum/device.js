@@ -1604,6 +1604,20 @@ class DreameVacuumDevice extends Homey.Device {
    * Robot position in the rendered map's pixel coordinates (the renderer flips Y).
    * Docked: the charger position.
    */
+  /** Map colours of the active floor's rooms in the light and dark palettes (cached per map). */
+  getRoomColors() {
+    const cache = this._mapCache;
+    if (!cache || !cache.decoded) return { light: {}, dark: {} };
+    if (this._roomColorCache && this._roomColorCache.map === cache) return this._roomColorCache.value;
+    const rooms = this.getRooms();
+    const value = {
+      light: MapRenderer.roomColors(cache.decoded, { rooms, palette: 'dreame_light' }),
+      dark: MapRenderer.roomColors(cache.decoded, { rooms, palette: 'dreame_dark' }),
+    };
+    this._roomColorCache = { map: cache, value };
+    return value;
+  }
+
   getRobotPosition() {
     const cache = this._mapCache;
     if (!cache) return null;

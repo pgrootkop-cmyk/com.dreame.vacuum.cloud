@@ -17,7 +17,8 @@
       "region_kr": "South Korea",
       "submit": "Log in",
       "missing": "Please enter your e-mail address and password.",
-      "failed": "Login failed."
+      "failed": "Login failed.",
+      "show_password": "Show password"
     }
   },
   "settings": {
@@ -146,14 +147,15 @@
       "loadFailed": "Could not load the map.",
       "refresh": "Refresh map & rooms",
       "refreshRequested": "Map requested. The map and rooms update once the robot has sent them, usually within a minute.",
-      "refreshFailed": "Could not refresh the map: __message__"
+      "refreshFailed": "Could not refresh the map: __message__",
+      "title": "Map"
     },
     "zones": {
       "title": "Zones",
       "empty": "No zones yet",
       "nameLabel": "Zone name",
       "namePlaceholder": "Zone name (for example Under the table)",
-      "draw": "+ Draw zone",
+      "draw": "Draw zone",
       "drawHint": "Drag across the map to draw a rectangle.",
       "nameFirst": "Enter a zone name first.",
       "mapNotLoaded": "The map is not loaded yet. Wait for the map to appear.",
@@ -169,7 +171,7 @@
       "empty": "No waypoints yet",
       "nameLabel": "Waypoint name",
       "namePlaceholder": "Waypoint name (for example Kitchen corner)",
-      "place": "+ Place on map",
+      "place": "Place on map",
       "placeHint": "Tap the map where the waypoint should go.",
       "nameFirst": "Enter a waypoint name first.",
       "saveFailed": "Could not save the waypoint: __message__",
@@ -213,11 +215,39 @@
       "water": "Water",
       "repeats": "Repeats",
       "useCurrent": "Use current setting",
-      "saveFailed": "Could not save the room: __message__"
+      "saveFailed": "Could not save the room: __message__",
+      "next": "Next room",
+      "dockedHere": "Docked here",
+      "cleaningHere": "Cleaning here"
     },
     "consumables": {
       "title": "Consumables",
-      "empty": "No consumable data yet."
+      "empty": "No consumable data yet.",
+      "partsTitle": "Parts"
+    },
+    "plate": {
+      "nextPart": "Next part due",
+      "model": "Model",
+      "allGood": "All parts OK",
+      "goToParts": "Show parts",
+      "battery": "Battery",
+      "state": "State",
+      "lastClean": "Last clean"
+    },
+    "index": {
+      "roomsOne": "1 room",
+      "roomsMany": "__count__ rooms",
+      "partsDueOne": "1 part due",
+      "partsDueMany": "__count__ parts due",
+      "partsOk": "Parts OK",
+      "zonesOne": "1 zone",
+      "zonesMany": "__count__ zones",
+      "label": "On this page",
+      "toReplace": "__count__ to replace",
+      "dueSoon": "__count__ due soon"
+    },
+    "details": {
+      "title": "Details"
     }
   },
   "widgets": {
@@ -229,7 +259,9 @@
       "empty": "No consumable data",
       "allGood": "All parts OK",
       "needsOne": "1 part needs replacing",
-      "needsMany": "__count__ parts need replacing"
+      "needsMany": "__count__ parts need replacing",
+      "soonOne": "1 part due soon",
+      "soonMany": "__count__ parts due soon"
     },
     "rooms": {
       "floors": "Floors",
@@ -247,7 +279,8 @@
       "statusDetail": "__state__ · __detail__",
       "battery": "Battery __value__%",
       "noRooms": "No rooms found yet. Open the app settings and tap Refresh map & rooms.",
-      "commandFailed": "The command did not go through. Try again."
+      "commandFailed": "The command did not go through. Try again.",
+      "robotSettings": "Robot settings"
     }
   },
   "api": {

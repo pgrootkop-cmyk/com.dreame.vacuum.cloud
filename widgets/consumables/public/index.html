@@ -8,61 +8,93 @@
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     html, body { margin: 0; }
-    body { color: var(--homey-text-color, #1b1b1f); }
-    .summary {
-      display: flex; align-items: center; gap: 8px;
-      font-size: var(--homey-font-size-small, 14px);
-      line-height: var(--homey-line-height-small, 20px);
-      font-weight: var(--homey-font-weight-medium, 500);
-      margin-bottom: 8px;
+    /* Care Label: parts read like an appliance's maintenance label */
+    body {
+      --dl-tint: #F3ECDC;
+      --dl-on-tint: #6E4E22;
+      --dl-gold: #9B7648;
+      --dl-stitch: rgba(110, 78, 34, 0.36);
+      --dl-ink: var(--homey-text-color, #121212);
+      --dl-ink-2: #6B6B6B;
+      --dl-fill: rgba(120, 120, 128, 0.14);
+      --dl-good: rgba(18, 18, 18, 0.62);
+      --dl-line: rgba(18, 18, 18, 0.08);
+      --dl-line-strong: rgba(18, 18, 18, 0.24);
+      --dl-warn: #A85F0C;
+      --dl-danger: #C54242;
+      color: var(--dl-ink);
+      -webkit-tap-highlight-color: transparent;
     }
-    .summary-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--homey-color-green, #34c759); }
-    .summary.warn .summary-dot { background: var(--homey-color-orange, #ff9500); }
-    .summary.bad .summary-dot { background: var(--homey-color-red, #ff3b30); }
-    .row { padding: 7px 0; }
-    .row + .row { border-top: var(--homey-line-light, 1px solid rgba(0, 0, 0, 0.06)); }
-    .row-head { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; margin-bottom: 5px; }
+    body.dl-dark {
+      --dl-tint: #2B251B;
+      --dl-on-tint: #D9C08F;
+      --dl-gold: #D9C08F;
+      --dl-stitch: rgba(217, 192, 143, 0.32);
+      --dl-ink-2: #A1A1A6;
+      --dl-good: rgba(255, 255, 255, 0.7);
+      --dl-line: rgba(255, 255, 255, 0.1);
+      --dl-line-strong: rgba(255, 255, 255, 0.28);
+      --dl-warn: #FF9F0A;
+      --dl-danger: #FF6961;
+    }
+    ::selection { background: var(--dl-tint); color: inherit; }
+    button:focus-visible { outline: 2px solid var(--dl-gold); outline-offset: 2px; }
+
+    .summary {
+      position: relative; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 8px 12px;
+      border-radius: 12px; background: var(--dl-tint); color: var(--dl-on-tint);
+      font-size: var(--homey-font-size-small, 14px); line-height: var(--homey-line-height-small, 20px);
+      font-weight: var(--homey-font-weight-medium, 500);
+    }
+    .summary::after { content: ''; position: absolute; inset: 3px; border: 1px dashed var(--dl-stitch); border-radius: 9px; pointer-events: none; }
+    /* Darker steps keep status text at AA on the champagne tint (4.9:1 and 5.9:1) */
+    .summary.warn { color: #8A4D08; }
+    .summary.bad { color: #A33030; }
+    body.dl-dark .summary.warn { color: var(--dl-warn); }
+    body.dl-dark .summary.bad { color: var(--dl-danger); }
+    .summary svg { flex-shrink: 0; width: 14px; height: 14px; display: block; }
+
+    .row { display: grid; grid-template-columns: 32px 1fr; column-gap: 10px; align-items: center; padding: 9px 0; }
+    .row + .row { border-top: 1px solid var(--dl-line); }
+    .part-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--dl-fill); }
+    .part-icon svg { width: 18px; height: 18px; display: block; }
+    .row-main { min-width: 0; }
+    .row-head { display: flex; align-items: baseline; gap: 8px; }
     .name {
       flex: 1 1 auto; min-width: 0;
-      font-size: var(--homey-font-size-small, 14px);
-      line-height: var(--homey-line-height-small, 20px);
+      font-size: var(--homey-font-size-small, 14px); line-height: var(--homey-line-height-small, 20px);
       font-weight: var(--homey-font-weight-medium, 500);
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .value { font-size: 12px; line-height: 18px; color: var(--homey-text-color-light, #85858c); white-space: nowrap; }
-    .value.warn { color: var(--homey-text-color-orange, #c76c00); }
-    .value.bad { color: var(--homey-text-color-red, #d70015); }
-    .bar-line { display: flex; align-items: center; gap: 10px; }
-    .bar { flex: 1; height: 6px; border-radius: 3px; overflow: hidden; background: var(--homey-color-mono-100, #ececf0); }
-    .fill { height: 100%; border-radius: 3px; transition: width 0.3s ease; background: var(--homey-color-green, #34c759); }
-    .fill.warn { background: var(--homey-color-orange, #ff9500); }
-    .fill.bad { background: var(--homey-color-red, #ff3b30); }
+    .pct { font-size: var(--homey-font-size-small, 14px); line-height: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pct.warn { color: var(--dl-warn); }
+    .pct.bad { color: var(--dl-danger); }
+    .bar-line { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+    .bar { flex: 1; height: 6px; border-radius: 3px; overflow: hidden; background: var(--dl-fill); }
+    .fill { height: 100%; border-radius: 3px; background: var(--dl-good); transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    .fill.warn { background: var(--dl-warn); }
+    .fill.bad { background: var(--dl-danger); }
+    .left { flex: 0 0 auto; font-size: 12px; line-height: 16px; color: var(--dl-ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .left.bad { color: var(--dl-danger); }
+    /* Resets stand apart and stay outlined until armed */
     .reset {
-      flex-shrink: 0;
-      min-width: 64px; min-height: 30px; padding: 0 10px;
-      border: 0; border-radius: 15px;
-      font: inherit; font-size: 12px; font-weight: var(--homey-font-weight-medium, 500);
-      color: var(--homey-text-color, #1b1b1f);
-      background: var(--homey-color-mono-100, #ececf0);
+      flex-shrink: 0; min-width: 64px; min-height: 32px; margin-left: 4px; padding: 0 12px;
+      border: 0; border-radius: 16px; background: transparent; box-shadow: inset 0 0 0 1px var(--dl-line-strong);
+      font: inherit; font-size: 12px; font-weight: var(--homey-font-weight-medium, 500); color: var(--dl-ink);
       cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
     }
-    .reset.armed { background: var(--homey-color-red, #ff3b30); color: #fff; }
+    .reset.armed { background: var(--dl-danger); box-shadow: none; color: #fff; }
     .reset:disabled { opacity: 0.5; cursor: default; }
-    .message {
-      color: var(--homey-text-color-light, #85858c);
-      font-size: var(--homey-font-size-small, 14px);
-      text-align: center;
-      padding: 16px 0;
-    }
+    .message { padding: 16px 0; text-align: center; font-size: var(--homey-font-size-small, 14px); color: var(--dl-ink-2); }
     .message:empty { display: none; }
-    .error { margin-top: 6px; font-size: 12px; color: var(--homey-text-color-red, #d70015); }
+    .error { margin-top: 6px; font-size: 12px; color: var(--dl-danger); }
     .error:empty { display: none; }
+    @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
   </style>
 </head>
 <body class="homey-widget">
   <div id="app">
-    <div class="summary" id="summary" hidden><span class="summary-dot"></span><span id="summaryText"></span></div>
+    <div class="summary" id="summary" hidden><span id="summaryMark" aria-hidden="true"></span><span id="summaryText"></span></div>
     <div id="list"></div>
     <div class="message" id="message"></div>
     <div class="error" id="error" role="alert"></div>
@@ -102,6 +134,54 @@ function el(tag, cls, text) {
   return n;
 }
 
+var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+var PART_ICONS = {
+  main_brush: '<rect x="3.5" y="9" width="17" height="6" rx="3"/><path d="M7 15v3M10 15v3.5M14 15v3.5M17 15v3"/>',
+  side_brush: '<circle cx="12" cy="12" r="2"/><path d="M12 10V3.5M13.7 13l5.6 3.3M10.3 13l-5.6 3.3"/>',
+  filter: '<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 4v16M11 4v16M14 4v16M17 4v16" stroke-width="1.2"/>',
+  sensor: '<circle cx="12" cy="12" r="2.2"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/>',
+  mop_pad: '<circle cx="12" cy="12" r="7.5"/><path d="M8 11c1.3-1 2.7-1 4 0s2.7 1 4 0M8 14c1.3-1 2.7-1 4 0s2.7 1 4 0"/>',
+  squeegee: '<path d="M4 9.5h16"/><path d="M5.5 9.5 7 6h10l1.5 3.5"/><path d="M12 9.5V20"/>',
+  detergent: '<path d="M10 3h4M10.5 3v3L8 9v10.5A1.5 1.5 0 0 0 9.5 21h5a1.5 1.5 0 0 0 1.5-1.5V9l-2.5-3V3"/><path d="M8 13.5h8"/>',
+  dirty_water_channel: '<path d="M5 4v8a7 7 0 0 0 14 0V4"/><path d="M9 4v8a3 3 0 0 0 6 0V4"/>',
+  silver_ion: '<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/>',
+  tank_filter: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M5 10h14M8.5 14h7M9.5 17h5"/>',
+  onboard_dirty_water_tank: '<rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M5 12.5c2.3-1.4 4.7-1.4 7 0s4.7 1.4 7 0"/>',
+  deodorizer: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/>',
+  wheel: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v5.5M12 14.5V20M4 12h5.5M14.5 12H20"/>',
+  scale_inhibitor: '<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M12 9c1.5 2 2.5 3.3 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.2 1-2.5 2.5-4.5z"/>',
+  fluffing_roller: '<rect x="4" y="9" width="16" height="6" rx="3"/><path d="M7 9V6M12 9V5M17 9V6M7 15v3M12 15v4M17 15v3"/>',
+  roller_mop_filter: '<rect x="4" y="8" width="16" height="8" rx="4"/><path d="M8.5 8v8M12 8v8M15.5 8v8" stroke-width="1.2"/>',
+  water_outlet_filter: '<path d="M4 9h9a3 3 0 0 1 3 3v2"/><path d="M4 6v6"/><path d="M16 17c.9 1.2 1.4 2 1.4 2.6a1.4 1.4 0 0 1-2.8 0c0-.6.5-1.4 1.4-2.6z"/>',
+  washboard: '<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 8h8M8 11h8M8 14h8M8 17h8"/>',
+  part: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>',
+};
+var SUMMARY_MARKS = {
+  good: '<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.6 7.2 6.3 8.9 9.6 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  warn: '<svg viewBox="0 0 14 14"><path d="M7 1.5 12.5 7 7 12.5 1.5 7z" fill="currentColor"/></svg>',
+  bad: '<svg viewBox="0 0 14 14"><path d="M7 1.2 13 12.3H1z" fill="currentColor"/></svg>',
+};
+function partIcon(key) {
+  var box = el('span', 'part-icon');
+  box.innerHTML = SVG_OPEN + (PART_ICONS[key] || PART_ICONS.part) + '</svg>'; // static markup only
+  return box;
+}
+
+// Homey's theme decides light or dark; read it from the background it gives the widget.
+function applyTheme() {
+  try {
+    var c = getComputedStyle(document.documentElement).getPropertyValue('--homey-background-color').trim()
+      || getComputedStyle(document.body).backgroundColor;
+    var probe = document.createElement('span');
+    probe.style.color = c || '#fff';
+    document.body.appendChild(probe);
+    var m = getComputedStyle(probe).color.match(/\d+(\.\d+)?/g) || [255, 255, 255];
+    document.body.removeChild(probe);
+    var lum = (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255;
+    document.body.classList.toggle('dl-dark', lum < 0.4);
+  } catch (err) { /* no computed styles here: keep the light tokens */ }
+}
+
 function logError(what, err) {
   console.error('[Vacuum consumables] ' + what + ':', err && err.message ? err.message : err);
 }
@@ -133,6 +213,10 @@ function sorted(list) {
 
 function onHomeyReady(Homey) {
   C.homey = Homey;
+  applyTheme();
+  try {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+  } catch (err) { /* older web views */ }
   var settings = Homey.getSettings() || {};
   C.allowReset = settings.allowReset === true;
   try {
@@ -194,10 +278,14 @@ function render() {
   var needs = items.filter(function (c) { return level(c) === 'bad'; }).length;
   var soon = items.filter(function (c) { return level(c) === 'warn'; }).length;
   summary.hidden = false;
-  summary.className = 'summary' + (needs ? ' bad' : soon ? ' warn' : '');
-  document.getElementById('summaryText').textContent = needs === 0
-    ? t('widgets.consumables.allGood')
-    : needs === 1 ? t('widgets.consumables.needsOne') : t('widgets.consumables.needsMany', { count: needs });
+  var tone = needs ? 'bad' : soon ? 'warn' : 'good';
+  summary.className = 'summary' + (tone === 'good' ? '' : ' ' + tone);
+  document.getElementById('summaryMark').innerHTML = SUMMARY_MARKS[tone]; // static markup only
+  // The same vocabulary as the settings page: "needs replacing", then "due soon"
+  document.getElementById('summaryText').textContent = needs
+    ? (needs === 1 ? t('widgets.consumables.needsOne') : t('widgets.consumables.needsMany', { count: needs }))
+    : soon ? (soon === 1 ? t('widgets.consumables.soonOne') : t('widgets.consumables.soonMany', { count: soon }))
+      : t('widgets.consumables.allGood');
 
   items.forEach(function (c) { list.appendChild(row(c)); });
   done();
@@ -207,24 +295,31 @@ function row(c) {
   var name = tOr('consumables.' + c.key, c.name || c.key);
   var lv = level(c);
   var hasPercent = typeof c.percent === 'number';
-  var value = hasPercent ? t('common.percent', { value: Math.round(c.percent) }) : t('common.unknown');
   var left = hoursLeftText(c.hoursLeft);
-  if (left) value += ' · ' + left;
 
   var r = el('div', 'row');
+  r.appendChild(partIcon(c.key));
+  var main = el('div', 'row-main');
   var head = el('div', 'row-head');
   var nameEl = el('span', 'name', name);
   nameEl.title = name;
   head.appendChild(nameEl);
-  head.appendChild(el('span', 'value' + (lv === 'good' ? '' : ' ' + lv), value));
-  r.appendChild(head);
+  head.appendChild(el('span', 'pct' + (lv === 'good' ? '' : ' ' + lv),
+    hasPercent ? t('common.percent', { value: Math.round(c.percent) }) : t('common.unknown')));
+  main.appendChild(head);
 
   var line = el('div', 'bar-line');
   var bar = el('div', 'bar');
+  bar.setAttribute('role', 'meter');
+  bar.setAttribute('aria-label', name);
+  bar.setAttribute('aria-valuemin', '0');
+  bar.setAttribute('aria-valuemax', '100');
+  if (hasPercent) bar.setAttribute('aria-valuenow', String(Math.round(c.percent)));
   var fill = el('div', 'fill' + (lv === 'good' ? '' : ' ' + lv));
   fill.style.width = (hasPercent ? Math.max(0, Math.min(100, c.percent)) : 0) + '%';
   bar.appendChild(fill);
   line.appendChild(bar);
+  if (left) line.appendChild(el('span', 'left' + (lv === 'bad' ? ' bad' : ''), left));
 
   if (C.allowReset) {
     var armed = C.armed === c.key;
@@ -235,7 +330,8 @@ function row(c) {
     btn.addEventListener('click', function () { onReset(c, name); });
     line.appendChild(btn);
   }
-  r.appendChild(line);
+  main.appendChild(line);
+  r.appendChild(main);
   return r;
 }
 

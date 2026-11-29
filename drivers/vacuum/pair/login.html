@@ -1,9 +1,110 @@
 <!DOCTYPE html>
 <html>
-<head></head>
+<head>
+  <style>
+    :root {
+      --dl-champagne: #E8DEC1;
+      --dl-champagne-press: #CBB794;
+      --dl-champagne-tint: #F3ECDC;
+      --dl-bronze: #6E4E22;
+      --dl-on-champagne: #6E4E22;
+      --dl-gold: #9B7648;
+      --dl-stitch: rgba(110, 78, 34, 0.38);
+      --dl-danger: #C54242;
+      --dl-danger-tint: #FFE5DE;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --dl-champagne: #C9A971;
+        --dl-champagne-press: #B39257;
+        --dl-champagne-tint: #2B251B;
+        --dl-bronze: #D9C08F;
+        --dl-on-champagne: #1A140A;
+        --dl-gold: #D9C08F;
+        --dl-stitch: rgba(217, 192, 143, 0.35);
+        --dl-danger: #FF8A80;
+        --dl-danger-tint: #3A1F1C;
+      }
+    }
+    ::selection { background: var(--dl-champagne-tint); color: inherit; }
+    input, select { caret-color: var(--dl-gold); }
+    :focus-visible { outline: 2px solid var(--dl-gold); outline-offset: 2px; }
+
+    /* Care label: which account works, on a woven band with a stitched edge */
+    .dl-label {
+      position: relative;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin: 4px 0 24px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--dl-champagne-tint);
+      color: var(--dl-bronze);
+    }
+    .dl-label::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px dashed var(--dl-stitch);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+    .dl-label svg { flex: 0 0 auto; width: 22px; height: 22px; margin-top: 1px; }
+    .dl-label p { margin: 0; font-size: 15px; line-height: 22px; }
+
+    .dl-password { position: relative; }
+    .dl-password .homey-form-input { padding-right: 52px; }
+    .dl-reveal {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: inherit;
+      opacity: 0.7;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .dl-reveal:hover { opacity: 1; }
+    .dl-reveal svg { width: 22px; height: 22px; }
+
+    /* The one next action carries champagne */
+    .dl-primary.homey-button-primary-full {
+      background: var(--dl-champagne);
+      color: var(--dl-on-champagne);
+      box-shadow: 0 2px 8px rgba(110, 78, 34, 0.18);
+    }
+    .dl-primary.homey-button-primary-full:active { background: var(--dl-champagne-press); }
+
+    .dl-error {
+      display: none;
+      margin: 16px 0 0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--dl-danger-tint);
+      color: var(--dl-danger);
+      font-size: 15px;
+      line-height: 22px;
+    }
+    .dl-error.is-visible { display: block; }
+  </style>
+</head>
 <body>
-  <form class="homey-form" onsubmit="return false;">
-    <p class="homey-subtitle" id="hint"></p>
+  <form class="homey-form" id="form" novalidate>
+    <div class="dl-label" role="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 3.5h10l1.5 3v13a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-13z"/>
+        <path d="M9 3.5v2.2M15 3.5v2.2"/>
+        <circle cx="12" cy="12" r="2.4"/>
+        <path d="M8.5 17.5c.9-1.6 2.1-2.4 3.5-2.4s2.6.8 3.5 2.4"/>
+      </svg>
+      <p id="hint"></p>
+    </div>
     <fieldset class="homey-form-fieldset">
       <legend class="homey-form-legend" id="account-legend"></legend>
       <div class="homey-form-group">
@@ -11,9 +112,15 @@
         <input class="homey-form-input" type="email" id="username" placeholder="you@example.com"
                inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" />
       </div>
-      <div class="homey-form-group">
+      <div class="homey-form-group dl-password">
         <label class="homey-form-label" for="password" id="password-label"></label>
         <input class="homey-form-input" type="password" id="password" autocomplete="current-password" />
+        <button class="dl-reveal" id="reveal" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/>
+            <circle cx="12" cy="12" r="2.8"/>
+          </svg>
+        </button>
       </div>
     </fieldset>
     <fieldset class="homey-form-fieldset">
@@ -31,7 +138,8 @@
         </select>
       </div>
     </fieldset>
-    <button class="homey-button-primary-full" id="submit" type="button"></button>
+    <button class="homey-button-primary-full dl-primary" id="submit" type="submit"></button>
+    <p class="dl-error" id="error" role="alert"></p>
   </form>
   <script>
     function t(key) { return Homey.__(key); }
@@ -45,32 +153,51 @@
     setText('region-label', 'pair.login.region_label');
     setText('submit', 'pair.login.submit');
     document.getElementById('password').placeholder = t('pair.login.password');
+    document.getElementById('reveal').setAttribute('aria-label', t('pair.login.show_password'));
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       el.textContent = t(el.getAttribute('data-i18n'));
     });
 
+    var form = document.getElementById('form');
     var btn = document.getElementById('submit');
-    btn.addEventListener('click', function () {
+    var errorEl = document.getElementById('error');
+    var password = document.getElementById('password');
+
+    function showError(message) {
+      errorEl.textContent = message;
+      errorEl.classList.toggle('is-visible', !!message);
+    }
+
+    document.getElementById('reveal').addEventListener('click', function () {
+      var show = password.type === 'password';
+      password.type = show ? 'text' : 'password';
+      this.setAttribute('aria-pressed', String(show));
+      password.focus();
+    });
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
       var username = document.getElementById('username').value.trim();
-      var password = document.getElementById('password').value;
       var region = document.getElementById('region').value;
 
-      if (!username || !password) {
-        Homey.alert(t('pair.login.missing'));
+      if (!username || !password.value) {
+        showError(t('pair.login.missing'));
+        (username ? password : document.getElementById('username')).focus();
         return;
       }
 
+      showError('');
       btn.classList.add('is-loading');
       btn.disabled = true;
 
-      Homey.emit('login', { username: username, password: password, region: region })
+      Homey.emit('login', { username: username, password: password.value, region: region })
         .then(function () {
           Homey.showView('list_devices');
         })
         .catch(function (err) {
           btn.classList.remove('is-loading');
           btn.disabled = false;
-          Homey.alert((err && err.message) || t('pair.login.failed'));
+          showError((err && err.message) || t('pair.login.failed'));
         });
     });
   </script>

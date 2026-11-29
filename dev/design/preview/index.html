@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en" data-chrome="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dreame views preview</title>
+  <link rel="stylesheet" href="lib/harness.css">
+  <script src="lib/strings.js"></script>
+  <script src="lib/mapgen.js"></script>
+  <script src="lib/fixtures.js"></script>
+  <script src="lib/backend.js"></script>
+  <script src="lib/harness.js"></script>
+  <script src="../variants/manifest.js" onerror="window.DreameVariants = null"></script>
+  <script src="views.bundle.js" onerror="window.__VIEW_BUNDLE__ = window.__VIEW_BUNDLE__ || null"></script>
+</head>
+<body>
+  <header class="pv-bar" aria-label="Preview controls">
+    <div class="pv-brand"><b>Dreame views preview</b><span>Homey settings, pairing and widgets with mock data</span></div>
+
+    <div class="pv-group" role="group" aria-label="Source">
+      <span class="pv-label">Source</span>
+      <div class="pv-seg" id="sourceSeg">
+        <button type="button" data-v="prod">Production</button>
+        <button type="button" data-v="a">Variant A</button>
+        <button type="button" data-v="b">Variant B</button>
+        <button type="button" data-v="c">Variant C</button>
+        <button type="button" data-v="mixed">Per view</button>
+      </div>
+    </div>
+
+    <div class="pv-group" id="baseGroup">
+      <label for="baseInput">Base path</label>
+      <input type="text" id="baseInput" spellcheck="false" autocomplete="off">
+      <select id="basePreset" aria-label="Base path presets"></select>
+    </div>
+
+    <div class="pv-group" id="mixedGroup" hidden></div>
+
+    <div class="pv-group">
+      <label for="scenarioSelect">Scenario</label>
+      <select id="scenarioSelect"></select>
+    </div>
+
+    <div class="pv-group" id="deviceGroup" hidden>
+      <label for="deviceSelect">Widget vacuum</label>
+      <select id="deviceSelect"></select>
+    </div>
+
+    <div class="pv-group" role="group" aria-label="Theme">
+      <span class="pv-label">Theme</span>
+      <div class="pv-seg" id="themeSeg">
+        <button type="button" data-v="light">Light</button>
+        <button type="button" data-v="dark">Dark</button>
+      </div>
+    </div>
+
+    <div class="pv-group" role="group" aria-label="Frame sizes">
+      <span class="pv-label">Frames</span>
+      <div class="pv-checks" id="frameChecks"></div>
+    </div>
+
+    <div class="pv-group" role="group" aria-label="Views">
+      <span class="pv-label">Views</span>
+      <div class="pv-checks" id="viewChecks"></div>
+    </div>
+
+    <div class="pv-group">
+      <label for="zoomSelect">Zoom</label>
+      <select id="zoomSelect">
+        <option value="1">100 %</option>
+        <option value="0.85">85 %</option>
+        <option value="0.7">70 %</option>
+        <option value="0.55">55 %</option>
+      </select>
+    </div>
+
+    <div class="pv-group" role="group" aria-label="Network">
+      <span class="pv-label">Network</span>
+      <div class="pv-seg" id="latencySeg">
+        <button type="button" data-v="fast">Fast</button>
+        <button type="button" data-v="normal">Normal</button>
+        <button type="button" data-v="slow">Slow</button>
+      </div>
+      <label class="pv-check"><input type="checkbox" id="failToggle"> Fail API calls</label>
+    </div>
+
+    <button type="button" class="pv-btn" id="reloadAll">Reload all</button>
+  </header>
+
+  <div class="pv-note" id="scenarioNote"></div>
+  <div id="banners"></div>
+  <main class="pv-grid" id="grid"></main>
+
+  <section class="pv-log collapsed" id="log" aria-label="Harness log">
+    <div class="pv-log-head">
+      <button type="button" class="pv-btn" id="logToggle" aria-expanded="false">Log</button>
+      <b>API and Homey calls</b><span class="pv-count" id="logCount">0</span>
+      <span class="pv-spacer"></span>
+      <label class="pv-check"><input type="checkbox" id="logApi" checked> API</label>
+      <label class="pv-check"><input type="checkbox" id="logHomey" checked> Homey</label>
+      <button type="button" class="pv-btn" id="logClear">Clear</button>
+    </div>
+    <ol class="pv-log-list" id="logList"></ol>
+  </section>
+
+<script>
+(function () {
+  'use strict';
+  var HR = window.DreameHarness, h = HR.h;
+  var LETTERS = ['a', 'b', 'c'];
+
+  // Base path presets: this checkout, and (when served from the main repo) its root and the UI worktree.
+  function presets() {
+    var list = [{ label: 'This checkout', value: HR.REPO_ROOT }];
+    var href = location.href;
+    var m = href.match(/^(.*\/)\.claude\/worktrees\/[^/]+\//);
+    if (m) {
+      list.push({ label: 'Main repo', value: m[1] });
+      list.push({ label: 'UI agent worktree', value: m[1] + '.claude/worktrees/agent-aa7041bfa19c608e9/' });
+    }
+    return list;
+  }
+
+  var defaults = {
+    source: 'prod', base: HR.REPO_ROOT, mixed: { settings: 'prod', pair: 'prod', map: 'prod', consumables: 'prod', rooms: 'prod' },
+    scenario: 'docked', theme: 'light', frames: ['393x852'], views: HR.VIEW_ORDER.slice(), zoom: '0.85', latency: 'normal', fail: false, device: 0,
+  };
+
+  function readState() {
+    var s = JSON.parse(JSON.stringify(defaults));
+    var q = new URLSearchParams(location.search);
+    try { Object.assign(s, JSON.parse(localStorage.getItem('dreame.preview') || '{}')); } catch (e) { /* storage blocked */ }
+    if (q.get('source')) s.source = q.get('source');
+    if (q.get('base')) s.base = q.get('base');
+    if (q.get('scenario')) s.scenario = q.get('scenario');
+    if (q.get('theme')) s.theme = q.get('theme');
+    if (q.get('frames')) s.frames = q.get('frames').split(',');
+    if (q.get('views')) s.views = q.get('views').split(',');
+    if (q.get('zoom')) s.zoom = q.get('zoom');
+    if (q.get('mixed')) q.get('mixed').split(',').forEach(function (kv) { var p = kv.split(':'); if (p[1]) s.mixed[p[0]] = p[1]; });
+    return s;
+  }
+  function saveState() {
+    try { localStorage.setItem('dreame.preview', JSON.stringify(state)); } catch (e) { /* storage blocked */ }
+    var q = new URLSearchParams();
+    q.set('source', state.source);
+    if (state.source === 'prod' && state.base !== HR.REPO_ROOT) q.set('base', state.base);
+    if (state.source === 'mixed') q.set('mixed', HR.VIEW_ORDER.map(function (v) { return v + ':' + state.mixed[v]; }).join(','));
+    q.set('scenario', state.scenario);
+    q.set('theme', state.theme);
+    q.set('frames', state.frames.join(','));
+    q.set('views', state.views.join(','));
+    q.set('zoom', state.zoom);
+    history.replaceState(null, '', location.pathname + '?' + q.toString());
+  }
+
+  var state = readState();
+  var ctx = new HR.Context({ scenario: state.scenario, theme: state.theme, latency: state.latency, manifest: window.DreameVariants && window.DreameVariants.manifest });
+  ctx.deviceIndex = state.device || 0;
+  ctx.backend.failAll = !!state.fail;
+  var frames = [];
+
+  function sourceFor(viewId) {
+    var pick = state.source === 'mixed' ? state.mixed[viewId] : state.source;
+    if (LETTERS.indexOf(pick) !== -1) return { type: 'variant', letter: pick };
+    return { type: 'base', base: state.base };
+  }
+
+  function seg(id, value, onPick) {
+    var box = document.getElementById(id);
+    box.querySelectorAll('button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.v === value ? 'true' : 'false');
+      b.onclick = function () { onPick(b.dataset.v); };
+    });
+  }
+
+  function renderControls() {
+    document.documentElement.dataset.chrome = state.theme;
+    seg('sourceSeg', state.source, function (v) { state.source = v; rebuild(true); });
+    seg('themeSeg', state.theme, function (v) { state.theme = v; ctx.theme = v; rebuild(false); });
+    seg('latencySeg', state.latency, function (v) { state.latency = v; ctx.backend.latency = v; saveState(); renderControls(); });
+
+    document.getElementById('baseGroup').hidden = state.source !== 'prod';
+    var baseInput = document.getElementById('baseInput');
+    baseInput.value = state.base;
+    baseInput.onchange = function () { state.base = baseInput.value.trim() || HR.REPO_ROOT; if (!/\/$/.test(state.base)) state.base += '/'; rebuild(true); };
+    var preset = document.getElementById('basePreset');
+    preset.textContent = '';
+    preset.appendChild(h('option', { value: '', text: 'Presets…' }));
+    presets().forEach(function (p) { preset.appendChild(h('option', { value: p.value, text: p.label })); });
+    preset.onchange = function () { if (preset.value) { state.base = preset.value; rebuild(true); } };
+
+    var mixed = document.getElementById('mixedGroup');
+    mixed.hidden = state.source !== 'mixed';
+    mixed.textContent = '';
+    HR.VIEW_ORDER.forEach(function (v) {
+      var sel = h('select', { 'aria-label': HR.VIEWS[v].label + ' source' }, ['prod', 'a', 'b', 'c'].map(function (o) {
+        return h('option', { value: o, text: HR.VIEWS[v].label.split(' ')[0] + ': ' + (o === 'prod' ? 'production' : o.toUpperCase()) });
+      }));
+      sel.value = state.mixed[v];
+      sel.onchange = function () { state.mixed[v] = sel.value; rebuild(true); };
+      mixed.appendChild(sel);
+    });
+
+    var sc = document.getElementById('scenarioSelect');
+    sc.textContent = '';
+    window.DreameFixtures.SCENARIOS.forEach(function (s) { sc.appendChild(h('option', { value: s.id, text: s.label })); });
+    sc.value = state.scenario;
+    sc.onchange = function () { state.scenario = sc.value; state.device = 0; ctx.deviceIndex = 0; ctx.setScenario(sc.value); rebuild(false); };
+
+    var devs = ctx.backend.devices;
+    var dg = document.getElementById('deviceGroup');
+    dg.hidden = devs.length < 2;
+    var ds = document.getElementById('deviceSelect');
+    ds.textContent = '';
+    devs.forEach(function (d, i) { ds.appendChild(h('option', { value: String(i), text: d.vacuumData.name })); });
+    ds.value = String(ctx.deviceIndex);
+    ds.onchange = function () { state.device = Number(ds.value); ctx.deviceIndex = state.device; rebuild(false); };
+
+    var fc = document.getElementById('frameChecks');
+    fc.textContent = '';
+    HR.FRAMES.forEach(function (f) {
+      var cb = h('input', { type: 'checkbox' });
+      cb.checked = state.frames.indexOf(f.id) !== -1;
+      cb.onchange = function () {
+        state.frames = HR.FRAMES.filter(function (x) { return x.id === f.id ? cb.checked : state.frames.indexOf(x.id) !== -1; }).map(function (x) { return x.id; });
+        if (!state.frames.length) state.frames = ['393x852'];
+        rebuild(false);
+      };
+      fc.appendChild(h('label', { class: 'pv-check', title: f.note }, [cb, f.label]));
+    });
+
+    var vc = document.getElementById('viewChecks');
+    vc.textContent = '';
+    HR.VIEW_ORDER.forEach(function (v) {
+      var cb = h('input', { type: 'checkbox' });
+      cb.checked = state.views.indexOf(v) !== -1;
+      cb.onchange = function () {
+        state.views = HR.VIEW_ORDER.filter(function (x) { return x === v ? cb.checked : state.views.indexOf(x) !== -1; });
+        if (!state.views.length) state.views = [v];
+        rebuild(false);
+      };
+      vc.appendChild(h('label', { class: 'pv-check' }, [cb, HR.VIEWS[v].label]));
+    });
+
+    var zoom = document.getElementById('zoomSelect');
+    zoom.value = state.zoom;
+    zoom.onchange = function () { state.zoom = zoom.value; rebuild(false); };
+
+    var fail = document.getElementById('failToggle');
+    fail.checked = !!state.fail;
+    fail.onchange = function () { state.fail = fail.checked; ctx.backend.failAll = fail.checked; saveState(); };
+
+    var sNote = window.DreameFixtures.get(state.scenario);
+    document.getElementById('scenarioNote').innerHTML = '';
+    document.getElementById('scenarioNote').appendChild(h('span', {}, [h('b', { text: sNote.label + ': ' }), sNote.note, ' Pairing test inputs: password “wrong”, an e-mail containing “offline”, or region China.']));
+  }
+
+  function banners(stringsInfo) {
+    var box = document.getElementById('banners');
+    box.textContent = '';
+    if (location.protocol === 'file:') {
+      if (window.__VIEW_BUNDLE__) {
+        box.appendChild(h('div', { class: 'pv-banner' }, ['Opened from file://: views come from the snapshot in ', h('code', { text: 'views.bundle.js' }), ' (' + window.__VIEW_BUNDLE__.generated + '). Regenerate with ', h('code', { text: 'node dev/design/preview/bundle.mjs' }), ', or serve the repo over HTTP for live files and other base paths.']));
+      } else {
+        box.appendChild(h('div', { class: 'pv-banner' }, ['Opened from file:// without a bundle. Run ', h('code', { text: 'node dev/design/preview/bundle.mjs' }), ' once, or serve the repo: ', h('code', { text: 'python3 -m http.server 8000' }), ' in the repo root, then open /dev/design/preview/.']));
+      }
+    }
+    if (stringsInfo && !stringsInfo.ok) {
+      box.appendChild(h('div', { class: 'pv-banner' }, ['No ', h('code', { text: stringsInfo.url }), ': using the bundled English strings snapshot.']));
+    }
+  }
+
+  function rebuild(reloadStrings) {
+    saveState();
+    renderControls();
+    frames.forEach(function (f) { f.destroy(); });
+    frames = [];
+    var grid = document.getElementById('grid');
+    grid.textContent = '';
+    var prep = reloadStrings || !ctx._stringsLoaded ? ctx.loadStrings(state.source === 'prod' ? { type: 'base', base: state.base } : null) : Promise.resolve(ctx._stringsInfo);
+    prep.then(function (info) {
+      ctx._stringsLoaded = true;
+      ctx._stringsInfo = info;
+      banners(info);
+      function rationaleFor(v, src) {
+        var m = src.type === 'variant' && window.DreameVariants && window.DreameVariants.manifest[v] && window.DreameVariants.manifest[v][src.letter];
+        return m ? m.rationale : '';
+      }
+      // One frame size: every view side by side. Several sizes: one row per view.
+      if (state.frames.length === 1) {
+        var one = h('section', { class: 'pv-row', 'aria-label': 'All views' });
+        var label = state.source === 'mixed' ? 'per-view sources' : (state.source === 'prod' ? 'production (' + state.base + ')' : 'variant ' + state.source.toUpperCase());
+        one.appendChild(h('h2', { class: 'pv-row-title', text: 'All views — ' + label }));
+        var wrapAll = h('div', { class: 'pv-frames' });
+        one.appendChild(wrapAll);
+        grid.appendChild(one);
+        state.views.forEach(function (v) {
+          var src = sourceFor(v);
+          frames.push(new HR.Frame(wrapAll, { ctx: ctx, view: v, source: src, frame: state.frames[0], zoom: Number(state.zoom), caption: rationaleFor(v, src) }));
+        });
+        return;
+      }
+      state.views.forEach(function (v) {
+        var view = HR.VIEWS[v];
+        var src = sourceFor(v);
+        var row = h('section', { class: 'pv-row', 'aria-label': view.label });
+        var title = view.label + ' — ' + (src.type === 'variant' ? 'variant ' + src.letter.toUpperCase() : 'production');
+        row.appendChild(h('h2', { class: 'pv-row-title', text: title }));
+        var rationale = rationaleFor(v, src);
+        if (rationale) row.appendChild(h('p', { class: 'pv-row-sub', text: rationale }));
+        var wrap = h('div', { class: 'pv-frames' });
+        row.appendChild(wrap);
+        grid.appendChild(row);
+        state.frames.forEach(function (fid) {
+          frames.push(new HR.Frame(wrap, { ctx: ctx, view: v, source: src, frame: fid, zoom: Number(state.zoom) }));
+        });
+      });
+    });
+  }
+
+  // Log panel
+  var logItems = [];
+  function renderLog() {
+    var list = document.getElementById('logList');
+    var showApi = document.getElementById('logApi').checked;
+    var showHomey = document.getElementById('logHomey').checked;
+    list.textContent = '';
+    logItems.slice(-300).forEach(function (it) {
+      if (it.type === 'api' && !showApi) return;
+      if (it.type === 'homey' && !showHomey) return;
+      var d = new Date(it.at);
+      var time = d.toTimeString().slice(0, 8);
+      var kind = it.type, text;
+      if (it.type === 'api') {
+        var e = it.entry;
+        kind = e.declared ? 'api' : 'route';
+        text = e.surface + '  ' + e.method + ' ' + e.path + '  ' + (e.ok ? 'ok' : 'ERR ' + e.error) + '  ' + e.ms + ' ms' + (e.declared ? '' : '  ← not a declared route for ' + e.surface + ' (needs a new API route)');
+      } else {
+        text = (it.frame ? '[' + it.frame + '] ' : '') + it.text;
+      }
+      list.appendChild(h('li', {}, [h('span', { class: 't', text: time }), h('span', { class: 'k k-' + kind, text: kind }), h('span', { text: text })]));
+    });
+    list.scrollTop = list.scrollHeight;
+    document.getElementById('logCount').textContent = logItems.length + ' entries';
+  }
+  ctx.onLog(function (it) { logItems.push(it); if (logItems.length > 1000) logItems.shift(); if (!document.getElementById('log').classList.contains('collapsed')) renderLog(); else document.getElementById('logCount').textContent = logItems.length + ' entries'; });
+  document.getElementById('logToggle').onclick = function () {
+    var el = document.getElementById('log');
+    el.classList.toggle('collapsed');
+    this.setAttribute('aria-expanded', el.classList.contains('collapsed') ? 'false' : 'true');
+    renderLog();
+  };
+  document.getElementById('logClear').onclick = function () { logItems = []; renderLog(); };
+  document.getElementById('logApi').onchange = renderLog;
+  document.getElementById('logHomey').onchange = renderLog;
+  document.getElementById('reloadAll').onclick = function () { frames.forEach(function (f) { f.reload(); }); };
+
+  if (state.scenario !== 'docked') ctx.setScenario(state.scenario);
+  rebuild(true);
+})();
+</script>
+</body>
+</html>

@@ -252,6 +252,9 @@ function loadPage(file) {
         getContext: () => recordingContext(id, log),
         appendChild() {},
         addEventListener() {},
+        attrs: {},
+        getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; },
+        setAttribute(k, v) { this.attrs[k] = String(v); },
       };
     }
     return elements[id];
@@ -266,6 +269,8 @@ function loadPage(file) {
       getElementById: element,
       createElement: () => ({ style: {}, getContext: () => recordingContext('offscreen', log) }),
       addEventListener() {},
+      querySelectorAll: () => [],
+      querySelector: () => null,
     },
     setInterval: (fn, ms) => timers.push({ fn, ms, on: true }),
     clearInterval: (n) => { if (timers[n - 1]) timers[n - 1].on = false; },

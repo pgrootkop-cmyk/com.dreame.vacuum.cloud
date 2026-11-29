@@ -17,7 +17,8 @@
       "region_kr": "Südkorea",
       "submit": "Anmelden",
       "missing": "Bitte gib deine E-Mail-Adresse und dein Passwort ein.",
-      "failed": "Anmeldung fehlgeschlagen."
+      "failed": "Anmeldung fehlgeschlagen.",
+      "show_password": "Passwort anzeigen"
     }
   },
   "settings": {
@@ -146,14 +147,15 @@
       "loadFailed": "Die Karte konnte nicht geladen werden.",
       "refresh": "Karte und Räume aktualisieren",
       "refreshRequested": "Karte angefordert. Karte und Räume werden aktualisiert, sobald der Roboter sie gesendet hat, meist innerhalb einer Minute.",
-      "refreshFailed": "Die Karte konnte nicht aktualisiert werden: __message__"
+      "refreshFailed": "Die Karte konnte nicht aktualisiert werden: __message__",
+      "title": "Karte"
     },
     "zones": {
       "title": "Zonen",
       "empty": "Noch keine Zonen",
       "nameLabel": "Zonenname",
       "namePlaceholder": "Zonenname (zum Beispiel Unter dem Tisch)",
-      "draw": "+ Zone zeichnen",
+      "draw": "Zone zeichnen",
       "drawHint": "Ziehe über die Karte, um ein Rechteck zu zeichnen.",
       "nameFirst": "Gib zuerst einen Zonennamen ein.",
       "mapNotLoaded": "Die Karte ist noch nicht geladen. Warte, bis die Karte erscheint.",
@@ -169,7 +171,7 @@
       "empty": "Noch keine Wegpunkte",
       "nameLabel": "Name des Wegpunkts",
       "namePlaceholder": "Name des Wegpunkts (zum Beispiel Küchenecke)",
-      "place": "+ Auf Karte platzieren",
+      "place": "Auf Karte platzieren",
       "placeHint": "Tippe auf die Stelle der Karte, an die der Wegpunkt soll.",
       "nameFirst": "Gib zuerst einen Namen für den Wegpunkt ein.",
       "saveFailed": "Der Wegpunkt konnte nicht gespeichert werden: __message__",
@@ -213,11 +215,39 @@
       "water": "Wasser",
       "repeats": "Wiederholungen",
       "useCurrent": "Aktuelle Einstellung verwenden",
-      "saveFailed": "Der Raum konnte nicht gespeichert werden: __message__"
+      "saveFailed": "Der Raum konnte nicht gespeichert werden: __message__",
+      "next": "Nächster Raum",
+      "dockedHere": "Steht hier",
+      "cleaningHere": "Reinigt hier"
     },
     "consumables": {
       "title": "Verbrauchsmaterialien",
-      "empty": "Noch keine Daten zu Verbrauchsmaterialien."
+      "empty": "Noch keine Daten zu Verbrauchsmaterialien.",
+      "partsTitle": "Teile"
+    },
+    "plate": {
+      "nextPart": "Nächstes fälliges Teil",
+      "model": "Modell",
+      "allGood": "Alle Teile in Ordnung",
+      "goToParts": "Teile anzeigen",
+      "battery": "Batterie",
+      "state": "Status",
+      "lastClean": "Letzte Reinigung"
+    },
+    "index": {
+      "roomsOne": "1 Raum",
+      "roomsMany": "__count__ Räume",
+      "partsDueOne": "1 Teil fällig",
+      "partsDueMany": "__count__ Teile fällig",
+      "partsOk": "Teile in Ordnung",
+      "zonesOne": "1 Zone",
+      "zonesMany": "__count__ Zonen",
+      "label": "Auf dieser Seite",
+      "toReplace": "__count__ zu ersetzen",
+      "dueSoon": "__count__ bald fällig"
+    },
+    "details": {
+      "title": "Details"
     }
   },
   "widgets": {
@@ -229,7 +259,9 @@
       "empty": "Keine Daten zu Verbrauchsmaterialien",
       "allGood": "Alle Teile in Ordnung",
       "needsOne": "1 Teil muss ersetzt werden",
-      "needsMany": "__count__ Teile müssen ersetzt werden"
+      "needsMany": "__count__ Teile müssen ersetzt werden",
+      "soonOne": "1 Teil bald fällig",
+      "soonMany": "__count__ Teile bald fällig"
     },
     "rooms": {
       "floors": "Etagen",
@@ -247,7 +279,8 @@
       "statusDetail": "__state__ · __detail__",
       "battery": "Batterie __value__ %",
       "noRooms": "Noch keine Räume gefunden. Öffne die App-Einstellungen und tippe auf „Karte und Räume aktualisieren“.",
-      "commandFailed": "Der Befehl wurde nicht ausgeführt. Versuche es erneut."
+      "commandFailed": "Der Befehl wurde nicht ausgeführt. Versuche es erneut.",
+      "robotSettings": "Robotereinstellungen"
     }
   },
   "api": {

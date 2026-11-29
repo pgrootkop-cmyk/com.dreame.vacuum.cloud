@@ -1,0 +1,643 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T11:45:55+00:00",
+  "title": "Design System: Dreame for Homey",
+  "extensions": {
+    "colorMeta": {
+      "champagne": {
+        "role": "primary",
+        "displayName": "Woven Champagne",
+        "canonical": "#E8DEC1",
+        "tonalRamp": [
+          "#302B1C",
+          "#584D2D",
+          "#83703A",
+          "#B19544",
+          "#C2AD70",
+          "#D0C39F",
+          "#E1DCCB",
+          "#F5F4F0"
+        ]
+      },
+      "champagne-press": {
+        "role": "primary",
+        "displayName": "Pressed Champagne",
+        "canonical": "#CBB794",
+        "tonalRamp": [
+          "#2E281F",
+          "#534732",
+          "#7A6643",
+          "#A48651",
+          "#B8A17A",
+          "#CABDA5",
+          "#DFD8CE",
+          "#F4F3F0"
+        ]
+      },
+      "bronze": {
+        "role": "primary",
+        "displayName": "Label Bronze",
+        "canonical": "#6E4E22",
+        "tonalRamp": [
+          "#32281B",
+          "#5B4629",
+          "#886534",
+          "#B9843B",
+          "#C8A06A",
+          "#D3BC9C",
+          "#E3D8C9",
+          "#F5F3EF"
+        ]
+      },
+      "champagne-tint": {
+        "role": "secondary",
+        "displayName": "Champagne Tint",
+        "canonical": "#F3ECDC",
+        "tonalRamp": [
+          "#312A1B",
+          "#594B2B",
+          "#856E37",
+          "#B59140",
+          "#C5AA6D",
+          "#D1C29E",
+          "#E2DBCA",
+          "#F5F3EF"
+        ]
+      },
+      "gold": {
+        "role": "secondary",
+        "displayName": "Thread Gold",
+        "canonical": "#9B7648",
+        "tonalRamp": [
+          "#2E271E",
+          "#544431",
+          "#7B6241",
+          "#A67F4F",
+          "#BA9D78",
+          "#CBBAA4",
+          "#DFD7CD",
+          "#F4F2F0"
+        ]
+      },
+      "stitch": {
+        "role": "secondary",
+        "displayName": "Stitch",
+        "canonical": "rgba(110, 78, 34, 0.36)"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#121212",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5E5E5E",
+          "#7A7A7A",
+          "#999999",
+          "#B8B8B8",
+          "#D6D6D6",
+          "#F2F2F2"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Secondary Ink",
+        "canonical": "#6B6B6B",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5E5E5E",
+          "#7A7A7A",
+          "#999999",
+          "#B8B8B8",
+          "#D6D6D6",
+          "#F2F2F2"
+        ]
+      },
+      "page": {
+        "role": "neutral",
+        "displayName": "Page",
+        "canonical": "#F4F4F4",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5E5E5E",
+          "#7A7A7A",
+          "#999999",
+          "#B8B8B8",
+          "#D6D6D6",
+          "#F2F2F2"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5E5E5E",
+          "#7A7A7A",
+          "#999999",
+          "#B8B8B8",
+          "#D6D6D6",
+          "#F2F2F2"
+        ]
+      },
+      "fill": {
+        "role": "neutral",
+        "displayName": "Fill",
+        "canonical": "rgba(120, 120, 128, 0.12)"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "rgba(18, 18, 18, 0.08)"
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Line",
+        "canonical": "rgba(18, 18, 18, 0.22)"
+      },
+      "good-bar": {
+        "role": "neutral",
+        "displayName": "Good Bar",
+        "canonical": "rgba(18, 18, 18, 0.62)"
+      },
+      "success": {
+        "role": "tertiary",
+        "displayName": "Success",
+        "canonical": "#147A2E",
+        "tonalRamp": [
+          "#16361E",
+          "#206432",
+          "#259842",
+          "#25D050",
+          "#59D979",
+          "#92DDA5",
+          "#C5E8CE",
+          "#EEF6F0"
+        ]
+      },
+      "warn": {
+        "role": "tertiary",
+        "displayName": "Warning",
+        "canonical": "#A85F0C",
+        "tonalRamp": [
+          "#392713",
+          "#6B4519",
+          "#A36319",
+          "#E28113",
+          "#E79E4B",
+          "#E5BB8A",
+          "#EBD8C1",
+          "#F7F3ED"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Danger",
+        "canonical": "#C54242",
+        "tonalRamp": [
+          "#321A1A",
+          "#5B2929",
+          "#893434",
+          "#BA3B3B",
+          "#C96969",
+          "#D39C9C",
+          "#E3C9C9",
+          "#F5EFEF"
+        ]
+      },
+      "dark-champagne": {
+        "role": "primary",
+        "displayName": "Dark Gold Band",
+        "canonical": "#C9A971",
+        "tonalRamp": [
+          "#30291C",
+          "#57482D",
+          "#82683B",
+          "#B08945",
+          "#C1A471",
+          "#CFBEA0",
+          "#E1D9CB",
+          "#F5F3F0"
+        ]
+      },
+      "dark-champagne-press": {
+        "role": "primary",
+        "displayName": "Dark Pressed Gold",
+        "canonical": "#B39257"
+      },
+      "dark-on-champagne": {
+        "role": "primary",
+        "displayName": "Dark Band Ink",
+        "canonical": "#1A140A",
+        "tonalRamp": [
+          "#30291C",
+          "#57482D",
+          "#82673B",
+          "#AF8845",
+          "#C1A371",
+          "#CFBDA0",
+          "#E1D9CB",
+          "#F5F3F0"
+        ]
+      },
+      "dark-champagne-tint": {
+        "role": "secondary",
+        "displayName": "Dark Tint",
+        "canonical": "#2B251B",
+        "tonalRamp": [
+          "#2B2821",
+          "#4D4538",
+          "#71634C",
+          "#96815F",
+          "#AE9E84",
+          "#C4BBAC",
+          "#DCD8D1",
+          "#F4F3F1"
+        ]
+      },
+      "dark-gold": {
+        "role": "secondary",
+        "displayName": "Light Gold",
+        "canonical": "#D9C08F",
+        "tonalRamp": [
+          "#312A1B",
+          "#5A4A2B",
+          "#866B37",
+          "#B58E3F",
+          "#C5A76D",
+          "#D2C09E",
+          "#E2DACA",
+          "#F5F3EF"
+        ]
+      },
+      "dark-stitch": {
+        "role": "secondary",
+        "displayName": "Dark Stitch",
+        "canonical": "rgba(217, 192, 143, 0.32)"
+      },
+      "dark-ink-2": {
+        "role": "neutral",
+        "displayName": "Dark Secondary Ink",
+        "canonical": "#A1A1A6",
+        "tonalRamp": [
+          "#262627",
+          "#414144",
+          "#5C5C61",
+          "#77777E",
+          "#97979B",
+          "#B6B6B9",
+          "#D6D6D7",
+          "#F2F2F2"
+        ]
+      },
+      "dark-page": {
+        "role": "neutral",
+        "displayName": "Dark Page",
+        "canonical": "#131314",
+        "tonalRamp": [
+          "#262627",
+          "#414144",
+          "#5C5C60",
+          "#77777D",
+          "#97979B",
+          "#B6B6B9",
+          "#D6D6D7",
+          "#F2F2F2"
+        ]
+      },
+      "dark-card": {
+        "role": "neutral",
+        "displayName": "Dark Card",
+        "canonical": "#1C1D1D",
+        "tonalRamp": [
+          "#262727",
+          "#414343",
+          "#5D6060",
+          "#787C7C",
+          "#979B9B",
+          "#B7B9B9",
+          "#D6D7D7",
+          "#F2F2F2"
+        ]
+      },
+      "dark-line": {
+        "role": "neutral",
+        "displayName": "Dark Line",
+        "canonical": "rgba(255, 255, 255, 0.1)"
+      },
+      "dark-line-strong": {
+        "role": "neutral",
+        "displayName": "Dark Strong Line",
+        "canonical": "rgba(255, 255, 255, 0.26)"
+      },
+      "dark-good-bar": {
+        "role": "neutral",
+        "displayName": "Dark Good Bar",
+        "canonical": "rgba(255, 255, 255, 0.7)"
+      },
+      "dark-success": {
+        "role": "tertiary",
+        "displayName": "Dark Success",
+        "canonical": "#32D74B",
+        "tonalRamp": [
+          "#17351C",
+          "#23622C",
+          "#299439",
+          "#2ACB42",
+          "#5DD56F",
+          "#94DB9F",
+          "#C6E6CB",
+          "#EEF6EF"
+        ]
+      },
+      "dark-warn": {
+        "role": "tertiary",
+        "displayName": "Dark Warning",
+        "canonical": "#FF9F0A",
+        "tonalRamp": [
+          "#3C2B10",
+          "#724D13",
+          "#AE700F",
+          "#F29403",
+          "#F3AC3F",
+          "#ECC383",
+          "#EEDBBE",
+          "#F8F4EC"
+        ]
+      },
+      "dark-danger": {
+        "role": "tertiary",
+        "displayName": "Dark Danger",
+        "canonical": "#FF6961",
+        "tonalRamp": [
+          "#3C1210",
+          "#721813",
+          "#AE170F",
+          "#F20F03",
+          "#F3483F",
+          "#EC8883",
+          "#EEC0BE",
+          "#F8EDEC"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-numeral": {
+        "displayName": "Display Numeral",
+        "purpose": "Battery figure on the rating plate."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Settings page title beside the vacuum picker."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings."
+      },
+      "value": {
+        "displayName": "Value",
+        "purpose": "Rating-plate values."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Room names."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Part names, tile values, next-action label."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Rating-plate and tile labels in true small caps."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Hints, original names, hours left."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-rest",
+        "value": "0 1px 2px rgba(18,18,18,0.04), 0 4px 14px rgba(18,18,18,0.05)",
+        "purpose": "Settings panels at rest."
+      },
+      {
+        "name": "card-rest-dark",
+        "value": "0 1px 2px rgba(0,0,0,0.3), 0 4px 14px rgba(0,0,0,0.25)",
+        "purpose": "Settings panels at rest, dark."
+      },
+      {
+        "name": "champagne-lift",
+        "value": "0 2px 8px rgba(110,78,34,0.18)",
+        "purpose": "Next-action buttons only."
+      },
+      {
+        "name": "champagne-lift-dark-widget",
+        "value": "0 2px 10px rgba(0,0,0,0.4)",
+        "purpose": "Next-action button in the rooms widget, dark."
+      },
+      {
+        "name": "hairline",
+        "value": "inset 0 0 0 1px var(--dl-line-strong)",
+        "purpose": "Chips, resets, Stop; tiles use --dl-line."
+      },
+      {
+        "name": "segment-knob",
+        "value": "0 1px 3px rgba(0,0,0,0.14)",
+        "purpose": "Selected floor tab in the rooms widget."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-label",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The one easing for every transition and entrance."
+      },
+      {
+        "name": "chevron",
+        "value": "250ms",
+        "purpose": "Room chevron rotation."
+      },
+      {
+        "name": "editor-open",
+        "value": "280ms",
+        "purpose": "Room editor fade plus 4px rise."
+      },
+      {
+        "name": "strip-sweep",
+        "value": "320ms",
+        "purpose": "Champagne sweeping across a selected strip in the rooms widget."
+      },
+      {
+        "name": "bar-fill",
+        "value": "400ms",
+        "purpose": "Part bar width."
+      },
+      {
+        "name": "row-color",
+        "value": "200ms",
+        "purpose": "Widget room row background and border."
+      },
+      {
+        "name": "press",
+        "value": "120ms scale(0.98)",
+        "purpose": "Widget button press."
+      },
+      {
+        "name": "part-flash",
+        "value": "1.4s",
+        "purpose": "Tint flash on the part the plate links to."
+      },
+      {
+        "name": "active-pulse",
+        "value": "2.4s infinite",
+        "purpose": "Ring pulse on the active state mark in the rooms widget."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "none",
+        "purpose": "Animations and transitions removed; spinners slow to 2s."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "editor-single-column",
+        "value": "420px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Next Action Button",
+      "kind": "button",
+      "refersTo": "button-next",
+      "description": "The one champagne control: the next part due, Save on an edited room, Clean, Log in.",
+      "html": "<button class=\"ds-next\"><span>Mop pad · 6 h left</span><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 5l7 7-7 7\"/></svg></button>",
+      "css": ":host{--dl-champagne:#E8DEC1;--dl-champagne-press:#CBB794;--dl-on-champagne:#6E4E22;--dl-tint:#F3ECDC;--dl-on-tint:#6E4E22;--dl-gold:#9B7648;--dl-stitch:rgba(110,78,34,.36);--dl-ink:#121212;--dl-ink-2:#6B6B6B;--dl-card:#fff;--dl-fill:rgba(120,120,128,.12);--dl-line:rgba(18,18,18,.08);--dl-line-strong:rgba(18,18,18,.22);--dl-success:#147A2E;--dl-warn:#A85F0C;--dl-danger:#C54242;font-family:inherit;color:var(--dl-ink)} .ds-next{display:flex;align-items:center;gap:8px;width:280px;padding:8px 12px;border:0;border-radius:12px;background:var(--dl-champagne);color:var(--dl-on-champagne);font:inherit;font-size:15px;line-height:20px;font-weight:600;text-align:left;cursor:pointer;box-shadow:0 2px 8px rgba(110,78,34,.18)} .ds-next span{flex:1} .ds-next:active{background:var(--dl-champagne-press)} :focus-visible{outline:2px solid var(--dl-gold);outline-offset:2px}"
+    },
+    {
+      "name": "Secondary and Stop Buttons",
+      "kind": "button",
+      "refersTo": "button-stop",
+      "description": "Neutral-fill secondary actions; Stop stands apart, outlined, in danger text.",
+      "html": "<div class=\"ds-actions\"><button class=\"ds-btn ds-sec\">Dock</button><button class=\"ds-btn ds-stop\">Stop</button></div>",
+      "css": ":host{--dl-champagne:#E8DEC1;--dl-champagne-press:#CBB794;--dl-on-champagne:#6E4E22;--dl-tint:#F3ECDC;--dl-on-tint:#6E4E22;--dl-gold:#9B7648;--dl-stitch:rgba(110,78,34,.36);--dl-ink:#121212;--dl-ink-2:#6B6B6B;--dl-card:#fff;--dl-fill:rgba(120,120,128,.12);--dl-line:rgba(18,18,18,.08);--dl-line-strong:rgba(18,18,18,.22);--dl-success:#147A2E;--dl-warn:#A85F0C;--dl-danger:#C54242;font-family:inherit;color:var(--dl-ink)} .ds-actions{display:flex;gap:8px} .ds-btn{min-height:44px;padding:0 16px;border:0;border-radius:12px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:transform .12s cubic-bezier(.16,1,.3,1)} .ds-btn:active{transform:scale(.98)} .ds-sec{background:var(--dl-fill);color:var(--dl-ink)} .ds-stop{margin-left:12px;background:transparent;color:var(--dl-danger);box-shadow:inset 0 0 0 1px var(--dl-line-strong)} :focus-visible{outline:2px solid var(--dl-gold);outline-offset:2px}"
+    },
+    {
+      "name": "Two-step Reset",
+      "kind": "button",
+      "refersTo": "reset-outlined",
+      "description": "Outlined until armed; the first tap arms it (danger, \"Confirm\") for 4 s.",
+      "html": "<div style=\"display:flex;gap:8px\"><button class=\"ds-reset\">Reset</button><button class=\"ds-reset armed\">Confirm</button></div>",
+      "css": ":host{--dl-champagne:#E8DEC1;--dl-champagne-press:#CBB794;--dl-on-champagne:#6E4E22;--dl-tint:#F3ECDC;--dl-on-tint:#6E4E22;--dl-gold:#9B7648;--dl-stitch:rgba(110,78,34,.36);--dl-ink:#121212;--dl-ink-2:#6B6B6B;--dl-card:#fff;--dl-fill:rgba(120,120,128,.12);--dl-line:rgba(18,18,18,.08);--dl-line-strong:rgba(18,18,18,.22);--dl-success:#147A2E;--dl-warn:#A85F0C;--dl-danger:#C54242;font-family:inherit;color:var(--dl-ink)} .ds-reset{min-height:32px;padding:0 12px;border:0;border-radius:16px;background:transparent;box-shadow:inset 0 0 0 1px var(--dl-line-strong);color:var(--dl-ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer} .ds-reset.armed{background:var(--dl-danger);box-shadow:none;color:#fff} :focus-visible{outline:2px solid var(--dl-gold);outline-offset:2px}"
+    },
+    {
+      "name": "Care Strip",
+      "kind": "custom",
+      "refersTo": "care-strip",
+      "description": "Four fixed slots: mode, suction, water, passes. Crossed means not used by this mode; a dash means the robot's own setting.",
+      "html": "<div class=\"ds-strip\"><button class=\"ds-slot\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"1.7\"/><path d=\"M12 10.3c-.2-2.9.9-5.3 3-5.4 1.8-.1 2.5 1.9 1.2 3.3-1.1 1.1-2.6 1.6-4.2 2.1\"/><path d=\"M13.5 12.9c2.5 1.4 4 3.6 2.9 5.4-.9 1.5-3 1-3.4-.9-.3-1.5.1-3-.2-4.5\"/><path d=\"M10.5 12.9c-2.6 1.3-5.1 1.4-6.1-.4-.8-1.6.7-3 2.6-2.5 1.5.4 2.5 1.5 3.5 2.9\"/></svg></button><button class=\"ds-slot\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 9h10a2.8 2.8 0 1 0-2.8-2.8\"/><path d=\"M3.5 15h13a2.8 2.8 0 1 1-2.8 2.8\"/><path d=\"M3.5 12h6.5\"/></svg><span class=\"ds-dots\"><i class=\"ds-dot\"></i><i class=\"ds-dot\"></i><i class=\"ds-dot\"></i><i class=\"ds-dot off\"></i></span></button><button class=\"ds-slot\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3.6c3.1 3.9 5.4 7 5.4 9.9a5.4 5.4 0 0 1-10.8 0c0-2.9 2.3-6 5.4-9.9z\"/><path d=\"M4.5 19.5 19.5 4.5\"/></svg></button><button class=\"ds-slot\"><span class=\"ds-empty\">–</span></button></div>",
+      "css": ":host{--dl-champagne:#E8DEC1;--dl-champagne-press:#CBB794;--dl-on-champagne:#6E4E22;--dl-tint:#F3ECDC;--dl-on-tint:#6E4E22;--dl-gold:#9B7648;--dl-stitch:rgba(110,78,34,.36);--dl-ink:#121212;--dl-ink-2:#6B6B6B;--dl-card:#fff;--dl-fill:rgba(120,120,128,.12);--dl-line:rgba(18,18,18,.08);--dl-line-strong:rgba(18,18,18,.22);--dl-success:#147A2E;--dl-warn:#A85F0C;--dl-danger:#C54242;font-family:inherit;color:var(--dl-ink)} .ds-strip{position:relative;display:grid;grid-template-columns:56px 60px 52px 36px;width:max-content;border-radius:10px;background:var(--dl-tint);color:var(--dl-on-tint)} .ds-strip::after{content:\"\";position:absolute;inset:2px;border:1px dashed var(--dl-stitch);border-radius:8px;pointer-events:none} .ds-slot{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:44px;padding:0 6px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer} .ds-slot+.ds-slot::before{content:\"\";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:var(--dl-stitch)} .ds-slot:active{background:rgba(110,78,34,.12)} .ds-slot svg{display:block} .ds-empty{font-size:15px;opacity:.55} .ds-dots{display:inline-flex;gap:2px} .ds-dot{width:4px;height:4px;border-radius:50%;background:currentColor} .ds-dot.off{background:transparent;box-shadow:inset 0 0 0 1px currentColor;opacity:.55} :focus-visible{outline:2px solid var(--dl-gold);outline-offset:2px}"
+    },
+    {
+      "name": "Room Row",
+      "kind": "card",
+      "refersTo": "room-badge",
+      "description": "Map-numbered, map-coloured badge, room name, chevron, and the care strip beneath.",
+      "html": "<div class=\"ds-room\"><div class=\"ds-room-head\"><span class=\"ds-no\" style=\"background:rgb(171,216,245)\">1</span><span class=\"ds-name\">Living Room</span><span class=\"ds-chev\"></span></div><div class=\"ds-strip-sm\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 9h10a2.8 2.8 0 1 0-2.8-2.8\"/><path d=\"M3.5 15h13a2.8 2.8 0 1 1-2.8 2.8\"/><path d=\"M3.5 12h6.5\"/></svg><span class=\"ds-dots\"><i class=\"ds-dot\"></i><i class=\"ds-dot\"></i><i class=\"ds-dot\"></i><i class=\"ds-dot\"></i></span></div></div>",
+      "css": ":host{--dl-champagne:#E8DEC1;--dl-champagne-press:#CBB794;--dl-on-champagne:#6E4E22;--dl-tint:#F3ECDC;--dl-on-tint:#6E4E22;--dl-gold:#9B7648;--dl-stitch:rgba(110,78,34,.36);--dl-ink:#121212;--dl-ink-2:#6B6B6B;--dl-card:#fff;--dl-fill:rgba(120,120,128,.12);--dl-line:rgba(18,18,18,.08);--dl-line-strong:rgba(18,18,18,.22);--dl-success:#147A2E;--dl-warn:#A85F0C;--dl-danger:#C54242;font-family:inherit;color:var(--dl-ink)} .ds-room{width:320px;padding:8px 12px 10px 14px;background:var(--dl-card);border-radius:16px;box-shadow:0 1px 2px rgba(18,18,18,.04),0 4px 14px rgba(18,18,18,.05)} .ds-room-head{display:flex;align-items:center;gap:10px;min-height:44px} .ds-no{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#121212;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px rgba(18,18,18,.08)} .ds-name{flex:1;font-size:17px;line-height:22px;font-weight:500} .ds-chev{width:8px;height:8px;margin-right:6px;border-right:2px solid var(--dl-ink-2);border-bottom:2px solid var(--dl-ink-2);transform:rotate(-45deg)} .ds-strip-sm{display:inline-flex;align-items:center;gap:4px;margin:6px 0 0 38px;padding:12px;border-radius:10px;background:var(--dl-tint);color:var(--dl-on-tint);outline:1px dashed var(--dl-stitch);outline-offset:-3px} .ds-dots{display:inline-flex;gap:2px} .ds-dot{width:4px;height:4px;border-radius:50%;background:currentColor}"
+    },
+    {
+      "name": "Index Chip",
+      "kind": "chip",
+      "refersTo": "index-chip",
+      "description": "Pill with a pictogram and a live count; due chips change text colour and keep their words.",
+      "html": "<div style=\"display:flex;gap:8px\"><a class=\"ds-chip\" href=\"#\">7 rooms</a><a class=\"ds-chip due\" href=\"#\">1 to replace</a></div>",
+      "css": ":host{--dl-champagne:#E8DEC1;--dl-champagne-press:#CBB794;--dl-on-champagne:#6E4E22;--dl-tint:#F3ECDC;--dl-on-tint:#6E4E22;--dl-gold:#9B7648;--dl-stitch:rgba(110,78,34,.36);--dl-ink:#121212;--dl-ink-2:#6B6B6B;--dl-card:#fff;--dl-fill:rgba(120,120,128,.12);--dl-line:rgba(18,18,18,.08);--dl-line-strong:rgba(18,18,18,.22);--dl-success:#147A2E;--dl-warn:#A85F0C;--dl-danger:#C54242;font-family:inherit;color:var(--dl-ink)} .ds-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border-radius:999px;background:var(--dl-card);box-shadow:inset 0 0 0 1px var(--dl-line-strong);color:var(--dl-ink);font-size:14px;font-weight:500;text-decoration:none;font-variant-numeric:tabular-nums} .ds-chip.due{color:var(--dl-danger)} :focus-visible{outline:2px solid var(--dl-gold);outline-offset:2px}"
+    },
+    {
+      "name": "Rating Plate",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "State as a shape plus words, battery as a display numeral; small-caps labels.",
+      "html": "<div class=\"ds-plate\"><div class=\"ds-cell\"><div class=\"ds-label\">State</div><div class=\"ds-value\"><svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\" style=\"color:var(--dl-success)\"><circle cx=\"6\" cy=\"6\" r=\"5\" fill=\"currentColor\"/></svg>Cleaning</div></div><div class=\"ds-cell\"><div class=\"ds-label\">Battery</div><div class=\"ds-num\">82<small>%</small></div></div></div>",
+      "css": ":host{--dl-champagne:#E8DEC1;--dl-champagne-press:#CBB794;--dl-on-champagne:#6E4E22;--dl-tint:#F3ECDC;--dl-on-tint:#6E4E22;--dl-gold:#9B7648;--dl-stitch:rgba(110,78,34,.36);--dl-ink:#121212;--dl-ink-2:#6B6B6B;--dl-card:#fff;--dl-fill:rgba(120,120,128,.12);--dl-line:rgba(18,18,18,.08);--dl-line-strong:rgba(18,18,18,.22);--dl-success:#147A2E;--dl-warn:#A85F0C;--dl-danger:#C54242;font-family:inherit;color:var(--dl-ink)} .ds-plate{display:grid;grid-template-columns:1fr 1fr;width:320px;background:var(--dl-card);border-radius:16px;box-shadow:0 1px 2px rgba(18,18,18,.04),0 4px 14px rgba(18,18,18,.05)} .ds-cell{padding:12px 16px} .ds-cell:first-child{border-right:1px solid var(--dl-line)} .ds-label{font-size:14px;line-height:16px;font-weight:600;letter-spacing:.04em;font-variant-caps:all-small-caps;color:var(--dl-ink-2)} .ds-value{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:17px;line-height:24px;font-weight:600} .ds-num{font-size:32px;line-height:40px;font-weight:700;font-variant-numeric:tabular-nums} .ds-num small{margin-left:2px;font-size:17px;font-weight:600}"
+    },
+    {
+      "name": "Part Row",
+      "kind": "custom",
+      "description": "Icon disc, name, percentage, 6 px bar (ink when fine), hours left, outlined reset.",
+      "html": "<div class=\"ds-part\"><span class=\"ds-disc\"></span><div class=\"ds-main\"><div class=\"ds-h\"><span>Filter</span><b class=\"warn\">24%</b></div><div class=\"ds-line\"><div class=\"ds-bar\"><div class=\"ds-fill warn\" style=\"width:24%\"></div></div><span class=\"ds-left\">36 h left</span></div></div></div>",
+      "css": ":host{--dl-champagne:#E8DEC1;--dl-champagne-press:#CBB794;--dl-on-champagne:#6E4E22;--dl-tint:#F3ECDC;--dl-on-tint:#6E4E22;--dl-gold:#9B7648;--dl-stitch:rgba(110,78,34,.36);--dl-ink:#121212;--dl-ink-2:#6B6B6B;--dl-card:#fff;--dl-fill:rgba(120,120,128,.12);--dl-line:rgba(18,18,18,.08);--dl-line-strong:rgba(18,18,18,.22);--dl-success:#147A2E;--dl-warn:#A85F0C;--dl-danger:#C54242;font-family:inherit;color:var(--dl-ink)} .ds-part{display:grid;grid-template-columns:32px 1fr;column-gap:12px;align-items:center;width:320px;padding:12px 0} .ds-disc{width:32px;height:32px;border-radius:50%;background:var(--dl-fill)} .ds-h{display:flex;justify-content:space-between;font-size:15px;line-height:20px;font-weight:500} .ds-h b{font-variant-numeric:tabular-nums} .warn{color:var(--dl-warn)} .ds-line{display:flex;align-items:center;gap:10px;margin-top:6px} .ds-bar{flex:1;height:6px;border-radius:3px;overflow:hidden;background:var(--dl-fill)} .ds-fill{height:100%;border-radius:3px;background:rgba(18,18,18,.62);transition:width .4s cubic-bezier(.16,1,.3,1)} .ds-fill.warn{background:var(--dl-warn)} .ds-left{font-size:13px;color:var(--dl-ink-2);font-variant-numeric:tabular-nums}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Care Label",
+    "overview": "Every view reads like the label sewn into an appliance: a woven champagne band with a stitched inner edge, carrying the instructions in pictograms that share one line weight. A room's cleaning defaults sit in one strip of four fixed slots, so the eye compares rooms down a column instead of opening each one. The robot's state reads like a rating plate: small-caps lettering over a large value.\n\nThe views live inside Homey (mobile app web view, web app, dashboard), so the type is Homey's own font and the controls are Homey's standard controls. Dreame's palette and calm, premium tone sit on top of them: white 16 px cards on a pale grey page, bronze text on champagne, and one champagne fill for the action that comes next. Density is moderate and touch-first. Every tappable thing is at least 44 px tall, including each slot of a strip.\n\nLight and dark are one system with swapped values. Dark mode turns the champagne band to gold on near-black cards. Colour never carries meaning on its own: every state has a shape and a word, and every badge carries the number that the map shows.",
+    "keyCharacteristics": [
+      "Woven champagne bands with a dashed, stitched inner edge, inset 2 to 4 px.",
+      "Care pictograms in one stroke weight (1.7 on a 24 grid, round caps).",
+      "Four-slot care strips: mode, suction, water, passes.",
+      "Champagne fill reserved for the next action.",
+      "State shown by a 12 px shape plus a word, coloured second.",
+      "Room badges with the map's number and the map's colour.",
+      "Destructive and robot-stopping actions outlined until armed."
+    ],
+    "rules": [
+      {
+        "name": "The Next Action Rule",
+        "body": "A solid champagne fill marks the next action, plus the strip that action will apply to (the open room, the selected rooms). Everything else is the tint, a neutral fill or an outline. When two unrelated champagne buttons compete in one view, demote one.",
+        "section": "colors"
+      },
+      {
+        "name": "The Shape First Rule",
+        "body": "State is a shape plus a word, coloured last. Active is a filled circle, paused two bars, charging a bolt, docked a rounded square, error a triangle, idle a ring. Due chips and armed resets carry words too (\"1 to replace\", \"Confirm\").",
+        "section": "colors"
+      },
+      {
+        "name": "The Calm Bar Rule",
+        "body": "A part with nothing to report shows an ink bar. Warning and danger colours appear only when a part needs care.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rating Plate Rule",
+        "body": "Field labels sit above their values in small caps, never as uppercase tracking and never as a line above a section heading.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every live number (battery, percentages, passes, counts, badge numbers) uses tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Inside Rule",
+        "body": "Inside a card, depth comes from lines and tint, never a second shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** reserve the champagne fill for the next action and the strip it applies to. Bronze on champagne in light, near-black on gold in dark.",
+      "**Do** keep the care strip's four slots in order and at fixed widths, so rooms compare down a column.",
+      "**Do** use a crossed pictogram for \"not used by this mode\" and an en dash for \"the robot's own setting\". Never leave a slot blank.",
+      "**Do** pair every state colour with a shape and a word.",
+      "**Do** give room badges the map's number and the map's colour, picking ink by luminance.",
+      "**Do** draw new pictograms on the 24 grid at a 1.7 stroke with round caps, in `currentColor`.",
+      "**Do** keep resets and Stop outlined until armed, with a 4 s window for the second tap.",
+      "**Do** detect dark from Homey's background luminance and swap the `--dl-*` values under `body.dl-dark`. Set the settings ground inline from the page token.",
+      "**Do** keep every tap target at least 44 px tall."
+    ],
+    "donts": [
+      "**Don't** fill a secondary or destructive control with solid champagne.",
+      "**Don't** use green for a part that needs nothing. Its bar stays ink.",
+      "**Don't** load fonts, scripts or images from the network. The views must work on a local network.",
+      "**Don't** restyle Homey's standard controls beyond the champagne primary override, the gold caret and the gold focus ring.",
+      "**Don't** set labels in uppercase with wide tracking. Use true small caps at 0.04em.",
+      "**Don't** add a second shadow inside a card.",
+      "**Don't** present the views as Dreame's own product. The palette is Dreame's, the app is not."
+    ]
+  }
+}

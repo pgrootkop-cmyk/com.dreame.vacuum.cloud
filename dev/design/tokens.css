@@ -1,0 +1,233 @@
+/*
+ * Dreame × Homey design tokens.
+ *
+ * Three layers:
+ *   1. --dr-*   Dreame brand primitives (dreametech.com CSS, App Store screenshots) and Tasshack's
+ *               map colour schemes. Values marked "derived" were adjusted for WCAG AA contrast.
+ *   2. --ui-*   Semantic tokens the views use. They read Homey's own variables first, so the views follow
+ *               the Homey theme, and fall back to Dreame values where Homey has nothing.
+ *   3. --map-*  Map overlay tokens (labels, badges, robot, charger, zones, waypoints).
+ *
+ * Dark mode: Homey adds .homey-dark-mode to an ancestor on widgets (documented). Settings and pairing
+ * pages get no documented signal, so those pages set [data-theme="dark"] on <html> from the computed body
+ * background. Both selectors switch the same tokens.
+ *
+ * Views are self-contained in production: copy the layers you use into the view's <style>.
+ */
+
+/* ── 1. Dreame primitives ─────────────────────────────────────────────────────────────────────── */
+:root {
+  /* Brand: champagne → gold → bronze (default_style.json brand_*, dreametech.com --website-gold) */
+  --dr-champagne-050: #FAF6EE; /* derived tint */
+  --dr-champagne-100: #F3ECDC; /* derived tint, selected surfaces */
+  --dr-champagne-200: #E8DEC1; /* brand_normal: brand button fill */
+  --dr-champagne-300: #CBB794; /* brand_click / brand_gradient: pressed, switch track */
+  --dr-gold-400: #D2BA8E;      /* web CTA gradient start */
+  --dr-gold-500: #C79F6C;      /* web badge gradient end */
+  --dr-gold-600: #9B7648;      /* --website-gold */
+  --dr-bronze-700: #8C6533;    /* brand_btn_text (3.9:1 on champagne; large text only) */
+  --dr-bronze-800: #6E4E22;    /* derived: text on champagne, 5.6:1 */
+  --dr-bronze-750: #7A5828;    /* derived: bronze text on white, 6.5:1 */
+
+  /* Ink and neutrals (default_style.json) */
+  --dr-ink-900: #121212;  /* primary */
+  --dr-ink-700: #404040;  /* regular */
+  --dr-ink-600: #6B6B6B;  /* derived secondary, 5.3:1 on white (Dreame #777 is 4.48:1) */
+  --dr-ink-500: #777777;  /* secondary */
+  --dr-ink-400: #A6A6A6;  /* disable */
+  --dr-fill-300: #E2E2E2; /* fillDark / divider */
+  --dr-fill-200: #EEEEEE; /* fillLight */
+  --dr-bg-100: #F4F4F4;   /* bg_gray */
+  --dr-white: #FFFFFF;
+  --dr-black-950: #131314; /* dreametech.com dark surfaces */
+  --dr-black-900: #1C1D1D;
+  --dr-black-850: #1F2021;
+
+  /* Status (default_style.json: 1 = fill, 2 = text, 3 = tint) */
+  --dr-success-1: #32D74B;
+  --dr-success-2: #1BAC3B;
+  --dr-success-3: #E1F9E1;
+  --dr-success-text: #147A2E;  /* derived, 5.5:1 on white */
+  --dr-warning-1: #FF9F0A;
+  --dr-warning-2: #BF6E12;
+  --dr-warning-3: #FFF3E5;
+  --dr-warning-text: #A85F0C;  /* derived, 4.9:1 on white */
+  --dr-danger-1: #EE3C2F;
+  --dr-danger-2: #C54242;      /* 5.0:1 on white */
+  --dr-danger-3: #FFE5DE;
+  --dr-link: #0A84FF;
+
+  /* Type: Dreamehome text_size (px) */
+  --dr-text-large: 24px;
+  --dr-text-head: 20px;
+  --dr-text-secondary: 18px;
+  --dr-text-l: 16px;
+  --dr-text-m: 14px;
+  --dr-text-s: 12px;
+  --dr-text-mini: 10px;
+
+  /* Radii: app cards 16, tiles 16, sheets 24, web pills; the web's asymmetric "leaf" badge */
+  --dr-radius-xs: 6px;
+  --dr-radius-sm: 10px;
+  --dr-radius-md: 14px;
+  --dr-radius-lg: 20px;
+  --dr-radius-xl: 24px;
+  --dr-radius-pill: 999px;
+  --dr-radius-leaf: 14px 4px 14px 4px;
+
+  /* Elevation: near-flat, warm-neutral shadow (only inside full-page views; widgets avoid shadows) */
+  --dr-shadow-1: 0 1px 2px rgb(18 18 18 / 0.05), 0 2px 6px rgb(18 18 18 / 0.04);
+  --dr-shadow-2: 0 2px 6px rgb(18 18 18 / 0.06), 0 8px 20px rgb(18 18 18 / 0.06);
+  --dr-shadow-float: 0 4px 12px rgb(18 18 18 / 0.10), 0 1px 3px rgb(18 18 18 / 0.08);
+
+  /* Motion */
+  --dr-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dr-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --dr-dur-1: 120ms;
+  --dr-dur-2: 200ms;
+  --dr-dur-3: 320ms;
+}
+
+/* ── 2. Semantic UI tokens (Homey first) ──────────────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+  --ui-bg: var(--homey-background-color, #FFFFFF);
+  --ui-surface: var(--homey-color-mono-050, #F4F4F4);   /* inset fields, chips, tiles */
+  --ui-surface-2: var(--homey-color-mono-100, #EEEEEE); /* pressed, tracks */
+  --ui-text: var(--homey-text-color, #121212);
+  --ui-text-2: var(--homey-text-color-light, #6B6B6B);
+  --ui-text-on-color: var(--homey-text-color-white, #FFFFFF);
+  --ui-line: var(--homey-line-color, #E2E2E2);
+  --ui-line-light: var(--homey-line-color-light, #EEEEEE);
+  --ui-radius: var(--homey-border-radius-default, 14px);
+  --ui-radius-sm: var(--homey-border-radius-small, 10px);
+
+  /* Homey's own action colour (variant a uses it for primary actions) */
+  --ui-action: var(--homey-color-blue, #0A84FF);
+  --ui-on-action: var(--homey-text-color-white, #FFFFFF);
+
+  /* Dreame brand accent (variants b and c) */
+  --ui-brand: var(--dr-champagne-200);
+  --ui-brand-pressed: var(--dr-champagne-300);
+  --ui-on-brand: var(--dr-bronze-800);
+  --ui-brand-text: var(--dr-bronze-750);   /* selected labels, links in brand context */
+  --ui-brand-soft: var(--dr-champagne-100); /* selected chip / row */
+  --ui-on-brand-soft: var(--dr-bronze-800);
+  --ui-focus: var(--dr-gold-600);
+
+  /* State */
+  --ui-success: var(--homey-color-green, var(--dr-success-2));
+  --ui-success-text: var(--dr-success-text);
+  --ui-success-soft: var(--dr-success-3);
+  --ui-warning: var(--homey-color-orange, var(--dr-warning-1));
+  --ui-warning-text: var(--dr-warning-text);
+  --ui-warning-soft: var(--dr-warning-3);
+  --ui-danger: var(--homey-color-red, var(--dr-danger-1));
+  --ui-danger-text: var(--dr-danger-2);
+  --ui-danger-soft: var(--dr-danger-3);
+  --ui-info: var(--homey-color-blue, var(--dr-link));
+
+  /* Robot state dots */
+  --ui-state-cleaning: var(--dr-success-1);
+  --ui-state-docked: var(--dr-link);
+  --ui-state-charging: var(--dr-success-1);
+  --ui-state-paused: var(--dr-warning-1);
+  --ui-state-returning: var(--dr-gold-500);
+  --ui-state-error: var(--dr-danger-1);
+  --ui-state-idle: var(--dr-ink-400);
+
+  --ui-selection: rgb(203 183 148 / 0.45);
+  --ui-scrim: rgb(18 18 18 / 0.45);
+}
+
+/* ── 3. Map overlay tokens ────────────────────────────────────────────────────────────────────── */
+:root {
+  /* Room palette (Dreame Light: fill, selected; badge = derived deeper tone with white numerals ≥ 4.5:1) */
+  --map-room-0: #ABC7F8; --map-room-0-sel: #79AAFF; --map-room-0-badge: #5068BE;
+  --map-room-1: #F9E07D; --map-room-1-sel: #FFD326; --map-room-1-badge: #8F6608;
+  --map-room-2: #B8E3FF; --map-room-2-sel: #8DD2FF; --map-room-2-badge: #2678AE;
+  --map-room-3: #B8D98D; --map-room-3-sel: #96D98D; --map-room-3-badge: #3F7A2A;
+  --map-floor: #DDDDDD;
+  --map-wall: #9F9F9F;
+  --map-canvas: #F4F4F4;          /* behind transparent map pixels */
+  --map-label: #3A3A3A;           /* room names next to badges */
+  --map-label-halo: rgb(255 255 255 / 0.9);
+  --map-robot-body: #FFFFFF;
+  --map-robot-ring: #BDBEBF;
+  --map-robot-line: #9F9F9F;
+  --map-charger-ring: #27DA82;
+  --map-charger-fill: #97FFCA;
+  --map-charger-glyph: #1A9A5C;
+  --map-halo-cleaning: rgb(255 255 255 / 0.55);
+  --map-halo-warning: rgb(255 168 29 / 0.7);
+  --map-zone-stroke: #226DF2;     /* Tasshack active_area_outline */
+  --map-zone-fill: rgb(255 255 255 / 0.32);
+  --map-zone-draft: #226DF2;
+  --map-waypoint: #226DF2;
+  --map-nogo-stroke: rgb(199 0 0 / 0.78);
+  --map-nogo-fill: rgb(177 0 0 / 0.2);
+  --map-path: rgb(255 255 255 / 0.85);
+}
+
+/* ── Dark mode ────────────────────────────────────────────────────────────────────────────────── */
+.homey-dark-mode,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --dr-ink-900: #F2F2F2;
+  --dr-ink-700: #D0D0D0;
+  --dr-ink-600: #A6A6A6;
+  --dr-ink-500: #8E8E93;
+  --dr-ink-400: #5E5E62;
+  --dr-fill-300: #3A3A3C;
+  --dr-fill-200: #2C2C2E;
+  --dr-bg-100: #1C1C1E;
+
+  --ui-bg: var(--homey-background-color, #1C1C1E);
+  --ui-surface: var(--homey-color-mono-100, #2C2C2E);
+  --ui-surface-2: var(--homey-color-mono-200, #3A3A3C);
+  --ui-text: var(--homey-text-color, #F2F2F2);
+  --ui-text-2: var(--homey-text-color-light, #A6A6A6);
+  --ui-line: var(--homey-line-color, #3A3A3C);
+  --ui-line-light: var(--homey-line-color-light, #2C2C2E);
+
+  --ui-brand: #C9A971;              /* gold fill, 7.6:1 against #1C1C1E */
+  --ui-brand-pressed: #B8955A;
+  --ui-on-brand: #1A140A;           /* 8.2:1 on the gold */
+  --ui-brand-text: #D9C08F;         /* 10.4:1 on near-black */
+  --ui-brand-soft: rgb(201 169 113 / 0.16);
+  --ui-on-brand-soft: #E8DEC1;
+  --ui-focus: #D9C08F;
+
+  --ui-success-text: var(--dr-success-1);
+  --ui-success-soft: rgb(50 215 75 / 0.16);
+  --ui-warning-text: var(--dr-warning-1);
+  --ui-warning-soft: rgb(255 159 10 / 0.16);
+  --ui-danger-text: #FF6961;
+  --ui-danger-soft: rgb(255 105 97 / 0.16);
+  --ui-state-idle: #6C6C70;
+
+  --ui-selection: rgb(201 169 113 / 0.35);
+  --ui-scrim: rgb(0 0 0 / 0.6);
+
+  /* Dreame Dark map scheme (Tasshack) */
+  --map-room-0: #2E518E; --map-room-0-sel: #0C5CE8;
+  --map-room-1: #826F26; --map-room-1-sel: #B49209;
+  --map-room-2: #276F9E; --map-room-2-sel: #0F98F2;
+  --map-room-3: #536838; --map-room-3-sel: #4CA83F;
+  --map-floor: #6E6E6E;
+  --map-wall: #404040;
+  --map-canvas: #141416;
+  --map-label: #F2F2F2;
+  --map-label-halo: rgb(0 0 0 / 0.65);
+  --map-robot-body: #8A8A8A;
+  --map-robot-ring: #4A4A4A;
+  --map-robot-line: #3A3A3A;
+  --map-zone-stroke: #5B95FF;
+  --map-zone-fill: rgb(200 200 200 / 0.18);
+  --map-zone-draft: #5B95FF;
+  --map-waypoint: #5B95FF;
+  --map-path: rgb(200 200 200 / 0.8);
+}
+
+/* ── Browser surfaces ─────────────────────────────────────────────────────────────────────────── */
+::selection { background: var(--ui-selection); }
