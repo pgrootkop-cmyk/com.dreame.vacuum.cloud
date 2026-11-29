@@ -187,7 +187,7 @@ A warm, quiet neutral system with one woven accent: Dreame champagne and its bro
 - **Label Bronze** (`bronze`; dark `dark-on-champagne` on the band, `dark-gold` on the tint): text and pictograms on champagne and on the tint. Measured 5.6:1 on champagne.
 
 ### Secondary
-- **Champagne Tint** (`champagne-tint`; dark `dark-champagne-tint`): the resting care strip, the open room's row, the consumables summary band, the pairing note, the selection highlight, and the flash on a part that the plate links to.
+- **Champagne Tint** (`champagne-tint`; dark `dark-champagne-tint`): the resting care strip, the consumables summary band, the pairing note, the selection highlight, and the flash on a part that the plate links to.
 - **Thread Gold** (`gold`; dark `dark-gold`): focus rings (2 px, offset 2 px), the text caret, spinner heads, and the outline while drawing a zone. It is never a fill.
 - **Stitch** (`stitch`; dark `dark-stitch`): the 1 px dashed inner edge of every band, and the 1 px dividers between strip slots.
 
@@ -274,7 +274,7 @@ Pictograms are drawn on a 24 grid with a 1.7 stroke, round caps and joins, in `c
 - **Press**: widget buttons scale to 0.98 over 120 ms.
 
 ### Resets (two-step)
-Outlined pill, 32 px tall, 13 px (12 px in the widget) medium, strong hairline, labelled "Reset". The first tap arms it: solid danger with white text, reading "Confirm", with an aria label naming the part. It disarms after 4 s or when another reset is armed. The second tap within that window resets the part.
+Outlined pill, 32 px tall, 13 px (12 px in the widget) medium, strong hairline, labelled "Reset". The first tap arms it: solid danger with white text, reading "Confirm", with an aria label naming the part. It disarms after 4 s or when another reset is armed. The second tap within that window resets the part. Deleting a zone or waypoint and switching floors use the same two taps ("Delete", "Confirm"), never a native dialog.
 
 ### Index chips
 Pills on the card colour with a strong hairline, 36 px tall, a 16 px pictogram and a live count ("7 rooms", "1 to replace", "1 zone"). A due chip turns warn or danger text and keeps its words. Chips link to their section.
@@ -293,7 +293,7 @@ Homey's standard form inputs, selects and checkboxes, unrestyled except for a go
 The rooms widget switches floors with a segmented control: a neutral fill track (10 px radius, 2 px padding), tabs 34 px tall, the selected tab raised on Homey's background with the segment knob shadow. The current floor carries a 6 px green diamond. The settings page has no in-page nav beyond the index chips.
 
 ### Care strip (signature)
-A tint band, 10 px radius, with a dashed stitch inset 2 px, holding four fixed slots in this order: **mode** (vacuum and/or mop pictograms, joined by "+" or "→" for mop after vacuum), **suction** (fan pictogram plus 4 level dots), **water** (drop plus 3 level dots), **passes** ("×N"). In settings the slot widths are 56, 60, 52 and 36 px. In the widget they are 50, 40, 34 and 22 px. Slots are split by 1 px stitch dividers. The grammar: a **crossed pictogram** means "not used by this mode" (suction when only mopping, water when only vacuuming), and an **en dash at 55 %** means "the robot's own setting". In settings each slot is a 44 px button that opens the room with that setting ready. When the room is open, the strip turns solid champagne and the row takes the tint. In the rooms widget, selecting a room sweeps champagne across its strip left to right over 320 ms and edges the row and badge in pressed champagne.
+A tint band, 10 px radius, with a dashed stitch inset 2 px, holding four fixed slots in this order: **mode** (vacuum and/or mop pictograms, joined by "+" or "→" for mop after vacuum), **suction** (fan pictogram plus 4 level dots), **water** (drop plus 3 level dots), **passes** ("×N"). In settings the four slots share the card's width equally. In the widget they are 50, 40, 34 and 22 px. Slots are split by 1 px stitch dividers. The grammar: a **crossed pictogram** means "not used by this mode" (suction when only mopping, water when only vacuuming), a field without a room default shows the **robot's current value at 60 %** (the value a room clean uses), and an en dash at 55 % means the value is unknown. In settings each slot is a 44 px button that opens the room with that setting ready. When the room is open, the strip turns solid champagne and the row stays white. In the rooms widget, selecting a room sweeps champagne across its strip left to right over 320 ms and edges the row and badge in pressed champagne.
 
 ### Room badge
 A 28 px circle (24 px in widgets) with the room's map number in 13 px/700 tabular figures, filled with that room's map colour and inked for contrast, with a faint inset ring. Falls back to the neutral fill. The number and colour equal the map's badge, so a row can be found on the map at a glance.
@@ -312,7 +312,7 @@ One easing throughout: `cubic-bezier(0.16, 1, 0.3, 1)`. Durations: chevron 250 m
 ### Do:
 - **Do** reserve the champagne fill for the next action and the strip it applies to. Bronze on champagne in light, near-black on gold in dark.
 - **Do** keep the care strip's four slots in order and at fixed widths, so rooms compare down a column.
-- **Do** use a crossed pictogram for "not used by this mode" and an en dash for "the robot's own setting". Never leave a slot blank.
+- **Do** use a crossed pictogram for "not used by this mode", the robot's current value at 60 % for a field without a room default, and an en dash only for an unknown value. Never leave a slot blank.
 - **Do** pair every state colour with a shape and a word.
 - **Do** give room badges the map's number and the map's colour, picking ink by luminance.
 - **Do** draw new pictograms on the 24 grid at a 1.7 stroke with round caps, in `currentColor`.

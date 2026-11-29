@@ -113,6 +113,7 @@
     .dl-next svg { flex-shrink: 0; width: 16px; height: 16px; }
     .dl-next:active { background: var(--dl-champagne-press); }
     .dl-ok { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--dl-success); }
+    .dl-ok svg { flex-shrink: 0; width: 16px; height: 16px; }
 
     /* ── Index chips ── */
     .dl-index { display: flex; flex-wrap: nowrap; gap: 8px; margin: 12px -16px 0; padding: 0 16px 2px; overflow-x: auto; scrollbar-width: none; }
@@ -155,10 +156,10 @@
     .room-here { display: none; align-items: center; gap: 4px; font-size: 13px; color: var(--dl-success); white-space: nowrap; }
     .room-here svg { width: 14px; height: 14px; }
     .room-card.is-here .room-here { display: inline-flex; }
-    /* The care strip: four fixed slots, so rooms compare down a column. Each slot opens its setting. */
+    /* The care strip: four equal slots across the card, so rooms compare down a column. Each slot opens its setting. */
     .strip {
-      position: relative; display: grid; grid-template-columns: 56px 60px 52px 36px; align-items: stretch;
-      width: max-content; max-width: 100%; margin: 6px 0 0 38px; border-radius: 10px;
+      position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch;
+      margin: 8px 0 0; border-radius: 10px;
       background: var(--dl-tint); color: var(--dl-on-tint);
     }
     .strip::after { content: ''; position: absolute; inset: 2px; border: 1px dashed var(--dl-stitch); border-radius: 8px; pointer-events: none; }
@@ -172,12 +173,13 @@
     .slot:not(:disabled):active { background: rgba(110, 78, 34, 0.12); }
     .slot svg { display: block; width: 16px; height: 16px; flex-shrink: 0; }
     .slot-empty { font-size: 15px; opacity: 0.55; }
+    /* No room default: the robot's current value, which a room clean uses */
+    .slot.is-inherited > * { opacity: 0.6; }
     .seg-join { font-size: 11px; opacity: 0.75; }
     .dots { display: inline-flex; gap: 2px; }
     .dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
     .dot.off { background: transparent; box-shadow: inset 0 0 0 1px currentColor; opacity: 0.55; }
     .passes { font-size: 13px; line-height: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .room-card.is-open { background: var(--dl-tint); }
     .room-card.is-open .strip { background: var(--dl-champagne); color: var(--dl-on-champagne); }
     .room-body { padding: 0 14px 16px; animation: dl-open 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
     @keyframes dl-open { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
@@ -248,12 +250,15 @@
       color: var(--dl-ink-2); font-size: 18px; line-height: 32px; cursor: pointer;
     }
     .zone-card-delete:hover { color: var(--dl-danger); background: var(--dl-fill); }
+    .zone-card-delete.armed { width: auto; padding: 0 12px; border-radius: 999px; background: var(--dl-danger); color: #fff; font-size: 14px; font-weight: 600; }
+    #btnMakeActive.armed { background: var(--dl-champagne); color: var(--dl-on-champagne); }
     .zone-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
     .zone-add .homey-form-input { flex: 1 1 160px; min-width: 0; }
     .zone-buttons { display: flex; gap: 8px; }
     .zone-buttons button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .zone-buttons svg { width: 16px; height: 16px; flex-shrink: 0; }
     .drawing-active { outline: 2px solid var(--dl-gold); outline-offset: 2px; }
+    .map-wrap { scroll-margin-top: 16px; }
     .dl-save.homey-button-primary-shadow { background: var(--dl-champagne); color: var(--dl-on-champagne); }
 
     /* ── States ── */
@@ -482,7 +487,13 @@ var WATER_LEVEL = { low: 1, medium: 2, high: 3 };
 function svgFrom(markup) {
   var tpl = document.createElement('template');
   tpl.innerHTML = markup; // static markup from the tables above only
-  return tpl.content.firstChild;
+  var svg = tpl.content.firstChild;
+  // Fallback size: CSS sets the real one, but an unstyled icon must never fill its container
+  if (svg && typeof svg.hasAttribute === 'function' && !svg.hasAttribute('width')) {
+    svg.setAttribute('width', '16');
+    svg.setAttribute('height', '16');
+  }
+  return svg;
 }
 function icon(name, crossed) { return svgFrom(SVG_OPEN + ICONS[name] + (crossed ? ICONS.cross : '') + '</svg>'); }
 
@@ -495,33 +506,47 @@ function dotsEl(level, max) {
 // The care strip: four fixed slots (mode, suction, water, passes) so rooms compare down a column.
 // A crossed symbol means "not used by this mode", a dash means "the robot's own setting".
 // onSlot(field) makes each slot a button that opens that setting; without it the slots are static.
-function careStrip(defaults, onSlot, labels) {
+function careStrip(defaults, onSlot, labels, current) {
   var d = defaults || {};
+  var cur = current || {};
+  // A field without a room default shows the robot's current value, muted: a room clean uses it
+  var mode = d.mode || cur.mode || null;
+  var suction = d.suction || cur.suction || null;
+  var water = d.water || cur.water || null;
+  var repeats = d.repeats || 1;
+  var currentWord = t('appSettings.rooms.currentSetting');
+  var unknown = t('common.unknown');
   var strip = el('div', { class: 'strip', role: 'group', 'aria-label': labels && labels.group ? labels.group : null });
-  function slot(field, children, label) {
+  function slot(field, children, label, inherited) {
+    var text = label + (inherited ? ' (' + currentWord + ')' : '');
     strip.appendChild(el(onSlot ? 'button' : 'span', {
-      class: 'slot', type: onSlot ? 'button' : null, 'aria-label': onSlot ? label : null, title: label,
+      class: 'slot' + (inherited ? ' is-inherited' : ''), type: onSlot ? 'button' : null, 'aria-label': onSlot ? text : null, title: text,
       onclick: onSlot ? function (e) { e.stopPropagation(); onSlot(field); } : null,
     }, children));
   }
   function empty() { return el('span', { class: 'slot-empty', text: '\u2013' }); }
-  var vac = d.mode && d.mode !== 'mopping';
-  var mop = d.mode && d.mode !== 'sweeping';
-  var robot = t('appSettings.rooms.useCurrent');
-  slot('mode', d.mode ? [
+  var vac = mode && mode !== 'mopping';
+  var mop = mode && mode !== 'sweeping';
+  slot('mode', mode ? [
     vac ? icon('vacuum') : null,
-    vac && mop ? el('span', { class: 'seg-join', text: d.mode === 'mopping_after_sweeping' ? '\u2192' : '+' }) : null,
+    vac && mop ? el('span', { class: 'seg-join', text: mode === 'mopping_after_sweeping' ? '\u2192' : '+' }) : null,
     mop ? icon('mop') : null,
-  ] : [empty()], t('appSettings.rooms.mode') + ': ' + (d.mode ? tOr('modes.' + d.mode, d.mode) : robot));
-  slot('suction', d.mode === 'mopping' ? [icon('suction', true)]
-    : d.suction && SUCTION_LEVEL[d.suction] ? [icon('suction'), dotsEl(SUCTION_LEVEL[d.suction], 4)] : [icon('suction'), empty()],
-  t('appSettings.rooms.suction') + ': ' + (d.suction ? tOr('suction.' + d.suction, d.suction) : robot));
-  slot('water', d.mode === 'sweeping' ? [icon('water', true)]
-    : d.water && WATER_LEVEL[d.water] ? [icon('water'), dotsEl(WATER_LEVEL[d.water], 3)] : [icon('water'), empty()],
-  t('appSettings.rooms.water') + ': ' + (d.water ? tOr('water.' + d.water, d.water) : robot));
-  slot('repeats', [d.repeats ? el('span', { class: 'passes', text: '\u00d7' + d.repeats }) : empty()],
-    t('appSettings.rooms.repeats') + ': ' + (d.repeats ? t('common.repeats', { count: d.repeats }) : robot));
+  ] : [empty()], t('appSettings.rooms.mode') + ': ' + (mode ? tOr('modes.' + mode, mode) : unknown), !d.mode && !!cur.mode);
+  slot('suction', mode === 'mopping' ? [icon('suction', true)]
+    : suction && SUCTION_LEVEL[suction] ? [icon('suction'), dotsEl(SUCTION_LEVEL[suction], 4)] : [icon('suction'), empty()],
+  t('appSettings.rooms.suction') + ': ' + (suction ? tOr('suction.' + suction, suction) : unknown), !d.suction && !!cur.suction);
+  slot('water', mode === 'sweeping' ? [icon('water', true)]
+    : water && WATER_LEVEL[water] ? [icon('water'), dotsEl(WATER_LEVEL[water], 3)] : [icon('water'), empty()],
+  t('appSettings.rooms.water') + ': ' + (water ? tOr('water.' + water, water) : unknown), !d.water && !!cur.water);
+  slot('repeats', [el('span', { class: 'passes', text: '\u00d7' + repeats })],
+    t('appSettings.rooms.repeats') + ': ' + t('common.repeats', { count: repeats }), !d.repeats);
   return strip;
+}
+
+// The robot's current mode, suction and water: what a room without its own defaults is cleaned with
+function robotCurrent() {
+  var c = (S.device && S.device.capabilities) || {};
+  return { mode: c.dreame_cleaning_mode || null, suction: c.dreame_suction_level || null, water: c.dreame_water_volume || null };
 }
 
 function api(method, path, body) {
@@ -535,14 +560,36 @@ function errMsg(err) {
   if (!err) return '';
   return String(err.message || err.error || err);
 }
-function confirmDialog(message) {
-  return new Promise(function (resolve) {
-    try {
-      H.confirm(message, function (err, ok) { resolve(!err && ok === true); });
-    } catch (e) {
-      resolve(window.confirm(message));
-    }
-  });
+// Two-step confirmation without a native dialog: Homey's confirm() showed its dialog but never
+// answered in the Android app (2026-11-29). The first tap arms the button for 4 s and names the
+// action; a second tap within that window runs it.
+function armOrRun(btn, opts) {
+  if (btn._armTimer) {
+    disarm(btn);
+    opts.run();
+    return;
+  }
+  btn._armIdle = { nodes: Array.prototype.slice.call(btn.childNodes), label: btn.getAttribute('aria-label') };
+  btn.classList.add('armed');
+  clear(btn);
+  btn.appendChild(document.createTextNode(opts.text));
+  btn.setAttribute('aria-label', opts.label || opts.text);
+  if (opts.onArm) opts.onArm();
+  btn._armTimer = setTimeout(function () {
+    disarm(btn);
+    if (opts.onDisarm) opts.onDisarm();
+  }, RESET_CONFIRM_MS);
+}
+function disarm(btn) {
+  if (!btn || !btn._armIdle) return;
+  clearTimeout(btn._armTimer);
+  btn._armTimer = null;
+  var idle = btn._armIdle;
+  btn._armIdle = null;
+  btn.classList.remove('armed');
+  clear(btn);
+  idle.nodes.forEach(function (n) { btn.appendChild(n); });
+  if (idle.label === null) btn.removeAttribute('aria-label'); else btn.setAttribute('aria-label', idle.label);
 }
 function setBusy(btn, busy) {
   btn.classList.toggle('is-loading', !!busy);
@@ -839,6 +886,7 @@ function updateFloorControls() {
 }
 
 function onFloorChange() {
+  disarm($('btnMakeActive'));
   S.viewMapId = parseInt($('floorSelect').value, 10);
   $('mapNotice').textContent = '';
   cancelEditors();
@@ -853,26 +901,35 @@ function onMakeActive() {
   var d = S.device;
   var floor = viewedFloor();
   if (!floor || isTaskActive(d.state)) return;
-  confirmDialog(t('appSettings.floor.confirm', { name: floor.name })).then(function (ok) {
-    if (!ok) return;
-    var btn = $('btnMakeActive');
-    setBusy(btn, true);
-    var did = d.id;
-    api('GET', '/switchFloor?did=' + enc(did) + '&mapId=' + enc(floor.mapId)).then(function () {
-      $('mapNotice').textContent = t('appSettings.floor.switched', { name: floor.name });
-      return reloadDevice().then(function () {
-        // The robot loads the new map in the background; pick it up shortly after.
-        setTimeout(function () {
-          if (S.did !== did) return;
-          reloadDevice().then(function () { loadMap({ silent: true }); });
-        }, 5000);
-      });
-    }, function (err) {
-      H.alert(t('appSettings.floor.switchFailed', { message: errMsg(err) }));
-    }).then(function () {
-      setBusy(btn, false);
-      updateFloorControls();
+  var btn = $('btnMakeActive');
+  var question = t('appSettings.floor.confirm', { name: floor.name });
+  armOrRun(btn, {
+    text: t('common.confirm'),
+    label: question,
+    onArm: function () { $('floorHint').textContent = question; },
+    onDisarm: updateFloorControls,
+    run: function () { switchToFloor(floor, btn); },
+  });
+}
+
+function switchToFloor(floor, btn) {
+  var d = S.device;
+  setBusy(btn, true);
+  var did = d.id;
+  api('GET', '/switchFloor?did=' + enc(did) + '&mapId=' + enc(floor.mapId)).then(function () {
+    $('mapNotice').textContent = t('appSettings.floor.switched', { name: floor.name });
+    return reloadDevice().then(function () {
+      // The robot loads the new map in the background; pick it up shortly after.
+      setTimeout(function () {
+        if (S.did !== did) return;
+        reloadDevice().then(function () { loadMap({ silent: true }); });
+      }, 5000);
     });
+  }, function (err) {
+    H.alert(t('appSettings.floor.switchFailed', { message: errMsg(err) }));
+  }).then(function () {
+    setBusy(btn, false);
+    updateFloorControls();
   });
 }
 
@@ -1180,13 +1237,19 @@ function loadZones() {
   });
 }
 
-function itemCard(item, editable, deleteLabelKey, onDelete) {
+function itemCard(item, editable, deleteLabelKey, confirmLabelKey, onDelete) {
   var label = t(deleteLabelKey, { name: item.name });
   return el('div', { class: 'card zone-card' }, [
     el('span', { class: 'zone-card-name', text: item.name, title: item.name }),
     editable ? el('button', {
       type: 'button', class: 'zone-card-delete', title: label, 'aria-label': label,
-      onclick: function () { onDelete(item); },
+      onclick: function (e) {
+        armOrRun(e.currentTarget, {
+          text: t('common.delete'),
+          label: t(confirmLabelKey, { name: item.name }),
+          run: function () { onDelete(item); },
+        });
+      },
     }, icon('close')) : null,
   ]);
 }
@@ -1200,7 +1263,7 @@ function renderZoneList() {
     return;
   }
   var editable = isViewingActiveFloor();
-  S.zones.forEach(function (z) { grid.appendChild(itemCard(z, editable, 'appSettings.zones.delete', deleteZone)); });
+  S.zones.forEach(function (z) { grid.appendChild(itemCard(z, editable, 'appSettings.zones.delete', 'appSettings.zones.confirmDelete', deleteZone)); });
 }
 
 function startDrawZone() {
@@ -1215,6 +1278,19 @@ function startDrawZone() {
   $('zoneHint').textContent = t('appSettings.zones.drawHint');
   $('mapCanvas').classList.remove('default-cursor');
   $('mapWrap').classList.add('drawing-active');
+  showMapHint('appSettings.zones.drawHint');
+}
+
+// Drawing happens on the map, above the zone and waypoint editors: bring it into view (just above
+// its top edge) and repeat the hint under it
+function showMapHint(key) {
+  $('mapNotice').textContent = t(key);
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var wrap = $('mapWrap');
+  if (wrap.scrollIntoView) wrap.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+}
+function clearMapHint(key) {
+  if ($('mapNotice').textContent === t(key)) $('mapNotice').textContent = '';
 }
 
 function cancelDrawZone() {
@@ -1225,6 +1301,7 @@ function cancelDrawZone() {
   $('btnSaveZone').hidden = true;
   $('btnCancelZone').hidden = true;
   $('zoneHint').textContent = isViewingActiveFloor() ? '' : t('appSettings.zones.otherFloor');
+  clearMapHint('appSettings.zones.drawHint');
   $('mapCanvas').classList.add('default-cursor');
   $('mapWrap').classList.remove('drawing-active');
   redraw();
@@ -1267,17 +1344,14 @@ function saveDrawnZone() {
 }
 
 function deleteZone(zone) {
-  confirmDialog(t('appSettings.zones.confirmDelete', { name: zone.name })).then(function (ok) {
-    if (!ok) return;
-    var url = '/deleteZone?did=' + enc(S.did) + '&zoneId=' + enc(zone.id);
-    if (editMapId() != null) url += '&mapId=' + enc(editMapId());
-    api('GET', url).then(function () {
-      S.zones = S.zones.filter(function (z) { return z.id !== zone.id; });
-      renderZoneList();
-      redraw();
-    }, function (err) {
-      H.alert(t('appSettings.zones.deleteFailed', { message: errMsg(err) }));
-    });
+  var url = '/deleteZone?did=' + enc(S.did) + '&zoneId=' + enc(zone.id);
+  if (editMapId() != null) url += '&mapId=' + enc(editMapId());
+  api('GET', url).then(function () {
+    S.zones = S.zones.filter(function (z) { return z.id !== zone.id; });
+    renderZoneList();
+    redraw();
+  }, function (err) {
+    H.alert(t('appSettings.zones.deleteFailed', { message: errMsg(err) }));
   });
 }
 
@@ -1304,7 +1378,7 @@ function renderWaypointList() {
     return;
   }
   var editable = isViewingActiveFloor();
-  S.waypoints.forEach(function (w) { grid.appendChild(itemCard(w, editable, 'appSettings.waypoints.delete', deleteWaypoint)); });
+  S.waypoints.forEach(function (w) { grid.appendChild(itemCard(w, editable, 'appSettings.waypoints.delete', 'appSettings.waypoints.confirmDelete', deleteWaypoint)); });
 }
 
 function startPlaceWaypoint() {
@@ -1318,6 +1392,7 @@ function startPlaceWaypoint() {
   $('waypointHint').textContent = t('appSettings.waypoints.placeHint');
   $('mapCanvas').classList.remove('default-cursor');
   $('mapWrap').classList.add('drawing-active');
+  showMapHint('appSettings.waypoints.placeHint');
 }
 
 function cancelPlaceWaypoint() {
@@ -1325,6 +1400,7 @@ function cancelPlaceWaypoint() {
   $('btnPlaceWp').hidden = false;
   $('btnCancelWp').hidden = true;
   $('waypointHint').textContent = isViewingActiveFloor() ? '' : t('appSettings.waypoints.otherFloor');
+  clearMapHint('appSettings.waypoints.placeHint');
   $('mapCanvas').classList.add('default-cursor');
   $('mapWrap').classList.remove('drawing-active');
   redraw();
@@ -1352,17 +1428,14 @@ function placeWaypointAt(canvasX, canvasY) {
 }
 
 function deleteWaypoint(wp) {
-  confirmDialog(t('appSettings.waypoints.confirmDelete', { name: wp.name })).then(function (ok) {
-    if (!ok) return;
-    var url = '/deleteWaypoint?did=' + enc(S.did) + '&wpId=' + enc(wp.id);
-    if (editMapId() != null) url += '&mapId=' + enc(editMapId());
-    api('GET', url).then(function () {
-      S.waypoints = S.waypoints.filter(function (w) { return w.id !== wp.id; });
-      renderWaypointList();
-      redraw();
-    }, function (err) {
-      H.alert(t('appSettings.waypoints.deleteFailed', { message: errMsg(err) }));
-    });
+  var url = '/deleteWaypoint?did=' + enc(S.did) + '&wpId=' + enc(wp.id);
+  if (editMapId() != null) url += '&mapId=' + enc(editMapId());
+  api('GET', url).then(function () {
+    S.waypoints = S.waypoints.filter(function (w) { return w.id !== wp.id; });
+    renderWaypointList();
+    redraw();
+  }, function (err) {
+    H.alert(t('appSettings.waypoints.deleteFailed', { message: errMsg(err) }));
   });
 }
 
@@ -1645,7 +1718,7 @@ function roomCard(room) {
     f.select.scrollIntoView({ behavior: 'smooth', block: 'center' });
     f.select.focus({ preventScroll: true });
     try { f.select.showPicker(); } catch (err) { /* older web views: the focused select is ready */ }
-  } : null, { group: t('appSettings.rooms.defaultsTitle') });
+  } : null, { group: t('appSettings.rooms.defaultsTitle') }, robotCurrent());
   card.appendChild(el('div', { class: 'room-row' }, [head, strip]));
 
   var nameInput = el('input', {

@@ -77,7 +77,7 @@ Tags: [W] widgets · [WS] widget settings · [WST] widget styling · [WD] widget
 | `Homey.on(String event, Function callback)` | Your app's realtime events. System events: `settings.set`, `settings.unset`. |
 | `Homey.api(String method, String path, Mixed body, Function callback)` | `GET`, `POST`, `PUT` or `DELETE` to `/api/app/<appId><path>`. `body` can be `null`. `callback(err, result)`. |
 | `Homey.alert(String message, Function callback)` | Alert dialog. |
-| `Homey.confirm(String message, Function callback)` | Confirm dialog. The callback's 2nd argument is `true` when the user presses OK. |
+| `Homey.confirm(String message, Function callback)` | Confirm dialog. The callback's 2nd argument is `true` when the user presses OK. **Field note (2026-11-29):** in the Android Homey app this call showed the dialog but the delete never ran, so the settings page confirms in-page with two taps instead. |
 | `Homey.popup(String url[, Object opts])` | New window. `opts.width` and `opts.height` are numbers; both default to `400`. |
 | `Homey.openURL(String url)` | Opens a new window. |
 | `Homey.__(String key[, Object tokens])` | Translates a key from `/locales/<lang>.json`. Dotted keys and token replacers are supported. |

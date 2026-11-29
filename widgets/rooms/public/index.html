@@ -168,6 +168,7 @@
     .strip > * { position: relative; z-index: 1; }
     .seg { display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
     .slot-empty { opacity: 0.55; }
+    .seg.is-inherited > * { opacity: 0.6; }
     .seg svg { display: block; width: 15px; height: 15px; }
     .seg-join { font-size: 11px; opacity: 0.75; }
     .dots { display: inline-flex; gap: 2px; }
@@ -348,27 +349,40 @@ function dots(level, max) {
 function seg() { return el('span', 'seg'); }
 
 // One strip per room in four fixed slots (mode, suction, water, passes) so rooms compare down a
-// column. A crossed symbol means "not used by this mode", a dash means "the robot's own setting".
-function careStrip(defaults) {
+// column. A crossed symbol means "not used by this mode". A field without a room default shows the
+// robot's current value, muted: that is what a room clean uses. A dash means the value is unknown.
+function careStrip(defaults, current) {
   var d = defaults || {};
+  var cur = current || {};
+  var mode = d.mode || cur.mode || null;
+  var suction = d.suction || cur.suction || null;
+  var water = d.water || cur.water || null;
+  var repeats = d.repeats || 1;
   var strip = el('span', 'strip');
-  function slot(children) {
+  function slot(children, inherited) {
     var sgm = seg();
+    if (inherited) sgm.className += ' is-inherited';
     children.forEach(function (c) { if (c) sgm.appendChild(c); });
     strip.appendChild(sgm);
   }
   function empty() { return el('span', 'slot-empty', '\u2013'); }
-  var vac = d.mode && d.mode !== 'mopping';
-  var mop = d.mode && d.mode !== 'sweeping';
-  slot(d.mode ? [vac ? icon('vacuum') : null,
-    vac && mop ? el('span', 'seg-join', d.mode === 'mopping_after_sweeping' ? '\u2192' : '+') : null,
-    mop ? icon('mop') : null] : [empty()]);
-  slot(d.mode === 'mopping' ? [icon('suction', true)]
-    : d.suction && SUCTION_LEVEL[d.suction] ? [icon('suction'), dots(SUCTION_LEVEL[d.suction], 4)] : [icon('suction'), empty()]);
-  slot(d.mode === 'sweeping' ? [icon('water', true)]
-    : d.water && WATER_LEVEL[d.water] ? [icon('water'), dots(WATER_LEVEL[d.water], 3)] : [icon('water'), empty()]);
-  slot([d.repeats ? el('span', 'passes', '\u00d7' + d.repeats) : empty()]);
+  var vac = mode && mode !== 'mopping';
+  var mop = mode && mode !== 'sweeping';
+  slot(mode ? [vac ? icon('vacuum') : null,
+    vac && mop ? el('span', 'seg-join', mode === 'mopping_after_sweeping' ? '\u2192' : '+') : null,
+    mop ? icon('mop') : null] : [empty()], !d.mode && !!cur.mode);
+  slot(mode === 'mopping' ? [icon('suction', true)]
+    : suction && SUCTION_LEVEL[suction] ? [icon('suction'), dots(SUCTION_LEVEL[suction], 4)] : [icon('suction'), empty()], !d.suction && !!cur.suction);
+  slot(mode === 'sweeping' ? [icon('water', true)]
+    : water && WATER_LEVEL[water] ? [icon('water'), dots(WATER_LEVEL[water], 3)] : [icon('water'), empty()], !d.water && !!cur.water);
+  slot([el('span', 'passes', '\u00d7' + repeats)], !d.repeats);
   return strip;
+}
+
+// The robot's current mode, suction and water: what a room without its own defaults is cleaned with
+function robotCurrent() {
+  var c = (R.device && R.device.capabilities) || {};
+  return { mode: c.dreame_cleaning_mode || null, suction: c.dreame_suction_level || null, water: c.dreame_water_volume || null };
 }
 
 // Homey's theme decides light or dark; read it from the background it gives the widget.
@@ -675,7 +689,7 @@ function renderRooms() {
       head.appendChild(pin);
     }
     chip.appendChild(head);
-    chip.appendChild(careStrip(r.defaults));
+    chip.appendChild(careStrip(r.defaults, robotCurrent()));
     var badges = badgeText(r.defaults);
     chip.setAttribute('aria-label', badges ? r.name + ', ' + badges : r.name);
     chip.title = badges ? r.name + ' · ' + badges : r.name;

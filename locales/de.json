@@ -45,7 +45,9 @@
     "repeats": "__count__×",
     "waterLevel": "Wasser: __level__",
     "deviceNotFound": "Saugroboter nicht gefunden. Bearbeite das Widget und wähle deinen Saugroboter erneut aus.",
-    "loadFailed": "Daten konnten nicht geladen werden."
+    "loadFailed": "Daten konnten nicht geladen werden.",
+    "delete": "Löschen",
+    "confirm": "Bestätigen"
   },
   "vacuumStates": {
     "cleaning": "Reinigung",
@@ -218,7 +220,8 @@
       "saveFailed": "Der Raum konnte nicht gespeichert werden: __message__",
       "next": "Nächster Raum",
       "dockedHere": "Steht hier",
-      "cleaningHere": "Reinigt hier"
+      "cleaningHere": "Reinigt hier",
+      "currentSetting": "aktuelle Einstellung"
     },
     "consumables": {
       "title": "Verbrauchsmaterialien",

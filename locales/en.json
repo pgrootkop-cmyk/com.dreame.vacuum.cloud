@@ -45,7 +45,9 @@
     "repeats": "__count__×",
     "waterLevel": "Water: __level__",
     "deviceNotFound": "Vacuum not found. Edit the widget and select your vacuum again.",
-    "loadFailed": "Could not load data."
+    "loadFailed": "Could not load data.",
+    "delete": "Delete",
+    "confirm": "Confirm"
   },
   "vacuumStates": {
     "cleaning": "Cleaning",
@@ -218,7 +220,8 @@
       "saveFailed": "Could not save the room: __message__",
       "next": "Next room",
       "dockedHere": "Docked here",
-      "cleaningHere": "Cleaning here"
+      "cleaningHere": "Cleaning here",
+      "currentSetting": "current setting"
     },
     "consumables": {
       "title": "Consumables",

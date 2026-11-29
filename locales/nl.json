@@ -45,7 +45,9 @@
     "repeats": "__count__×",
     "waterLevel": "Water: __level__",
     "deviceNotFound": "Stofzuiger niet gevonden. Bewerk de widget en kies je stofzuiger opnieuw.",
-    "loadFailed": "Kan gegevens niet laden."
+    "loadFailed": "Kan gegevens niet laden.",
+    "delete": "Verwijderen",
+    "confirm": "Bevestigen"
   },
   "vacuumStates": {
     "cleaning": "Schoonmaken",
@@ -218,7 +220,8 @@
       "saveFailed": "Kan de kamer niet opslaan: __message__",
       "next": "Volgende kamer",
       "dockedHere": "Staat hier",
-      "cleaningHere": "Maakt hier schoon"
+      "cleaningHere": "Maakt hier schoon",
+      "currentSetting": "huidige instelling"
     },
     "consumables": {
       "title": "Verbruiksartikelen",
