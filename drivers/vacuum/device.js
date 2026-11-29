@@ -9,6 +9,7 @@ const SessionTracker = require('../../lib/session');
 const Rooms = require('../../lib/rooms');
 const Models = require('../../lib/models');
 const MapCodec = require('../../lib/MapCodec');
+const MapRenderer = require('../../lib/MapRenderer');
 
 const { PROP, ACTION } = C;
 
@@ -1393,14 +1394,16 @@ class DreameVacuumDevice extends Homey.Device {
     const lang = this._getLanguage();
     let rooms = MapCodec.extractRooms(base, { lang });
     if (!rooms.length && saved) rooms = MapCodec.extractRooms(decoded, { lang });
-    const mapId = MapCodec.extractMapId(decoded) ?? MapCodec.extractMapId(base);
+    // Version-3 maps identify their saved map (floor) by saveMapId (Tasshack map.py:5023-5024)
+    const saveMapId = decoded.version === 3 && decoded.json && decoded.json.saveMapId != null ? Number(decoded.json.saveMapId) : null;
+    const mapId = Number.isFinite(saveMapId) ? saveMapId : (MapCodec.extractMapId(decoded) ?? MapCodec.extractMapId(base));
     this._mapCache = { decoded, base, mapId };
     if (rooms.length) {
       this._rooms = rooms;
       this.setStoreValue('rooms', rooms).catch(this.error);
     }
     const charger = decoded.charger || base.charger;
-    this._chargerRoomId = charger ? MapCodec.segmentAtWorld(base, charger.x, charger.y) : null;
+    this._chargerRoomId = charger ? MapCodec.segmentAtWorld(base, charger.x, charger.y, { radius: 10 }) : null;
     const active = MapCodec.activeSegments(decoded);
     if (active && active.length) this._activeSegments = active;
     if (source === 'download') this.log(`[MAP] Map decoded: ${base.width}x${base.height}, ${rooms.length} rooms${mapId != null ? `, map ${mapId}` : ''}`);
@@ -1434,18 +1437,17 @@ class DreameVacuumDevice extends Homey.Device {
    * Docked: the charger position.
    */
   getRobotPosition() {
-    const base = this._mapCache ? this._mapCache.base : null;
-    if (!base || !base.gridSize) return null;
+    const cache = this._mapCache;
+    if (!cache) return null;
     const state = this.getCapabilityValue('vacuumcleaner_state');
     const docked = state === 'charging' || state === 'docked';
-    const pos = docked ? (this._mapCache.decoded.charger || base.charger) : this._robotWorld;
+    const pos = docked ? (cache.decoded.charger || cache.base.charger) : this._robotWorld;
     if (!pos) return null;
-    const x = Math.round((pos.x - base.left) / base.gridSize);
-    const y = base.height - 1 - Math.round((pos.y - base.top) / base.gridSize);
-    if (x < 0 || x >= base.width || y < 0 || y >= base.height) return null;
+    const p = MapRenderer.worldToImage(cache.decoded, pos.x, pos.y); // same frame as the rendered map
+    if (!p) return null;
     const roomId = docked ? this._chargerRoomId : this._robotCurrentRoomId;
     return {
-      x, y, roomId, roomName: roomId != null ? this._roomName(roomId) : null,
+      x: p.x, y: p.y, roomId, roomName: roomId != null ? this._roomName(roomId) : null,
     };
   }
 
@@ -1577,6 +1579,11 @@ class DreameVacuumDevice extends Homey.Device {
 
   isStuck() {
     return !!(this._error && this._error.stuck);
+  }
+
+  /** A real error is active (warnings such as "clean the mop pad" do not count). */
+  hasError() {
+    return !!(this._error && this._error.isError);
   }
 
   getOperationalState() {
@@ -1912,6 +1919,10 @@ class DreameVacuumDevice extends Homey.Device {
       .filter(r => Number.isFinite(r.id) && r.id > 0);
     if (rooms.length === 0) throw new Error('No rooms selected.');
     this._assertBattery();
+    if (floorMapId != null && floorMapId !== this._currentMapId) {
+      await this.switchFloor(floorMapId);
+      await new Promise(r => setTimeout(r, 5000)); // the robot needs ~5 s after a floor switch
+    }
 
     const current = {
       suction: this.getCapabilityValue('dreame_suction_level') || 'standard',
