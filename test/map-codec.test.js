@@ -213,7 +213,7 @@ describe('map version and pixel formats', () => {
 
   test('the same v3 bytes read as legacy show phantom ids; the island filter drops the line-shaped ones', () => {
     const raw = B.encodeMap(B.v3House(twoRooms()));
-    const legacy = MapCodec.decode(raw, { mapVersion: 1, autoVersion: false });
+    const legacy = MapCodec.decode(raw, { mapVersion: 1 });
     assert.equal(legacy.version, 1);
     assert.deepEqual(MapCodec.segmentStats(legacy).ids, [1, 2, 31, 33, 63]);
     // 33 (room edge ring) and 63 (wall frame) are 1 px lines without interior pixels; 31 is a real
@@ -223,8 +223,11 @@ describe('map version and pixel formats', () => {
   });
 
   test('forum issue 2: X60 v3 frame map read as a legacy frame map gives the reported phantom ids', () => {
-    const raw = B.encodeMap(B.x60FrameMap());
-    const wrong = MapCodec.decode(raw, { mapVersion: 1, autoVersion: false });
+    const segInf = {};
+    for (let k = 1; k <= 7; k++) segInf[k] = { type: k === 1 ? 1 : 0 };
+    segInf[8] = { type: 2 }; // seg_inf entry without pixels (the X60 log had 5 entries for 4 rooms)
+    const raw = B.encodeMap(B.x60FrameMap({ seg_inf: segInf }));
+    const wrong = MapCodec.decode(raw);
     assert.equal(MapCodec.describe(wrong).pixelFormat, 'frame');
     assert.deepEqual(MapCodec.segmentStats(wrong).ids, [1, 7, 8, 9, 15, 16, 17, 24, 25]);
 
@@ -237,27 +240,20 @@ describe('map version and pixel formats', () => {
     assert.equal(rooms[1].name, 'Kamer 2');
   });
 
-  for (const key of ['saveMapId', 'cover', 'diff', 'curtain']) {
-    test(`switches to version 3 when the JSON has "${key}"`, () => {
-      const d = MapCodec.decode(B.encodeMap(B.x60FrameMap({ [key]: key === 'saveMapId' ? 3 : {} })));
-      assert.equal(d.version, 3);
-      assert.deepEqual(ids(MapCodec.extractRooms(d)), [1, 2, 3, 4, 5, 6, 7]);
-    });
-  }
+  test('map JSON keys (saveMapId, cover, diff, curtain) never switch the pixel format', () => {
+    const keys = { saveMapId: 3, cover: {}, diff: {}, curtain: { line: [] } };
+    const x60 = MapCodec.decode(B.encodeMap(B.x60FrameMap(keys)));
+    assert.equal(x60.version, 1); // Tasshack: only the MAP_V2 capability selects version 3
+    assert.deepEqual(MapCodec.segmentStats(x60).ids, [1, 7, 8, 9, 15, 16, 17, 24, 25]);
+    assert.equal(MapCodec.decode(B.encodeMap(B.x60FrameMap(keys)), { mapVersion: 3 }).version, 3);
 
-  test('keeps clearly legacy pixels legacy even when the JSON has "curtain" (e.g. r2449a)', () => {
+    // Legacy-format models send "curtain" too (e.g. r2449a): rooms stay correct.
     const saved = MapCodec.decode(B.encodeMap(B.legacyHouse({ ...twoRooms(), curtain: { line: [] } })));
     assert.equal(saved.version, 1);
     assert.deepEqual(ids(MapCodec.extractRooms(saved)), [1, 2]);
-
     const live = MapCodec.decode(B.encodeMap(B.frameHouse({ curtain: { line: [] }, saveMapId: 1 })));
     assert.equal(live.version, 1);
     assert.deepEqual(ids(MapCodec.extractRooms(live)), [1, 2]);
-  });
-
-  test('autoVersion: false disables the JSON-key switch', () => {
-    const d = MapCodec.decode(B.encodeMap(B.x60FrameMap({ saveMapId: 3 })), { autoVersion: false });
-    assert.equal(d.version, 1);
   });
 
   test('mapVersion accepts 0..3; anything else means 1', () => {
@@ -316,6 +312,14 @@ describe('map version and pixel formats', () => {
 });
 
 describe('extractRooms', () => {
+  /** Legacy saved map with one 7 px wide strip per room id. */
+  const strips = (roomIds, json) => {
+    const c = new B.Canvas(roomIds.length * 8 + 1, 12);
+    c.frame(B.legacy.wall);
+    roomIds.forEach((id, i) => c.room(1 + i * 8, 1, 7 + i * 8, 10, B.legacy.room(id), B.legacy.border(id)));
+    return B.buildMap({ canvas: c, json });
+  };
+
   test('names: base64 custom name, localised type name with index, "Room N" fallback', () => {
     const json = {
       seg_inf: {
@@ -326,7 +330,7 @@ describe('extractRooms', () => {
         5: { type: 2, index: 0, name: B.b64('Chambre d\'amis é') },
       },
     };
-    const d = MapCodec.decode(B.encodeMap(B.legacyHouse(json)));
+    const d = MapCodec.decode(B.encodeMap(strips([1, 2, 3, 4, 5], json)));
     const names = (lang) => MapCodec.extractRooms(d, { lang }).map((r) => r.name);
     assert.deepEqual(names('en'), ['Keuken', 'Living Room 2', 'Room 3', 'Room 4', 'Chambre d\'amis é']);
     assert.deepEqual(names('nl'), ['Keuken', 'Woonkamer 2', 'Kamer 3', 'Kamer 4', 'Chambre d\'amis é']);
@@ -341,7 +345,7 @@ describe('extractRooms', () => {
     assert.deepEqual(rooms[1], { id: 2, name: 'Living Room 2', customName: null, type: 1, index: 1 });
   });
 
-  test('seg_inf is authoritative; big pixel-only areas are added; islands and lines are dropped', () => {
+  test('seg_inf ids with pixels are rooms, unmapped ones are dropped; big pixel-only areas are added; islands and lines are not', () => {
     const c = new B.Canvas(60, 30);
     c.frame(B.legacy.wall);
     c.room(1, 1, 19, 28, B.legacy.room(1), B.legacy.border(1));
@@ -354,10 +358,15 @@ describe('extractRooms', () => {
     const json = { seg_inf: { 1: { type: 4 }, 2: { type: 1 }, 4: { type: 6 }, 9: { type: 7 } } };
     const d = MapCodec.decode(B.encodeMap(B.buildMap({ canvas: c, json })));
     const rooms = MapCodec.extractRooms(d);
-    // 4: seg_inf without pixels (kept); 9: seg_inf island (kept); 5: big pixel-only (added)
-    assert.deepEqual(ids(rooms), [1, 2, 4, 5, 9]);
+    // 4: seg_inf without pixels (unmapped, dropped); 9: seg_inf island (kept); 5: big pixel-only (added)
+    assert.deepEqual(ids(rooms), [1, 2, 5, 9]);
     assert.equal(rooms.find((r) => r.id === 5).name, 'Room 5');
-    assert.equal(rooms.find((r) => r.id === 4).name, 'Bathroom');
+    assert.equal(rooms.find((r) => r.id === 9).name, 'Balcony');
+  });
+
+  test('without any room pixels in the chain, every seg_inf entry is a room (seg_inf-only fallback)', () => {
+    const d = MapCodec.decode(B.encodeMap(B.legacyHouse({ ris: 1, seg_inf: { 1: { type: 4 }, 4: { type: 6 } } })));
+    assert.deepEqual(MapCodec.extractRooms(d).map((r) => r.name), ['Kitchen', 'Bathroom']);
   });
 
   test('without seg_inf, rooms come from pixels (islands dropped)', () => {
@@ -379,11 +388,13 @@ describe('extractRooms', () => {
     assert.deepEqual(ids(MapCodec.extractRooms(map(100))), [3]); // 16 * 10000 mm² = 0.16 m²
   });
 
-  test('v3 rooms are limited to ids 1..30', () => {
-    const d = MapCodec.decode(B.encodeMap(B.v3House({ seg_inf: { 1: {}, 2: {}, 31: {}, 45: {} } })), { mapVersion: 3 });
-    assert.deepEqual(ids(MapCodec.extractRooms(d)), [1, 2]);
-    const legacy = MapCodec.decode(B.encodeMap(B.legacyHouse({ seg_inf: { 1: {}, 45: {}, 64: {}, x: {}, 0: {} } })));
-    assert.deepEqual(ids(MapCodec.extractRooms(legacy)), [1, 2, 45]);
+  test('valid seg_inf ids are 1..30 on v3 and 1..63 otherwise', () => {
+    const segInf = { 1: {}, 30: {}, 31: {}, 45: {}, 63: {}, 64: {}, x: {}, 0: {} };
+    // P frames carry no room pixels, so the seg_inf-only fallback shows the id range on its own.
+    const v3 = MapCodec.decode(B.encodeMap(B.v3House({ seg_inf: segInf }, { frameType: 'P' })), { mapVersion: 3 });
+    assert.deepEqual(ids(MapCodec.extractRooms(v3)), [1, 30]);
+    const legacy = MapCodec.decode(B.encodeMap(B.legacyHouse({ seg_inf: segInf }, { frameType: 'P' })));
+    assert.deepEqual(ids(MapCodec.extractRooms(legacy)), [1, 30, 31, 45, 63]);
   });
 
   test('a non-base64 name is kept as-is', () => {
@@ -437,7 +448,20 @@ describe('saved map (rism)', () => {
   test('the rism of an encrypted outer map is plain (Tasshack never decrypts it)', () => {
     const outer = MapCodec.decode(B.encodeMap(outerWithRism(B.encodeMap(saved())), { key: KEY, iv: IV_3F }), { iv: IV_3F });
     assert.equal(outer.decrypted, true);
-    assert.ok(MapCodec.decodeSaved(outer));
+    const s = MapCodec.decodeSaved(outer);
+    assert.ok(s);
+    assert.equal(s.decrypted, false);
+  });
+
+  test('decodeSaved never decrypts: opts.iv and a ",key" suffix inside the rism are ignored', () => {
+    const withKey = MapCodec.decode(B.encodeMap(outerWithRism(B.encodeMap(saved(), { key: KEY, encrypt: false }))));
+    const s = MapCodec.decodeSaved(withKey, { iv: IV_3F });
+    assert.ok(s);
+    assert.equal(s.decrypted, false);
+
+    const encrypted = MapCodec.decode(B.encodeMap(outerWithRism(B.encodeMap(saved(), { key: KEY }))));
+    assert.equal(MapCodec.decodeSaved(encrypted, { iv: B.DEFAULT_IV }), null);
+    assert.equal(MapCodec.decodeSaved(encrypted), null);
   });
 
   test('the rism is decoded with the outer map version', () => {
@@ -454,11 +478,20 @@ describe('saved map (rism)', () => {
   });
 
   test('extractRooms follows a rism nested inside a rism', () => {
-    const inner = B.buildMap({ canvas: new B.Canvas(4, 4), json: { seg_inf: { 7: { name: B.b64('Zolder') } } } });
+    const innerCanvas = new B.Canvas(4, 4).fill(0, 0, 3, 3, B.legacy.room(7));
+    const inner = B.buildMap({ canvas: innerCanvas, json: { seg_inf: { 7: { name: B.b64('Zolder') } } } });
     const middle = B.legacyHouse({ ...savedJson, rism: B.encodeMap(inner) });
     const outer = MapCodec.decode(B.encodeMap(outerWithRism(B.encodeMap(middle))));
     assert.deepEqual(MapCodec.extractRooms(outer).map((r) => [r.id, r.name]),
       [[1, 'Keuken'], [2, 'Living Room'], [3, 'Room 3'], [7, 'Zolder']]);
+  });
+
+  test('stale seg_inf entries of a ris 2 outer map are dropped when the saved map has room pixels', () => {
+    const outer = MapCodec.decode(B.encodeMap(B.legacyHouse({
+      ris: 2, seg_inf: { 1: {}, 8: { name: B.b64('Oud') } }, rism: B.encodeMap(saved()),
+    })));
+    assert.equal(MapCodec.describe(outer).pixelFormat, 'newseg');
+    assert.deepEqual(MapCodec.extractRooms(outer).map((r) => [r.id, r.name]), [[1, 'Keuken'], [2, 'Living Room']]);
   });
 });
 
