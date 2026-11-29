@@ -51,7 +51,20 @@
     "dreame_detergent_status",
     "dreame_hot_water_status",
     "dreame_dock_cleaning_status",
-    "dreame_total_cleaned_area"
+    "dreame_total_cleaned_area",
+    "dreame_last_clean_area",
+    "dreame_last_clean_duration",
+    "dreame_current_floor",
+    "dreame_off_peak_charging",
+    "dreame_auto_drying",
+    "dreame_max_suction",
+    "alarm_problem",
+    "alarm_stuck",
+    "alarm_bin_full",
+    "alarm_tank_empty",
+    "alarm_generic.dirty_water",
+    "alarm_generic.detergent",
+    "button.refresh_map"
   ],
   "energy": {
     "batteries": ["INTERNAL"]
@@ -60,10 +73,25 @@
     "vacuumcleaner_state": {
       "values": [
         { "id": "cleaning", "title": { "en": "Cleaning" } },
+        { "id": "spot_cleaning", "title": { "en": "Spot cleaning" } },
         { "id": "stopped", "title": { "en": "Stopped" } },
         { "id": "docked", "title": { "en": "Docked" } },
         { "id": "charging", "title": { "en": "Charging" } }
       ]
+    },
+    "alarm_generic.dirty_water": {
+      "title": { "en": "Dirty water tank full" },
+      "insightsTitleTrue": { "en": "Dirty water tank was full" },
+      "insightsTitleFalse": { "en": "Dirty water tank was no longer full" }
+    },
+    "alarm_generic.detergent": {
+      "title": { "en": "Detergent low" },
+      "insightsTitleTrue": { "en": "Detergent was low" },
+      "insightsTitleFalse": { "en": "Detergent was no longer low" }
+    },
+    "button.refresh_map": {
+      "title": { "en": "Refresh map and rooms" },
+      "maintenanceAction": true
     }
   },
   "pair": [
@@ -105,37 +133,27 @@
       "label": { "en": "General" },
       "children": [
         {
-          "id": "poll_interval",
-          "type": "number",
-          "label": { "en": "Poll interval (seconds)" },
-          "value": 5,
-          "min": 5,
-          "max": 300,
-          "hint": { "en": "How often to poll the vacuum for status updates" }
-        },
-        {
           "id": "consumable_threshold",
           "type": "number",
           "label": { "en": "Consumable alert threshold (%)" },
           "value": 10,
           "min": 5,
           "max": 50,
-          "hint": { "en": "Trigger a flow when consumable life drops below this percentage" }
+          "hint": { "en": "Trigger flows when a consumable's remaining life drops to this percentage or lower." }
         },
         {
           "id": "country",
           "type": "dropdown",
           "label": { "en": "Server region" },
           "value": "eu",
-          "hint": { "en": "The Dreame server region for your account" },
+          "hint": { "en": "The Dreame server region of your account. Changing it reconnects all your vacuums." },
           "values": [
+            { "id": "eu", "label": { "en": "Europe" } },
+            { "id": "us", "label": { "en": "Americas" } },
+            { "id": "sg", "label": { "en": "Asia-Pacific (incl. Australia and Israel)" } },
             { "id": "cn", "label": { "en": "China" } },
-            { "id": "de", "label": { "en": "Germany (EU)" } },
-            { "id": "us", "label": { "en": "United States" } },
-            { "id": "sg", "label": { "en": "Singapore / Australia" } },
-            { "id": "kr", "label": { "en": "South Korea" } },
             { "id": "ru", "label": { "en": "Russia" } },
-            { "id": "eu", "label": { "en": "Europe" } }
+            { "id": "kr", "label": { "en": "South Korea" } }
           ]
         },
         {
