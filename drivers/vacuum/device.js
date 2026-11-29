@@ -3,6 +3,7 @@
 const Homey = require('homey');
 const zlib = require('zlib');
 const crypto = require('crypto');
+const DreameMqtt = require('../../lib/DreameMqtt');
 
 // SIID/PIID property constants
 const PROP = {
@@ -999,10 +1000,9 @@ class DreameVacuumDevice extends Homey.Device {
       this.registerCapabilityListener('dreame_mop_pressure', this._onMopPressure.bind(this));
     }
 
-    // Fetch bindDomain if not stored
-    if (!this._bindDomain) {
-      await this._fetchBindDomain();
-    }
+    // Refresh device info (broker host, owner uid, firmware build) on every start; stored
+    // values are used when the cloud is unreachable
+    await this._fetchDeviceInfo();
 
     // Start polling (HTTP as primary on Cloud, fallback on Local)
     this.restartPolling();
@@ -1019,18 +1019,33 @@ class DreameVacuumDevice extends Homey.Device {
     }, 5000); // 5s delay to let login/token settle
   }
 
-  async _fetchBindDomain() {
+  /**
+   * Fetch device info from the cloud: MQTT broker host (bindDomain), the owner's uid
+   * (masterUid, used in the MQTT topic; differs from the login uid for shared devices) and
+   * the firmware build (gates some model capabilities, e.g. the new state enum).
+   */
+  async _fetchDeviceInfo() {
     try {
       const api = this.homey.app.getApi();
       if (!api) return;
 
       const info = await api.getDeviceInfo(this._did);
-      if (info.bindDomain) {
+      if (info.bindDomain && info.bindDomain !== this._bindDomain) {
         this._bindDomain = info.bindDomain;
         await this.setStoreValue('bindDomain', this._bindDomain);
       }
+      if (info.masterUid && info.masterUid !== this.getStoreValue('masterUid')) {
+        await this.setStoreValue('masterUid', String(info.masterUid));
+      }
+      const ver = info.ver || info.fw_ver || (info.version && String(info.version));
+      if (ver && ver !== this.getStoreValue('firmwareVersion')) {
+        await this.setStoreValue('firmwareVersion', String(ver));
+      }
+      if (info.model && !this.getStoreValue('model')) {
+        await this.setStoreValue('model', info.model);
+      }
     } catch (err) {
-      this.error('Failed to fetch bindDomain:', err.message);
+      this.error('Failed to fetch device info:', err.message);
     }
   }
 
@@ -1075,15 +1090,21 @@ class DreameVacuumDevice extends Homey.Device {
       }
 
       const uid = api.uid;
-      const region = api.region || api.country || this.homey.settings.get('country') || 'eu';
+      // Topic country = the region the user selected (as Tasshack and the Dreame app do); the
+      // region returned by the login is subscribed as well when it differs.
+      const country = api.country || this.homey.settings.get('country') || 'eu';
+      const region = api.region || country;
       const model = this.getStoreValue('model') || '';
+      const masterUid = this.getStoreValue('masterUid') || '';
 
       if (!uid || !api.accessToken || !this._bindDomain) {
+        if (!this._bindDomain) await this._fetchDeviceInfo();
+        this._cancelMqttRetryTimer();
         this._mqttRetryTimer = this.homey.setTimeout(() => this._connectMqtt(), 15000);
         return;
       }
 
-      const mqttClient = this.homey.app.getMqtt();
+      const mqttClient = this.homey.app.getMqtt(this._did);
 
       // Remove previous listeners from this device (prevent leaks)
       this._removeMqttListeners(mqttClient);
@@ -1152,11 +1173,13 @@ class DreameVacuumDevice extends Homey.Device {
       this._diag('[MQTT] Connecting', { uid, model, region, broker: this._bindDomain }, 'debug');
       await mqttClient.connect({
         uid,
+        masterUid,
         accessToken: api.accessToken,
         bindDomain: this._bindDomain,
         did: this._did,
         model,
-        country: region,
+        country,
+        region,
       });
 
       // Start proactive token refresh to prevent auth expiry
@@ -1165,6 +1188,12 @@ class DreameVacuumDevice extends Homey.Device {
       this.error('[MQTT] Connect error:', e.message);
       this._diagError(e, { context: 'mqtt_connect' });
       this._startMapRefreshTimer();
+      this._cancelMqttRetryTimer();
+      if (DreameMqtt.isAuthError(e)) {
+        // The broker refused the token (e.g. a stale token after re-pairing): refresh it
+        // first instead of retrying with the same token every 30 s
+        this._handleMqttAuthError().catch(() => {});
+      }
       this._mqttRetryTimer = this.homey.setTimeout(() => this._connectMqtt(), 30000);
     }
   }
@@ -1252,10 +1281,10 @@ class DreameVacuumDevice extends Homey.Device {
       this.homey.app.saveUid(api.uid);
 
       // Re-fetch bindDomain in case it changed
-      await this._fetchBindDomain();
+      await this._fetchDeviceInfo();
 
       // Clean up old listeners and reconnect
-      const mqttClient = this.homey.app.getMqtt();
+      const mqttClient = this.homey.app.getMqtt(this._did);
       this._removeMqttListeners(mqttClient);
       this._stopMapRefreshTimer();
 
@@ -1297,7 +1326,7 @@ class DreameVacuumDevice extends Homey.Device {
       await api.login();
       this.homey.app.saveUid(api.uid);
       // updateToken triggers reconnect with fresh credentials
-      const mqttClient = this.homey.app.getMqtt();
+      const mqttClient = this.homey.app.getMqtt(this._did);
       mqttClient.updateToken(api.accessToken);
     } catch (e) {
       this.error('[MQTT] Token refresh failed:', e.message);
@@ -1376,7 +1405,7 @@ class DreameVacuumDevice extends Homey.Device {
         this._diag('[MAP] Skipping map request — device is cleaning', null, 'debug');
         return;
       }
-      const mqttClient = this.homey.app.getMqtt();
+      const mqttClient = this.homey.app.getMqtt(this._did);
       if (!mqttClient || !mqttClient.connected) {
         this._diag('[MAP] Skipping map request — MQTT not connected', null, 'debug');
         return;
@@ -3678,9 +3707,8 @@ class DreameVacuumDevice extends Homey.Device {
       this.homey.clearTimeout(this._mapResponseTimeout);
       this._mapResponseTimeout = null;
     }
-    // Only remove our listeners — don't disconnect the shared MQTT singleton
-    // (other devices may still be using it; app.onUninit() handles disconnect)
     this._removeMqttListeners();
+    this.homey.app.releaseMqtt(this._did);
   }
 
 }

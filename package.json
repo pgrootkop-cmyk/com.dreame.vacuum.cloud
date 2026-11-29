@@ -1,10 +1,10 @@
 {
   "name": "com.dreame.vacuum.cloud",
-  "version": "0.0.1",
+  "version": "1.1.0",
   "description": "Control Dreame Robot Vacuums via the Dreame Home cloud API",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"No tests yet\" && exit 0"
+    "test": "node --test test/*.test.js"
   },
   "author": {
     "name": "p.grootkop"

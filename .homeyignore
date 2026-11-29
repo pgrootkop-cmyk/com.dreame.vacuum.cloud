@@ -10,3 +10,4 @@ README.md
 *.log
 node_modules
 .homeybuild
+docs
