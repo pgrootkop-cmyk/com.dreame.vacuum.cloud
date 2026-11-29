@@ -273,6 +273,16 @@ describe('render', () => {
     assert.equal(MapRenderer.render({}), null);
   });
 
+  test('refuses maps above MapCodec.MAX_PIXELS before allocating the bitmap', () => {
+    // A hand-made decoded map (MapCodec itself never returns one this big).
+    const huge = {
+      buf: Buffer.alloc(27), width: 4000, height: 4000, gridSize: 50, left: 0, top: 0, json: {}, pixelsOffset: 27, frameType: 73, version: 1,
+    };
+    const start = process.hrtime.bigint();
+    assert.equal(MapRenderer.render(huge), null);
+    assert.ok(Number(process.hrtime.bigint() - start) / 1e6 < 100);
+  });
+
   test('renders a large map quickly (lookup tables, no per-pixel allocation)', () => {
     const c = new B.Canvas(800, 800);
     c.frame(B.legacy.wall);

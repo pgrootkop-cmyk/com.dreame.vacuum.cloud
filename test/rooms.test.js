@@ -34,6 +34,44 @@ test('typed names resolve with aliases, accents, prefixes and ids', () => {
   assert.strictEqual(R.matchRoom('ga', rooms), null); // ambiguous: Gang / Garage
 });
 
+test('names with separators match as a whole before the text is split ("Kitchen & Dining")', () => {
+  const rooms = R.applyRoomSettings([
+    { id: 1, name: 'Kitchen' }, { id: 2, name: 'Dining' }, { id: 3, name: 'Kitchen & Dining' },
+    { id: 4, name: 'Hall' }, { id: 5, name: 'Bed/Bath' },
+  ], { 4: { alias: 'Hall + Stairs' } });
+  const ids = text => R.resolveRoomNames(text, rooms).rooms.map(r => r.id);
+  assert.deepStrictEqual(ids('Kitchen & Dining'), [3]);
+  assert.deepStrictEqual(ids('kitchen&dining'), [3]); // case, accents and spacing do not matter
+  assert.deepStrictEqual(ids('Kitchen & Dining, Hall + Stairs'), [3, 4]); // names inside a combination
+  assert.deepStrictEqual(ids('Kitchen, Dining'), [1, 2]);
+  assert.deepStrictEqual(ids('Bed/Bath + Hall'), [5, 4]); // original name of an aliased room
+  assert.deepStrictEqual(R.resolveRoomNames('Kitchen & Dining & Zolder', rooms), { rooms: [rooms[2]], unmatched: ['Zolder'] });
+  assert.strictEqual(R.matchRoom('Kitchen & Dining', rooms).id, 3);
+
+  assert.strictEqual(R.isComboQuery('Kitchen & Dining', rooms), false);
+  assert.strictEqual(R.isComboQuery('Kitchen & Din', rooms), false); // one name still being typed
+  assert.strictEqual(R.isComboQuery('Kitchen & Hall', rooms), true);
+  assert.strictEqual(R.isComboQuery('Kitchen & Hall'), true);
+  const enc = list => list.join(',');
+  assert.strictEqual(R.multiRoomSuggestions('Kitchen & Dining', rooms, enc)[0].id, '3');
+  assert.deepStrictEqual(R.multiRoomSuggestions('Kitchen & Dining + Hall', rooms, enc).map(r => r.id), ['3,4']);
+  // A hidden room is not suggested, but its typed name still matches it
+  const hidden = R.applyRoomSettings(rooms, { 3: { hidden: true } });
+  assert.deepStrictEqual(R.multiRoomSuggestions('Kitchen & Dining', hidden, enc).map(r => r.id), ['3']);
+  assert.deepStrictEqual(R.multiRoomSuggestions('Kitchen &', hidden, enc).map(r => r.id), ['1']);
+});
+
+test('several exact matches: an alias wins over an original name, otherwise ambiguous', () => {
+  const rooms = R.applyRoomSettings([
+    { id: 1, name: 'Kitchen' }, { id: 2, name: 'Room 2' }, { id: 3, name: 'Hall' }, { id: 4, name: 'Hall' },
+    { id: 5, name: 'Room 5' }, { id: 6, name: 'Room 6' },
+  ], { 2: { alias: 'Kitchen' }, 4: { hidden: true }, 5: { alias: 'Attic' }, 6: { alias: 'Attic' } });
+  assert.strictEqual(R.matchRoom('kitchen', rooms).id, 2); // alias beats room 1's original name
+  assert.strictEqual(R.matchRoom('hall', rooms), null); // two rooms named Hall, one hidden
+  assert.strictEqual(R.matchRoom('attic', rooms), null); // two rooms with the same alias
+  assert.deepStrictEqual(R.resolveRoomNames('Hall, Kitchen', rooms), { rooms: [rooms[1]], unmatched: ['Hall'] });
+});
+
 test('multi-room suggestions: typed combination first, any size, no 8-room cap', () => {
   const rooms = R.applyRoomSettings(raw, {});
   const enc = ids => ids.join(',');
