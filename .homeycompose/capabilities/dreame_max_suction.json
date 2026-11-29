@@ -1,0 +1,7 @@
+{
+  "type": "boolean",
+  "title": { "en": "Max+ suction" },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "toggle"
+}

@@ -8,6 +8,7 @@
   "hint": {
     "en": "Reset after cleaning the sensors"
   },
+  "deprecated": true,
   "args": [
     {
       "name": "device",

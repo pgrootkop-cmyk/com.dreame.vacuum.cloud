@@ -8,6 +8,7 @@
   "hint": {
     "en": "Reset after replacing the mop pad"
   },
+  "deprecated": true,
   "args": [
     {
       "name": "device",

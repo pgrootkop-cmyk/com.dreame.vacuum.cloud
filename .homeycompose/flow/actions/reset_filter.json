@@ -8,6 +8,7 @@
   "hint": {
     "en": "Reset after replacing the filter"
   },
+  "deprecated": true,
   "args": [
     {
       "name": "device",

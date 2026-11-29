@@ -8,6 +8,7 @@
   "hint": {
     "en": "Run a shortcut configured in the Dreame Home app. Shortcuts appear automatically after they are created in the Dreame app."
   },
+  "highlight": true,
   "args": [
     {
       "name": "device",

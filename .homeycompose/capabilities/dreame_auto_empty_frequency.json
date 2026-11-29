@@ -8,6 +8,11 @@
     { "id": "standard", "title": { "en": "Standard" } },
     { "id": "high", "title": { "en": "High Frequency" } },
     { "id": "low", "title": { "en": "Low Frequency" } },
-    { "id": "intelligent", "title": { "en": "Intelligent" } }
+    { "id": "intelligent", "title": { "en": "Intelligent" } },
+    { "id": "off", "title": { "en": "Off" } },
+    { "id": "every_1", "title": { "en": "After Every Cleaning" } },
+    { "id": "every_2", "title": { "en": "After Every 2 Cleanings" } },
+    { "id": "every_3", "title": { "en": "After Every 3 Cleanings" } },
+    { "id": "custom", "title": { "en": "Custom Frequency" } }
   ]
 }

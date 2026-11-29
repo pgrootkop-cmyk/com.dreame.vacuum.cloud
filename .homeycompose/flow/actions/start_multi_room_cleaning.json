@@ -6,8 +6,9 @@
     "en": "Clean rooms [[rooms]] in [[mode]] mode, [[suction]] suction, [[water]] water, [[repeats]]x"
   },
   "hint": {
-    "en": "Clean multiple rooms. Select rooms one at a time — each selection adds to the list. Use 'All rooms' to clean everything."
+    "en": "Clean several rooms in one run. Pick a single room, a room pair or 'All rooms'; each pick replaces the previous one."
   },
+  "deprecated": true,
   "args": [
     {
       "name": "device",

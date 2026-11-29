@@ -6,7 +6,7 @@
     "en": "Navigate to [[waypoint]], then [[after_arrival]]"
   },
   "hint": {
-    "en": "Send the vacuum to a specific point on the map using a tiny zone clean. Configure waypoints in app settings."
+    "en": "Send the vacuum to a specific point on the map using a tiny zone clean. Configure waypoints in the app settings."
   },
   "args": [
     {

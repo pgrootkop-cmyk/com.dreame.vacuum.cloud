@@ -1,0 +1,19 @@
+{
+  "title": {
+    "en": "Resume cleaning"
+  },
+  "titleFormatted": {
+    "en": "Resume cleaning"
+  },
+  "hint": {
+    "en": "Continue the paused cleaning task."
+  },
+  "highlight": true,
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=vacuum"
+    }
+  ]
+}

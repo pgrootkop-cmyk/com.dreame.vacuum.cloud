@@ -8,6 +8,8 @@
     { "id": "installed", "title": { "en": "OK" } },
     { "id": "not_installed", "title": { "en": "Not Installed" } },
     { "id": "low_water", "title": { "en": "Low Water" } },
-    { "id": "no_water", "title": { "en": "No Water" } }
+    { "id": "no_water", "title": { "en": "No Water" } },
+    { "id": "checking", "title": { "en": "Checking" } },
+    { "id": "in_station", "title": { "en": "In Station" } }
   ]
 }

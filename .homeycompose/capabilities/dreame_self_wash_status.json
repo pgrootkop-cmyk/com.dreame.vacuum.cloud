@@ -11,6 +11,8 @@
     { "id": "returning_to_wash", "title": { "en": "Returning to Wash" } },
     { "id": "paused", "title": { "en": "Paused" } },
     { "id": "clean_add_water", "title": { "en": "Add Water" } },
-    { "id": "adding_water", "title": { "en": "Adding Water" } }
+    { "id": "adding_water", "title": { "en": "Adding Water" } },
+    { "id": "returning_to_drain", "title": { "en": "Returning to Drain" } },
+    { "id": "returning_for_dry_mop", "title": { "en": "Returning to Wet the Mop" } }
   ]
 }
