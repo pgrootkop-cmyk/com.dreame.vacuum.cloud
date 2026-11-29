@@ -72,7 +72,9 @@ test('stable client id per device instance', () => {
 
 test('connect subscribes with a topic list mqtt.js accepts, and retries when subscribing fails', async () => {
   const EventEmitter = require('events');
-  const { validateTopics } = require('../node_modules/mqtt/build/lib/validations.js');
+  // mqtt.js's own topic validation, resolved through the package ("./*" export -> build/*.js),
+  // so it also works in a git worktree that has no node_modules of its own
+  const { validateTopics } = require('mqtt/lib/validations');
   const seen = [];
   let failNext = false;
   const connectAsync = async () => {
@@ -111,4 +113,139 @@ test('connect subscribes with a topic list mqtt.js accepts, and retries when sub
     assert.strictEqual(connected, 1);
     client.disconnect();
   }
+});
+
+// ── Reconnect backoff (review 2026-11, findings 1 and 6) ──
+
+const EventEmitter = require('events');
+
+const CFG = {
+  uid: 'U', accessToken: 'T0', bindDomain: '10000.mt.eu.iot.dreame.tech:19973', did: '790067509', model: 'dreame.vacuum.r2449a', country: 'eu',
+};
+const flush = () => new Promise(r => setImmediate(r));
+
+/** A fake mqtt.js client (no network): subscribes fine, events are emitted by the test. */
+function fakeClient() {
+  const c = new EventEmitter();
+  c.end = () => {};
+  c.subscribeAsync = async topics => topics.map(topic => ({ topic, qos: 0 }));
+  return c;
+}
+
+/** connectAsync stub that records the token of every attempt and refuses or accepts it. */
+function fakeBroker({ refuse = () => true } = {}) {
+  const broker = { tokens: [], clients: [] };
+  broker.connectAsync = async (url, opts) => {
+    broker.tokens.push(opts.password);
+    if (refuse(opts.password)) throw Object.assign(new Error('Connection refused: Not authorized'), { code: 5 });
+    const c = fakeClient();
+    broker.clients.push(c);
+    return c;
+  };
+  return broker;
+}
+
+test('a refused token backs off: a new token waits for the scheduled attempt, the cap and gave_up still work', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const broker = fakeBroker();
+  const client = new DreameMqtt({ did: '790067509', connectAsync: broker.connectAsync });
+  let refreshes = 0;
+  let gaveUp = 0;
+  // The device's reaction: refresh the token on every refusal and hand it over. (Capped so a
+  // regression fails this test instead of looping forever: 95 refreshes in 5 s before the fix.)
+  client.on('auth_error', () => {
+    refreshes++;
+    if (refreshes < 50) client.updateToken(`T${refreshes}`);
+  });
+  client.on('gave_up', () => { gaveUp++; });
+
+  await assert.rejects(client.connect(CFG), /Not authorized/);
+  client.updateToken('T-after-refresh'); // what the device does after a refused connect
+  await flush();
+  assert.strictEqual(broker.tokens.length, 1, 'no reconnect right after the new token');
+  assert.strictEqual(client._reconnectAttempts, 1, 'the new token does not reset the counter');
+
+  // 10s, 20s, 40s, 80s, 160s, then 300s: one attempt per backoff, with the newest token
+  const delays = [10, 20, 40, 80, 160, 300, 300, 300, 300, 300].map(s => s * 1000);
+  for (const [i, delay] of delays.entries()) {
+    t.mock.timers.tick(delay - 1);
+    await flush();
+    assert.strictEqual(broker.tokens.length, i + 1, `attempt ${i + 2} not before its backoff`);
+    t.mock.timers.tick(1);
+    await flush();
+    assert.strictEqual(broker.tokens.length, i + 2, `attempt ${i + 2} after ${delay / 1000}s`);
+  }
+  assert.strictEqual(broker.tokens[1], 'T-after-refresh');
+  assert.strictEqual(broker.tokens[2], 'T1');
+  assert.strictEqual(refreshes, 10, 'one refresh per refused attempt, never a loop');
+  assert.strictEqual(gaveUp, 1);
+  // Gave up: a token update does not start over
+  client.updateToken('T-late');
+  t.mock.timers.tick(600000);
+  await flush();
+  assert.strictEqual(broker.tokens.length, 11);
+  client.disconnect();
+});
+
+test('after other connect failures a new token still reconnects right away', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  let calls = 0;
+  const connectAsync = async () => {
+    calls++;
+    if (calls === 1) throw Object.assign(new Error('connect ECONNRESET'), { code: 'ECONNRESET' });
+    return fakeClient();
+  };
+  const client = new DreameMqtt({ did: '1', connectAsync });
+  await assert.rejects(client.connect(CFG), /ECONNRESET/);
+  client.updateToken('T1');
+  await flush();
+  assert.strictEqual(calls, 2);
+  assert.strictEqual(client.connected, true);
+  client.disconnect();
+});
+
+test('the reconnect counter starts over only after a stable connection, not on every CONNACK', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const broker = fakeBroker({ refuse: () => false });
+  const client = new DreameMqtt({ did: '1', connectAsync: broker.connectAsync });
+  await client.connect(CFG);
+  assert.strictEqual(client.connected, true);
+
+  // The broker accepts and then drops the connection right away, again and again
+  broker.clients[0].emit('close');
+  assert.strictEqual(client._reconnectAttempts, 1);
+  t.mock.timers.tick(10000);
+  await flush();
+  assert.strictEqual(broker.clients.length, 2);
+  assert.strictEqual(client.connected, true);
+  assert.strictEqual(client._reconnectAttempts, 1, 'not reset by the CONNACK');
+  broker.clients[1].emit('close');
+  assert.strictEqual(client._reconnectAttempts, 2);
+  t.mock.timers.tick(20000);
+  await flush();
+  assert.strictEqual(broker.clients.length, 3);
+
+  // Up for 60 s: the next drop starts the backoff from 10 s again
+  t.mock.timers.tick(60000);
+  assert.strictEqual(client._reconnectAttempts, 0);
+  client.disconnect();
+});
+
+test('a listener that throws never escapes into mqtt.js', async () => {
+  const broker = fakeBroker({ refuse: () => false });
+  const logs = [];
+  const client = new DreameMqtt({ did: '42', logger: m => logs.push(m), connectAsync: broker.connectAsync });
+  const seen = [];
+  // Like the device listener on a malformed message: properties_changed with a null entry
+  client.on('properties', (did, params) => params.map(p => p.siid));
+  client.on('properties', (did, params) => seen.push(params.length));
+  client.on('disconnected', () => { throw new Error('listener bug'); });
+  await client.connect({ ...CFG, did: '42' });
+  const payload = Buffer.from(JSON.stringify({ data: { method: 'properties_changed', params: [null] } }));
+  assert.doesNotThrow(() => broker.clients[0].emit('message', '/status/42/U/m/eu/', payload));
+  assert.deepStrictEqual(seen, [1], 'the other listeners still run');
+  assert.doesNotThrow(() => broker.clients[0].emit('close'));
+  assert.ok(logs.some(l => /'properties' listener failed/.test(l)));
+  assert.ok(logs.some(l => /'disconnected' listener failed/.test(l)));
+  client.disconnect();
 });
