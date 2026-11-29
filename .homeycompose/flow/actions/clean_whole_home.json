@@ -1,0 +1,59 @@
+{
+  "title": {
+    "en": "Clean the whole home"
+  },
+  "titleFormatted": {
+    "en": "Clean the whole home: [[mode]], suction [[suction]], water [[water]]"
+  },
+  "hint": {
+    "en": "Start a full clean with the chosen settings. Choose 'Current setting' to keep what the vacuum is set to."
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=vacuum"
+    },
+    {
+      "type": "dropdown",
+      "name": "mode",
+      "title": {
+        "en": "Cleaning mode"
+      },
+      "values": [
+        { "id": "current", "title": { "en": "Current setting" } },
+        { "id": "sweeping", "title": { "en": "Vacuum" } },
+        { "id": "sweeping_and_mopping", "title": { "en": "Vacuum and mop" } },
+        { "id": "mopping", "title": { "en": "Mop" } },
+        { "id": "mopping_after_sweeping", "title": { "en": "Vacuum, then mop" } }
+      ]
+    },
+    {
+      "type": "dropdown",
+      "name": "suction",
+      "title": {
+        "en": "Suction"
+      },
+      "values": [
+        { "id": "current", "title": { "en": "Current setting" } },
+        { "id": "quiet", "title": { "en": "Quiet" } },
+        { "id": "standard", "title": { "en": "Standard" } },
+        { "id": "strong", "title": { "en": "Strong" } },
+        { "id": "turbo", "title": { "en": "Turbo" } }
+      ]
+    },
+    {
+      "type": "dropdown",
+      "name": "water",
+      "title": {
+        "en": "Water volume"
+      },
+      "values": [
+        { "id": "current", "title": { "en": "Current setting" } },
+        { "id": "low", "title": { "en": "Low" } },
+        { "id": "medium", "title": { "en": "Medium" } },
+        { "id": "high", "title": { "en": "High" } }
+      ]
+    }
+  ]
+}

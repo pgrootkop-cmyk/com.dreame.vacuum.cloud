@@ -6,7 +6,7 @@
     "en": "Clean rooms [[rooms]]"
   },
   "hint": {
-    "en": "Clean multiple rooms using the current device settings (suction, water, repeats are taken from the vacuum's active configuration)."
+    "en": "Clean several rooms with the vacuum's current settings. Pick a single room, a room pair or 'All rooms'; each pick replaces the previous one."
   },
   "args": [
     {

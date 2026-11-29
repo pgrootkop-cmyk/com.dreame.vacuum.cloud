@@ -1,0 +1,7 @@
+{
+  "type": "boolean",
+  "title": { "en": "Off-peak charging" },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "toggle"
+}

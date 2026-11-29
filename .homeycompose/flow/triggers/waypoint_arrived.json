@@ -6,7 +6,7 @@
     "en": "Waypoint [[waypoint]] reached"
   },
   "hint": {
-    "en": "Triggered when the vacuum arrives at a waypoint."
+    "en": "Triggers when the vacuum arrives at a waypoint."
   },
   "args": [
     {

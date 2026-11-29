@@ -1,9 +1,9 @@
 {
   "title": {
-    "en": "Clear warning/error"
+    "en": "Clear the current warning"
   },
   "hint": {
-    "en": "Dismiss the current warning or error"
+    "en": "Dismiss the current warning, such as a full dust bag. Errors clear once the problem is fixed."
   },
   "args": [
     {

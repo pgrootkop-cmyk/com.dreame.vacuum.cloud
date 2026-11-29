@@ -7,6 +7,7 @@
   "values": [
     { "id": "idle", "title": { "en": "Idle" } },
     { "id": "active", "title": { "en": "Emptying" } },
-    { "id": "not_performed", "title": { "en": "Not Performed" } }
+    { "id": "not_performed", "title": { "en": "Not Performed" } },
+    { "id": "returning", "title": { "en": "Returning to Empty" } }
   ]
 }

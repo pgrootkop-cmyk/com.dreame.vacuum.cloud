@@ -1,0 +1,9 @@
+{
+  "type": "number",
+  "title": { "en": "Last clean duration" },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "units": { "en": "min" },
+  "insights": true
+}

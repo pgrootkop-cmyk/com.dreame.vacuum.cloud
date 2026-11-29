@@ -31,6 +31,7 @@
     {
       "type": "text",
       "name": "room_id",
+      "required": false,
       "title": {
         "en": "Room ID"
       },

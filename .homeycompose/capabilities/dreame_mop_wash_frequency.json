@@ -7,6 +7,7 @@
   "values": [
     { "id": "by_room", "title": { "en": "By Room" } },
     { "id": "5m2", "title": { "en": "Every 5 m²" } },
+    { "id": "8m2", "title": { "en": "Every 8 m²" } },
     { "id": "10m2", "title": { "en": "Every 10 m²" } },
     { "id": "15m2", "title": { "en": "Every 15 m²" } },
     { "id": "20m2", "title": { "en": "Every 20 m²" } },

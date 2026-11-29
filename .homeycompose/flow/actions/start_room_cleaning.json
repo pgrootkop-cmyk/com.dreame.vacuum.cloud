@@ -6,8 +6,9 @@
     "en": "Clean room [[room]] in [[mode]] mode, [[suction]] suction, [[water]] water, [[repeats]]x"
   },
   "hint": {
-    "en": "Start cleaning a specific room. Rooms are discovered automatically via MQTT."
+    "en": "Start cleaning a specific room. Rooms are discovered automatically from the vacuum's map."
   },
+  "deprecated": true,
   "args": [
     {
       "name": "device",

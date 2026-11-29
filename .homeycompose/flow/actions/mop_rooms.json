@@ -1,0 +1,55 @@
+{
+  "title": {
+    "en": "Mop rooms"
+  },
+  "titleFormatted": {
+    "en": "Mop [[rooms]], water [[water]], [[repeats]]"
+  },
+  "hint": {
+    "en": "Mop only, without vacuuming. Pick a room, a room pair, or type several room names separated by commas (for example: Kitchen, Hall) and pick that combination."
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=vacuum"
+    },
+    {
+      "type": "autocomplete",
+      "name": "rooms",
+      "title": {
+        "en": "Rooms"
+      },
+      "placeholder": {
+        "en": "Search rooms..."
+      }
+    },
+    {
+      "type": "dropdown",
+      "name": "water",
+      "title": {
+        "en": "Water volume"
+      },
+      "values": [
+        { "id": "room_default", "title": { "en": "Each room's default" } },
+        { "id": "current", "title": { "en": "Current setting" } },
+        { "id": "low", "title": { "en": "Low" } },
+        { "id": "medium", "title": { "en": "Medium" } },
+        { "id": "high", "title": { "en": "High" } }
+      ]
+    },
+    {
+      "type": "dropdown",
+      "name": "repeats",
+      "title": {
+        "en": "Passes"
+      },
+      "values": [
+        { "id": "room_default", "title": { "en": "Each room's default" } },
+        { "id": "1", "title": { "en": "1 pass" } },
+        { "id": "2", "title": { "en": "2 passes" } },
+        { "id": "3", "title": { "en": "3 passes" } }
+      ]
+    }
+  ]
+}

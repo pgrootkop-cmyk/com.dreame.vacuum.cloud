@@ -3,14 +3,14 @@
     "en": "Cleaning time changed"
   },
   "hint": {
-    "en": "Triggers when the cleaning time (in seconds) changes."
+    "en": "Triggers when the cleaning time (in minutes) changes."
   },
   "tokens": [
     {
       "name": "time",
       "type": "number",
       "title": {
-        "en": "Time (seconds)"
+        "en": "Time (min)"
       },
       "example": {
         "en": "120"

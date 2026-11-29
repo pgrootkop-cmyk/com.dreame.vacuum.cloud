@@ -1,0 +1,38 @@
+{
+  "title": {
+    "en": "Set off-peak charging hours"
+  },
+  "titleFormatted": {
+    "en": "Set off-peak charging from [[start]] to [[end]]"
+  },
+  "hint": {
+    "en": "Use 24-hour times, for example 22:00 and 08:00."
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=vacuum"
+    },
+    {
+      "type": "text",
+      "name": "start",
+      "title": {
+        "en": "Start time"
+      },
+      "placeholder": {
+        "en": "22:00"
+      }
+    },
+    {
+      "type": "text",
+      "name": "end",
+      "title": {
+        "en": "End time"
+      },
+      "placeholder": {
+        "en": "08:00"
+      }
+    }
+  ]
+}
