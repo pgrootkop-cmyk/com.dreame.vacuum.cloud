@@ -1610,10 +1610,6 @@ class DreameVacuumDevice extends Homey.Device {
     this._enqueue(() => this._commit());
   }
 
-  /**
-   * Robot position in the rendered map's pixel coordinates (the renderer flips Y).
-   * Docked: the charger position.
-   */
   /** Map colours of the active floor's rooms in the light and dark palettes (cached per map). */
   getRoomColors() {
     const cache = this._mapCache;
@@ -1628,6 +1624,10 @@ class DreameVacuumDevice extends Homey.Device {
     return value;
   }
 
+  /**
+   * Robot position in the rendered map's pixel coordinates (the renderer flips Y).
+   * Docked: the charger position.
+   */
   getRobotPosition() {
     const cache = this._mapCache;
     if (!cache) return null;
