@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="/homey-widget.css">
   <style>
@@ -11,26 +12,26 @@
     .map-area.dark { background: #1a1a1a; }
     .map-area canvas { max-width: 100%; max-height: 100%; object-fit: contain; }
     .no-map { color: var(--homey-text-color-light); font-size: var(--homey-font-size-small); text-align: center; padding: 20px; }
-    .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--homey-color-mono-200, #ddd); border-top-color: var(--homey-color-primary, #2196F3); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 6px; }
+    .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--homey-color-mono-200, #ddd); border-top-color: var(--homey-color-blue, #2196F3); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .status-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; gap: 8px; border-top: var(--homey-line-light); }
-    .status-item { display: flex; align-items: center; gap: 4px; font-size: var(--homey-font-size-small); color: var(--homey-text-color); }
-    .status-item .val { font-weight: var(--homey-font-weight-medium); }
-    .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-    .dot.cleaning { background: var(--homey-color-green-500, #34c759); }
-    .dot.docked { background: var(--homey-color-blue-500, #007aff); }
-    .dot.charging { background: var(--homey-color-orange-500, #ff9500); }
-    .dot.stopped { background: var(--homey-color-mono-400, #999); }
+    .status-item { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: var(--homey-font-size-small); color: var(--homey-text-color); }
+    .status-item .val { font-weight: var(--homey-font-weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: var(--homey-color-mono-400, #999); }
+    .dot.cleaning, .dot.spot_cleaning { background: var(--homey-color-green, #34c759); }
+    .dot.docked { background: var(--homey-color-blue, #007aff); }
+    .dot.charging { background: var(--homey-color-orange, #ff9500); }
+    .dot.error { background: var(--homey-color-red, #ff3b30); }
     .battery-icon { display: inline-block; width: 18px; height: 10px; border: 1.5px solid currentColor; border-radius: 2px; position: relative; }
     .battery-icon::after { content: ''; position: absolute; right: -3px; top: 2px; width: 2px; height: 4px; background: currentColor; border-radius: 0 1px 1px 0; }
-    .battery-fill { height: 100%; border-radius: 1px; }
+    .battery-fill { display: block; height: 100%; border-radius: 1px; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="map-area" id="mapArea">
       <canvas id="canvas" style="display:none;"></canvas>
-      <div class="no-map" id="noMap"><div class="spinner"></div><div>Loading...</div></div>
+      <div class="no-map" id="noMap"><div class="spinner"></div><div id="noMapText"></div></div>
     </div>
     <div class="status-bar" id="statusBar" style="display:none;">
       <div class="status-item"><span class="dot" id="stateDot"></span><span class="val" id="stateText">-</span></div>
@@ -43,7 +44,8 @@
   </div>
 
 <script>
-// Map state for live position updates
+// ── Map rendering ────────────────────────────────────────────────────────────
+
 var mapState = { canvas: null, ctx: null, scale: 1, baseImage: null, data: null, showRoomNames: true, dark: false, textColor: [0, 0, 0], labelSize: 'medium', lastRobotPos: null };
 var LABEL_SIZES = { small: { min: 8, max: 12, mult: 3.5 }, medium: { min: 11, max: 16, mult: 5 }, large: { min: 14, max: 22, mult: 7 }, xxl: { min: 18, max: 30, mult: 10 } };
 
@@ -64,15 +66,9 @@ function renderMapToCanvas(canvas, data, options) {
   var ctx = canvas.getContext('2d');
   mapState.ctx = ctx;
 
-  // Set background based on scheme
-  var mapArea = document.getElementById('mapArea');
-  if (data.dark) {
-    mapArea.classList.add('dark');
-  } else {
-    mapArea.classList.remove('dark');
-  }
+  document.getElementById('mapArea').classList.toggle('dark', !!data.dark);
 
-  // Render base map to offscreen canvas (pixels + room labels + charger)
+  // Base map on an offscreen canvas (pixels, charger, room labels)
   var off = document.createElement('canvas');
   off.width = w * scale; off.height = h * scale;
   var offCtx = off.getContext('2d');
@@ -83,12 +79,12 @@ function renderMapToCanvas(canvas, data, options) {
   pixOff.width = w; pixOff.height = h;
   var pixCtx = pixOff.getContext('2d');
   var img = pixCtx.createImageData(w, h);
-  for (var i = 0; i < raw.length; i++) img.data[i] = raw.charCodeAt(i);
+  var len = Math.min(raw.length, img.data.length);
+  for (var i = 0; i < len; i++) img.data[i] = raw.charCodeAt(i);
   pixCtx.putImageData(img, 0, 0);
   offCtx.imageSmoothingEnabled = false;
   offCtx.drawImage(pixOff, 0, 0, w * scale, h * scale);
 
-  // Draw charger (static)
   if (data.chargerPos && data.chargerPos.x > 0) {
     offCtx.beginPath();
     offCtx.arc(data.chargerPos.x * scale, data.chargerPos.y * scale, Math.max(3, scale * 2), 0, Math.PI * 2);
@@ -96,7 +92,6 @@ function renderMapToCanvas(canvas, data, options) {
     offCtx.strokeStyle = data.dark ? '#333' : '#fff'; offCtx.lineWidth = Math.max(1, scale * 0.5); offCtx.stroke();
   }
 
-  // Draw room labels (static)
   if (mapState.showRoomNames && data.roomLabels && data.roomLabels.length > 0) {
     var tc = mapState.textColor;
     var textFill = 'rgba(' + tc[0] + ',' + tc[1] + ',' + tc[2] + ',0.85)';
@@ -108,11 +103,12 @@ function renderMapToCanvas(canvas, data, options) {
     var sw = Math.max(3, scale * 1.5);
     for (var j = 0; j < data.roomLabels.length; j++) {
       var label = data.roomLabels[j];
+      var name = String(label.name == null ? '' : label.name);
       var lx = label.x * scale, ly = label.y * scale;
       offCtx.strokeStyle = strokeCol; offCtx.lineWidth = sw; offCtx.lineJoin = 'round';
-      offCtx.strokeText(label.name, lx, ly);
+      offCtx.strokeText(name, lx, ly);
       offCtx.fillStyle = textFill;
-      offCtx.fillText(label.name, lx, ly);
+      offCtx.fillText(name, lx, ly);
     }
   }
 
@@ -126,16 +122,13 @@ function drawRobotDot(robotPos) {
   var pos = robotPos || mapState.lastRobotPos;
   var ctx = mapState.ctx;
   var scale = mapState.scale;
-  // Restore base map (clears previous robot dot)
-  ctx.drawImage(mapState.baseImage, 0, 0);
-  // Draw robot dot with room label
+  ctx.drawImage(mapState.baseImage, 0, 0); // clears the previous dot
   if (pos && pos.x > 0) {
     var rx = pos.x * scale, ry = pos.y * scale;
     ctx.beginPath();
     ctx.arc(rx, ry, Math.max(4, scale * 2.5), 0, Math.PI * 2);
     ctx.fillStyle = '#007aff'; ctx.fill();
     ctx.strokeStyle = mapState.dark ? '#333' : '#fff'; ctx.lineWidth = Math.max(1, scale * 0.5); ctx.stroke();
-    // Show room name label near the robot
     if (pos.roomName) {
       var fontSize = Math.max(8, Math.min(11, scale * 3));
       ctx.font = '600 ' + fontSize + 'px -apple-system, BlinkMacSystemFont, sans-serif';
@@ -143,135 +136,193 @@ function drawRobotDot(robotPos) {
       var labelX = rx + Math.max(5, scale * 3);
       ctx.strokeStyle = mapState.dark ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.9)';
       ctx.lineWidth = Math.max(2, scale); ctx.lineJoin = 'round';
-      ctx.strokeText(pos.roomName, labelX, ry);
+      ctx.strokeText(String(pos.roomName), labelX, ry);
       ctx.fillStyle = '#007aff';
-      ctx.fillText(pos.roomName, labelX, ry);
+      ctx.fillText(String(pos.roomName), labelX, ry);
     }
   }
 }
 </script>
 <script>
-var pollTimer = null;
+// ── Data and polling ─────────────────────────────────────────────────────────
+
+var POSITION_MS = 5000;      // live position while the robot moves
+var STATUS_ACTIVE_MS = 10000;
+var MAP_ACTIVE_MS = 30000;   // newly explored areas
+var STATUS_IDLE_MS = 60000;  // cheap check that notices a clean starting
+var ACTIVE_STATES = ['cleaning', 'spot_cleaning'];
+var COLOR_SCHEMES = { 'Dreame Light': 'dreame_light', 'Dreame Dark': 'dreame_dark', 'Mijia Light': 'mijia_light', 'Mijia Dark': 'mijia_dark', 'Grayscale': 'grayscale' };
+
+var W = {
+  homey: null,
+  did: '',
+  colorScheme: 'dreame_light',
+  showRoomNames: true,
+  labelSize: 'medium',
+  moving: false,
+  timers: { position: null, status: null, map: null, idle: null },
+};
+
+function t(key, tokens) {
+  var s = W.homey ? W.homey.__(key, tokens) : null;
+  return (typeof s === 'string' && s && s !== key) ? s : key;
+}
+function tOr(key, fallback) {
+  var s = W.homey ? W.homey.__(key) : null;
+  return (typeof s === 'string' && s && s !== key) ? s : fallback;
+}
+
+function withDid(path, params) {
+  var parts = [];
+  if (W.did) parts.push('did=' + encodeURIComponent(W.did));
+  Object.keys(params || {}).forEach(function (k) { parts.push(k + '=' + encodeURIComponent(params[k])); });
+  return parts.length ? path + '?' + parts.join('&') : path;
+}
+
+function logError(what, err) {
+  console.error('[Vacuum map] ' + what + ':', err && err.message ? err.message : err);
+}
+
+function isMoving(dev) {
+  var s = (dev && dev.state) || {};
+  return ACTIVE_STATES.indexOf(s.vacuum) !== -1 && s.paused !== true;
+}
+
+function setMessage(text, spinning) {
+  var noMap = document.getElementById('noMap');
+  noMap.style.display = 'block';
+  noMap.firstElementChild.style.display = spinning ? 'inline-block' : 'none';
+  document.getElementById('noMapText').textContent = text;
+}
 
 function onHomeyReady(Homey) {
-  var settings = Homey.getSettings();
-  var showStatus = settings.showStatus !== false;
-  var showRoomNames = settings.showRoomNames !== false;
-  var colorScheme = settings.colorScheme || 'Dreame Light';
-  var labelSize = settings.labelSize || 'medium';
-  var currentState = 'unknown';
-  // Get the selected device ID from widget device picker
-  var deviceId = '';
+  W.homey = Homey;
+  var settings = Homey.getSettings() || {};
+  W.colorScheme = COLOR_SCHEMES[settings.colorScheme] || settings.colorScheme || 'dreame_light';
+  W.showRoomNames = settings.showRoomNames !== false;
+  W.labelSize = settings.labelSize || 'medium';
   try {
-    var deviceIds = Homey.getDeviceIds();
-    if (deviceIds && deviceIds.length > 0) deviceId = deviceIds[0];
-  } catch(e) {}
-  var didParam = deviceId ? '&did=' + encodeURIComponent(deviceId) : '';
-  var didFirst = deviceId ? '?did=' + encodeURIComponent(deviceId) : '';
-
-  if (showStatus) {
-    document.getElementById('statusBar').style.display = 'flex';
+    var ids = Homey.getDeviceIds();
+    if (ids && ids.length) W.did = ids[0];
+  } catch (err) {
+    logError('Could not read the selected device', err);
   }
+  setMessage(t('common.loading'), true);
+  if (settings.showStatus !== false) document.getElementById('statusBar').style.display = 'flex';
 
-  Homey.api('GET', '/data' + didFirst).then(function(dev) {
-    if (dev) {
-      updateStatus(dev);
-      currentState = (dev.capabilities || {}).vacuumcleaner_state || 'unknown';
-      if (currentState !== 'charging') startPolling(Homey, colorScheme);
-    }
-  }).catch(function() {});
+  Promise.all([fetchStatus(), fetchMap(true)]).then(function () {
+    fetchPosition();
+  }).then(function () { Homey.ready(); }, function () { Homey.ready(); });
 
-  var mapUrl = '/map?colorScheme=' + encodeURIComponent(colorScheme) + didParam;
-  Homey.api('GET', mapUrl).then(function(data) {
-    if (data && data.width) {
-      renderMapToCanvas(document.getElementById('canvas'), data, { showRoomNames: showRoomNames, labelSize: labelSize });
-      document.getElementById('canvas').style.display = 'block';
-      document.getElementById('noMap').style.display = 'none';
-
-      // Always fetch live position to override stale saved-map header position
-      Homey.api('GET', '/robot-pos' + didFirst).then(function(pos) {
-        if (pos && pos.x !== undefined) drawRobotDot(pos);
-      }).catch(function() {});
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      stopAll();
     } else {
-      document.getElementById('noMap').textContent = 'No map available';
+      fetchStatus().then(function () { if (W.moving) fetchMap(false); });
     }
-  }).catch(function() {
-    document.getElementById('noMap').textContent = 'Could not load map';
-  }).finally(function() {
-    Homey.ready();
   });
 }
 
-var widgetPollCycle = 0;
-
-function startPolling(Homey, colorScheme) {
-  if (pollTimer) return;
-  var settings = Homey.getSettings();
-  var showRoomNames = settings.showRoomNames !== false;
-  var labelSize = settings.labelSize || 'medium';
-  var mapUrl = '/map?colorScheme=' + encodeURIComponent(colorScheme) + didParam;
-
-  // Fetch position immediately
-  Homey.api('GET', '/robot-pos' + didFirst).then(function(pos) {
-    if (pos && pos.x !== undefined) drawRobotDot(pos);
-  }).catch(function() {});
-  pollTimer = setInterval(function() {
-    widgetPollCycle++;
-    Homey.api('GET', '/robot-pos' + didFirst).then(function(pos) {
-      if (pos && pos.x !== undefined) {
-        drawRobotDot(pos);
-      }
-    }).catch(function() {});
-    // Re-fetch map every 3rd cycle (~15s) to show newly explored areas
-    if (widgetPollCycle % 3 === 0) {
-      Homey.api('GET', mapUrl).then(function(data) {
-        if (data && data.width) {
-          var livePos = mapState.lastRobotPos;
-          renderMapToCanvas(document.getElementById('canvas'), data, { showRoomNames: showRoomNames, labelSize: labelSize });
-          if (livePos) drawRobotDot(livePos);
-        }
-      }).catch(function() {});
+function fetchStatus() {
+  return W.homey.api('GET', withDid('/data')).then(function (dev) {
+    if (!dev) {
+      // The selected vacuum was removed: nothing to track until the widget is edited.
+      W.notFound = true;
+      stopAll();
+      document.getElementById('canvas').style.display = 'none';
+      setMessage(t('common.deviceNotFound'), false);
+      return;
     }
-    // Also update status
-    Homey.api('GET', '/data' + didFirst).then(function(dev) {
-      if (dev) {
-        updateStatus(dev);
-        var state = (dev.capabilities || {}).vacuumcleaner_state || 'unknown';
-        if (state === 'charging') {
-          clearInterval(pollTimer);
-          pollTimer = null;
-          widgetPollCycle = 0;
-          // Final map refresh
-          Homey.api('GET', mapUrl).then(function(data) {
-            if (data && data.width) {
-              renderMapToCanvas(document.getElementById('canvas'), data, { showRoomNames: showRoomNames, labelSize: labelSize });
-            }
-          }).catch(function() {});
-        }
-      }
-    }).catch(function() {});
-  }, 5000);
+    W.notFound = false;
+    updateStatus(dev);
+    setMoving(isMoving(dev));
+  }).catch(function (err) {
+    logError('Status update failed', err);
+    if (!W.timers.idle && !W.timers.status) schedule(); // keep checking
+  });
+}
+
+function fetchMap(initial) {
+  return W.homey.api('GET', withDid('/map', { colorScheme: W.colorScheme })).then(function (data) {
+    if (W.notFound) return;
+    if (data && data.width && data.pixels) {
+      var livePos = mapState.lastRobotPos;
+      var canvas = document.getElementById('canvas');
+      renderMapToCanvas(canvas, data, { showRoomNames: W.showRoomNames, labelSize: W.labelSize });
+      if (livePos) drawRobotDot(livePos);
+      canvas.style.display = 'block';
+      document.getElementById('noMap').style.display = 'none';
+    } else if (initial) {
+      setMessage(t('widgets.map.noMap'), false);
+    }
+  }).catch(function (err) {
+    logError('Map update failed', err);
+    // API errors are user-readable messages.
+    if (initial && !W.notFound) setMessage((err && err.message) || t('widgets.map.loadFailed'), false);
+  });
+}
+
+function fetchPosition() {
+  return W.homey.api('GET', withDid('/robot-pos')).then(function (pos) {
+    if (pos && typeof pos.x === 'number') drawRobotDot(pos);
+  }).catch(function (err) {
+    logError('Robot position failed', err);
+  });
+}
+
+// Live tracking only while the robot moves (H3, L1, F15).
+function setMoving(moving) {
+  var wasMoving = W.moving;
+  W.moving = moving;
+  if (moving !== wasMoving && !moving) fetchMap(false); // final map after a clean
+  schedule();
+}
+
+function schedule() {
+  if (document.hidden) { stopAll(); return; }
+  var tm = W.timers;
+  if (W.moving) {
+    if (tm.idle) { clearInterval(tm.idle); tm.idle = null; }
+    if (!tm.position) { tm.position = setInterval(fetchPosition, POSITION_MS); fetchPosition(); }
+    if (!tm.status) tm.status = setInterval(fetchStatus, STATUS_ACTIVE_MS);
+    if (!tm.map) tm.map = setInterval(function () { fetchMap(false); }, MAP_ACTIVE_MS);
+  } else {
+    ['position', 'status', 'map'].forEach(function (k) {
+      if (tm[k]) { clearInterval(tm[k]); tm[k] = null; }
+    });
+    if (!tm.idle) tm.idle = setInterval(fetchStatus, STATUS_IDLE_MS);
+  }
+}
+
+function stopAll() {
+  Object.keys(W.timers).forEach(function (k) {
+    if (W.timers[k]) clearInterval(W.timers[k]);
+    W.timers[k] = null;
+  });
+}
+
+function stateText(s) {
+  if (s.error) return s.error;
+  if (s.operational) return tOr('operationalStates.' + s.operational, s.operationalLabel || s.operational);
+  if (s.paused) return t('vacuumStates.paused');
+  return tOr('vacuumStates.' + (s.vacuum || 'unknown'), s.vacuum || t('vacuumStates.unknown'));
 }
 
 function updateStatus(dev) {
-  var c = dev.capabilities || {};
-  var state = c.vacuumcleaner_state || 'unknown';
-  var battery = c.measure_battery;
-  var progress = c.dreame_cleaning_progress;
+  var s = dev.state || {};
+  document.getElementById('stateText').textContent = stateText(s);
+  document.getElementById('stateDot').className = 'dot ' + (s.error ? 'error' : (s.vacuum || ''));
 
-  document.getElementById('stateText').textContent = state.charAt(0).toUpperCase() + state.slice(1);
-  document.getElementById('stateDot').className = 'dot ' + state;
-
-  if (battery != null) {
-    document.getElementById('batteryText').textContent = battery + '%';
+  var battery = s.battery;
+  if (typeof battery === 'number') {
+    document.getElementById('batteryText').textContent = t('common.percent', { value: battery });
     var fill = document.getElementById('batteryFill');
-    fill.style.width = battery + '%';
+    fill.style.width = Math.max(0, Math.min(100, battery)) + '%';
     fill.style.background = battery > 50 ? '#34c759' : battery > 20 ? '#ff9500' : '#ff3b30';
   }
 
-  if (progress != null && state === 'cleaning') {
-    document.getElementById('progressText').textContent = progress + '%';
-  }
+  var showProgress = typeof s.progress === 'number' && ACTIVE_STATES.indexOf(s.vacuum) !== -1;
+  document.getElementById('progressText').textContent = showProgress ? t('common.percent', { value: s.progress }) : '';
 }
 </script>
 </body>
