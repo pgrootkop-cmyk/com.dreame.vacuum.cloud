@@ -1128,10 +1128,16 @@ class DreameVacuumDevice extends Homey.Device {
       const requestedAt = Date.now();
       const results = await api.getPropertiesFromCloud(this._did, props);
       if (this._pollCycle === 1 && !this._loggedOnce.has('poll-coverage')) {
-        // Once per start: which slow-cycle properties the cloud cache could not answer
+        // Once per start: which slow-cycle properties the cloud cache could not answer (a warning
+        // only when some are missing)
+        this._loggedOnce.add('poll-coverage');
         const ok = new Set((results || []).filter(r => r && r.code === 0).map(r => key(r)));
         const missing = props.map(key).filter(k => !ok.has(k));
-        this._warnOnce('poll-coverage', `[POLL] Cloud cache answered ${ok.size}/${props.length} properties${missing.length ? `; no value for ${missing.join(', ')}` : ''}`);
+        if (missing.length) {
+          this._warn(`[POLL] Cloud cache answered ${props.length - missing.length}/${props.length} properties; no value for ${missing.join(', ')}`);
+        } else {
+          this.log(`[POLL] Cloud cache answered all ${props.length} properties`);
+        }
       }
       this._noteCacheMisses(results);
       await this._ingest(results, 'poll', requestedAt);

@@ -254,3 +254,15 @@ test('the probe that finds MAP_SAVING decodes the cached map again as version 0'
   assert.strictEqual(dev.getMapOptions().mapVersion, 0);
   assert.strictEqual(dev._mapCache.decoded.version, 0);
 });
+
+test('the cloud-cache coverage line is a warning only when properties are missing', async () => {
+  const coverage = dev => dev.logs.filter(l => l.includes('[POLL] Cloud cache answered'));
+  // DOCKED answers a few properties only: warning with the missing ones
+  const partial = await boot();
+  const [warning] = coverage(partial.dev);
+  assert.match(warning, /^\[DIAG:WARN\] \[POLL\] Cloud cache answered \d+\/\d+ properties; no value for /);
+  // A cache that answers every requested property: a plain log line, no warning
+  const requested = partial.api.calls.find(c => c[0] === 'cloud')[1].split(',');
+  const full = await boot({ cloud: { ...Object.fromEntries(requested.map(k => [k, 0])), ...DOCKED } });
+  assert.deepEqual(coverage(full.dev), [`[POLL] Cloud cache answered all ${requested.length} properties`]);
+});
