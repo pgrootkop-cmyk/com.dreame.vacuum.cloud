@@ -55,6 +55,10 @@ test('names with separators match as a whole before the text is split ("Kitchen 
   const enc = list => list.join(',');
   assert.strictEqual(R.multiRoomSuggestions('Kitchen & Dining', rooms, enc)[0].id, '3');
   assert.deepStrictEqual(R.multiRoomSuggestions('Kitchen & Dining + Hall', rooms, enc).map(r => r.id), ['3,4']);
+  // A hidden room is not suggested, but its typed name still matches it
+  const hidden = R.applyRoomSettings(rooms, { 3: { hidden: true } });
+  assert.deepStrictEqual(R.multiRoomSuggestions('Kitchen & Dining', hidden, enc).map(r => r.id), ['3']);
+  assert.deepStrictEqual(R.multiRoomSuggestions('Kitchen &', hidden, enc).map(r => r.id), ['1']);
 });
 
 test('several exact matches: an alias wins over an original name, otherwise ambiguous', () => {
