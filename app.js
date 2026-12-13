@@ -43,7 +43,9 @@ class DreameApp extends Homey.App {
           if (typeof value === 'string' && (key === 'mapRawBase64' || key.startsWith('floorMapRaw_'))) mapChars += value.length;
         }
       }
-      this.log(`[MEM] heap ${mb(h.used_heap_size)}/${mb(h.total_heap_size)} MB, external ${mb(h.external_memory)} MB, malloc ${mb(h.malloced_memory)} MB, stored maps ${Math.round(mapChars / 1024)} KB (${devices.length} vacuum${devices.length === 1 ? '' : 's'})`);
+      // Model and firmware too: a report's log window often misses the [INIT] line
+      const robots = devices.map(d => `${(typeof d.getStoreValue === 'function' && d.getStoreValue('model')) || '?'}@${(typeof d.getStoreValue === 'function' && d.getStoreValue('firmwareVersion')) || '?'}`).join(', ');
+      this.log(`[MEM] robots ${robots || '-'}; heap ${mb(h.used_heap_size)}/${mb(h.total_heap_size)} MB, external ${mb(h.external_memory)} MB, malloc ${mb(h.malloced_memory)} MB, stored maps ${Math.round(mapChars / 1024)} KB (${devices.length} vacuum${devices.length === 1 ? '' : 's'})`);
     } catch (_) { /* diagnostics only */ }
   }
 

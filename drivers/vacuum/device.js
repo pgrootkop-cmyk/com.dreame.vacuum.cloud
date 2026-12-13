@@ -577,8 +577,14 @@ class DreameVacuumDevice extends Homey.Device {
 
   async _applyCleaningMode(v) {
     if (v === null) return;
-    const d = S.decodeCleaningMode(v, this._modeOptions());
+    const opts = this._modeOptions();
+    const d = S.decodeCleaningMode(v, opts);
     if (d.grouped) this._groupedModeRaw = v;
+    // Every raw change in the log (diagnostic reports): models disagree on wire 0/2
+    if (v !== this._lastModeRaw) {
+      this._lastModeRaw = v;
+      this.log(`[MODE] ${this.getStoreValue('model') || '?'} 4-23=${v} -> ${d.mode || '?'} (lifting ${opts.mopPadLifting ? 'yes' : 'no'}, self-wash ${opts.selfWashBase ? 'yes' : 'no'}, mapping ${opts.swapOverride})`);
+    }
     // Always follow the robot, docked too, like Tasshack (_cleaning_mode_changed): a mode chosen in
     // the Dreame app must show up here. v1.0 only followed it while cleaning because idle robots
     // "may report a reset value (0)"; that was never confirmed, and it hid real mode changes.
