@@ -30,6 +30,14 @@
       },
       "values": [
         {
+          "id": "ultra",
+          "title": {
+            "en": "Ultra (plumbed-in dock)",
+            "nl": "Ultra (vaste wateraansluiting)",
+            "de": "Ultra (Festwasseranschluss)"
+          }
+        },
+        {
           "id": "deep",
           "title": {
             "en": "Deep",

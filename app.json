@@ -4961,6 +4961,14 @@
             },
             "values": [
               {
+                "id": "ultra",
+                "title": {
+                  "en": "Ultra (plumbed-in dock)",
+                  "nl": "Ultra (vaste wateraansluiting)",
+                  "de": "Ultra (Festwasseranschluss)"
+                }
+              },
+              {
                 "id": "deep",
                 "title": {
                   "en": "Deep",
@@ -8086,6 +8094,14 @@
       "setable": true,
       "uiComponent": "picker",
       "values": [
+        {
+          "id": "ultra",
+          "title": {
+            "en": "Ultra",
+            "nl": "Ultra",
+            "de": "Ultra"
+          }
+        },
         {
           "id": "deep",
           "title": {

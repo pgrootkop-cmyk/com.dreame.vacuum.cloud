@@ -105,8 +105,8 @@
     "de": "Wegpunkte: „Wegpunkt erreicht“ und „dort anhalten“ nur, wenn der Roboter wirklich am Wegpunkt ist. Kommt er nicht hin (zum Beispiel „Reinigungsweg blockiert“), wird er nicht mehr an der Basisstation angehalten."
   },
   "1.1.3": {
-    "en": "Diagnostic reports now include the vacuum model and how it reports the cleaning mode, to fix \"vacuum only\" also mopping on some models.",
-    "nl": "Diagnoserapporten bevatten nu het model van de stofzuiger en hoe die de schoonmaakmodus doorgeeft, om 'alleen stofzuigen' dat toch dweilt op sommige modellen op te lossen.",
-    "de": "Diagnoseberichte enthalten jetzt das Modell des Saugroboters und wie er den Reinigungsmodus meldet, um „nur saugen“, das bei manchen Modellen trotzdem wischt, zu beheben."
+    "en": "Diagnostic reports now include the vacuum model and how it reports the cleaning mode, to fix \"vacuum only\" also mopping on some models. New: Ultra mop washing on plumbed-in docks that support it.",
+    "nl": "Diagnoserapporten bevatten nu het model van de stofzuiger en hoe die de schoonmaakmodus doorgeeft, om 'alleen stofzuigen' dat toch dweilt op sommige modellen op te lossen. Nieuw: Ultra-dweilwas op basisstations met vaste wateraansluiting die het ondersteunen.",
+    "de": "Diagnoseberichte enthalten jetzt das Modell des Saugroboters und wie er den Reinigungsmodus meldet, um „nur saugen“, das bei manchen Modellen trotzdem wischt, zu beheben. Neu: Ultra-Moppwäsche an Basisstationen mit Festwasseranschluss, die sie unterstützen."
   }
 }

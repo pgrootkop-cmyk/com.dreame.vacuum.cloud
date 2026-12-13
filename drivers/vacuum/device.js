@@ -515,7 +515,8 @@ class DreameVacuumDevice extends Homey.Device {
       case '4-23': await this._applyCleaningMode(v); return;
       case '4-28': if (CARPET_SENS_REVERSE[v]) await this._set('dreame_carpet_sensitivity', CARPET_SENS_REVERSE[v]); return;
       case '4-36': await this._applyCarpetCleaning(); return;
-      case '4-46': if (WASH_LEVEL_REVERSE[v]) await this._set('dreame_mop_wash_level', WASH_LEVEL_REVERSE[v]); return;
+      case '4-46': await this._syncMopWashLevel(); return;
+      case '4-51': await this._syncMopWashLevel(); return;
       case '28-8': if (WATER_TEMP_REVERSE[v]) await this._set('dreame_water_temperature', WATER_TEMP_REVERSE[v]); return;
       case '28-86': if (PRESSURE_REVERSE[v]) await this._set('dreame_mop_pressure', PRESSURE_REVERSE[v]); return;
       case '4-40': if (v !== null) await this._set('dreame_drying_time', v); return;
@@ -714,6 +715,7 @@ class DreameVacuumDevice extends Homey.Device {
       return;
     }
     this._autoSwitch = { ...(this._autoSwitch || {}), ...settings };
+    if (settings.SuperWash !== undefined) await this._syncMopWashLevel();
     if (settings.SmartHost !== undefined && CG_REVERSE[settings.SmartHost]) await this._set('dreame_cleangenius', CG_REVERSE[settings.SmartHost]);
     if (settings.CleanRoute !== undefined && ROUTE_REVERSE[settings.CleanRoute]) await this._set('dreame_cleaning_route', ROUTE_REVERSE[settings.CleanRoute]);
     if (settings.AutoDry !== undefined) await this._set('dreame_auto_drying', !!Number(settings.AutoDry));
@@ -2167,7 +2169,38 @@ class DreameVacuumDevice extends Homey.Device {
   }
 
   /** Mop wash level; on smart-mop-washing models this also turns smart washing off (28-22 = 0). */
+  /**
+   * Ultra mop washing (Tasshack washing mode ULTRA_WASHING): models with ULTRA_CLEAN_MODE and
+   * SMART_MOP_WASHING, only with automatic water refilling (a plumbed-in dock, 4-51 = 1).
+   */
+  _ultraWashAvailable() {
+    return !!(this._model.ultraCleanMode && this._model.smartMopWashing && num(this._val('4-51')) === 1);
+  }
+
+  /** The wash level shown: Ultra while SuperWash is on (Tasshack washing_mode), else 4-46. */
+  async _syncMopWashLevel() {
+    if (this._ultraWashAvailable() && this._autoSwitch && Number(this._autoSwitch.SuperWash) === 1) {
+      await this._set('dreame_mop_wash_level', 'ultra');
+      return;
+    }
+    const level = WASH_LEVEL_REVERSE[num(this._val('4-46'))];
+    if (level) await this._set('dreame_mop_wash_level', level);
+  }
+
   async setMopWashLevel(v) {
+    if (v === 'ultra') {
+      if (!this._ultraWashAvailable()) {
+        throw new Error('Ultra mop washing needs a dock with automatic water refilling (plumbed in) on a model that supports it.');
+      }
+      // Tasshack set_washing_mode(ULTRA_WASHING): SuperWash on, smart mop washing off
+      await this._setAutoSwitchProperty('SuperWash', 1);
+      if (this._probeSupports('28-22')) await this._setProp(PROP.SMART_MOP_WASHING, 0, 'smart mop washing off').catch(() => {});
+      await this._set('dreame_mop_wash_level', 'ultra');
+      return;
+    }
+    if (this._model.ultraCleanMode && this._autoSwitch && Number(this._autoSwitch.SuperWash) === 1) {
+      await this._setAutoSwitchProperty('SuperWash', 0);
+    }
     await this._setEnum(PROP.MOP_WASH_LEVEL, C.MOP_WASH_LEVEL_MAP, v, 'dreame_mop_wash_level', 'mop wash level');
     if (this._model.smartMopWashing && this._probeSupports('28-22')) {
       await this._setProp(PROP.SMART_MOP_WASHING, 0, 'smart mop washing off').catch(() => {});

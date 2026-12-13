@@ -307,3 +307,24 @@ test('auto-empty: 1.0.4 flow values still work on frequency (15-2) models', asyn
   assert.equal(dev.getCapabilityValue('dreame_auto_empty_frequency'), 'every_3');
   await assert.rejects(dev.setAutoEmptyFrequency('custom'), /not available/);
 });
+
+test('Ultra mop washing: only with automatic water refilling; written and read back like Tasshack', async () => {
+  const plumbed = await boot({ cloud: { ...DOCKED, '4-51': 1, '4-46': 1, '28-22': 1 } });
+  plumbed.dev._model = { ...plumbed.dev._model, ultraCleanMode: true, smartMopWashing: true };
+  plumbed.api.calls.length = 0;
+  await plumbed.dev.setMopWashLevel('ultra');
+  assert.deepEqual(sets(plumbed.api), ['4-50={"k":"SuperWash","v":1}', '28-22=0']);
+  assert.equal(plumbed.dev.getCapabilityValue('dreame_mop_wash_level'), 'ultra');
+  // The robot reports SuperWash on: Ultra stays shown, also when 4-46 is reported again
+  await plumbed.dev._applyAutoSwitch(JSON.stringify([{ k: 'SuperWash', v: 1 }]));
+  await plumbed.dev._syncMopWashLevel();
+  assert.equal(plumbed.dev.getCapabilityValue('dreame_mop_wash_level'), 'ultra');
+  // Back to a normal level: SuperWash off first
+  plumbed.api.calls.length = 0;
+  await plumbed.dev.setMopWashLevel('deep');
+  assert.deepEqual(sets(plumbed.api).slice(0, 2), ['4-50={"k":"SuperWash","v":0}', '4-46=2']);
+
+  const tank = await boot({ cloud: { ...DOCKED, '4-51': 0 } });
+  tank.dev._model = { ...tank.dev._model, ultraCleanMode: true, smartMopWashing: true };
+  await assert.rejects(tank.dev.setMopWashLevel('ultra'), /automatic water refilling/);
+});
