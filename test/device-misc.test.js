@@ -328,3 +328,21 @@ test('Ultra mop washing: only with automatic water refilling; written and read b
   tank.dev._model = { ...tank.dev._model, ultraCleanMode: true, smartMopWashing: true };
   await assert.rejects(tank.dev.setMopWashLevel('ultra'), /automatic water refilling/);
 });
+
+test('current room without live frames: a map downloaded while cleaning gives the robot position (GitHub #63)', async () => {
+  const mapRawBase64 = B.encodeMap(B.legacyHouse());
+  const { dev } = await boot({ store: { mapRawBase64 } });
+  const room = dev.getRooms()[0];
+  // Put the robot in the first room of the decoded map: use the room's map centre
+  const center = MapCodec.segmentCenter(dev._mapCache.base, room.id);
+  const d = dev._mapCache.base;
+  const world = { x: d.left + center.x * d.gridSize, y: d.top + center.y * d.gridSize };
+  const codec = MapCodec.decode;
+  MapCodec.decode = (raw, opts) => ({ ...codec(raw, opts), robot: world });
+  try {
+    dev._lastLiveFrameAt = 0;
+    dev._processMap(mapRawBase64, { source: 'download' });
+  } finally { MapCodec.decode = codec; }
+  assert.equal(dev._robotCurrentRoomId, room.id);
+  assert.deepEqual(dev._robotWorld, world);
+});

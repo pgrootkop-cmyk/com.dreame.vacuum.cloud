@@ -56,9 +56,9 @@
         {
           "id": "hot",
           "title": {
-            "en": "Hot",
-            "nl": "Heet",
-            "de": "Heiß"
+            "en": "High temperature",
+            "nl": "Hoge temperatuur",
+            "de": "Hohe Temperatur"
           }
         },
         {

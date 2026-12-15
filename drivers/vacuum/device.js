@@ -33,6 +33,8 @@ const MAP_LIST_REFRESH_MIN_MS = 10 * 60 * 1000; // throttle map-list refreshes f
 const MQTT_RESTART_DELAY = 30 * 60 * 1000; // full MQTT restart after giving up
 const KEEP_ALIVE_MS = 60 * 1000; // dock sensor heartbeat on DOCK_STATUS models
 const SESSION_TICK_MS = 30 * 1000;
+const LIVE_FRAME_STALE_MS = 60 * 1000; // no live 6-1 frame this long while cleaning: use map downloads
+const LIVE_MAP_REFRESH_MS = 60 * 1000; // map refresh interval while cleaning without live frames
 const PROBE_VERSION = 8; // v7: robust relay probe + model data; v8: MAP_SAVING 13-1 (map version 0)
 
 // Props read via the relay when MQTT is silent or the cloud cache misses them
@@ -215,7 +217,10 @@ class DreameVacuumDevice extends Homey.Device {
     this.restartPolling();
     if (this.homey.platform === 'local') this._connectMqtt();
 
-    this._every(SESSION_TICK_MS, () => this._dispatchSessionEvents(this._session.tick()));
+    this._every(SESSION_TICK_MS, () => {
+      this._dispatchSessionEvents(this._session.tick());
+      this._maybeLiveMapRefresh();
+    });
     this._every(MAP_IDLE_REFRESH_MS, () => { if (!this._isCleaning()) this.refreshMap().catch(() => {}); });
     if (this._model.dockStatus) this._every(KEEP_ALIVE_MS, () => this._keepAlive().catch(() => {}));
     this._after(5000, () => this._probeMultiFloor().catch(e => this._warn(`[FLOOR] Probe failed: ${e.message}`)));
@@ -517,6 +522,7 @@ class DreameVacuumDevice extends Homey.Device {
       case '4-36': await this._applyCarpetCleaning(); return;
       case '4-46': await this._syncMopWashLevel(); return;
       case '4-51': await this._syncMopWashLevel(); return;
+      case '28-22': await this._syncMopWashLevel(); return;
       case '28-8': if (WATER_TEMP_REVERSE[v]) await this._set('dreame_water_temperature', WATER_TEMP_REVERSE[v]); return;
       case '28-86': if (PRESSURE_REVERSE[v]) await this._set('dreame_mop_pressure', PRESSURE_REVERSE[v]); return;
       case '4-40': if (v !== null) await this._set('dreame_drying_time', v); return;
@@ -659,6 +665,7 @@ class DreameVacuumDevice extends Homey.Device {
       mopPadLifting: this._mopPadLifting(),
       selfWashBase: this._hasSelfWashBase(),
       swapOverride: this.getSetting('cleaning_mode_swap') || 'auto',
+      noSwap: !!this._model.noModeSwap,
     };
   }
 
@@ -1501,13 +1508,13 @@ class DreameVacuumDevice extends Homey.Device {
    * Ask the robot for a fresh map. The action answer carries the map's object name (6-3), so this
    * works without MQTT (Tasshack map.py _request_i_map); MQTT 6-3 pushes are handled as well.
    */
-  async refreshMap() {
+  async refreshMap({ live = false } = {}) {
     const api = this.homey.app.getApi();
     if (!api || api.authFailure || !this._bindDomain) throw new Error('Not connected to the Dreame cloud.');
-    if (this._isCleaning()) throw new Error('The map is refreshed automatically after cleaning.');
+    if (this._isCleaning() && !live) throw new Error('The map is refreshed automatically after cleaning.');
     if (Date.now() - this._lastMapRequest < 20000) return;
     this._lastMapRequest = Date.now();
-    this._logCommand('request map');
+    if (!live) this._logCommand('request map');
     let objectName = null;
     try {
       const result = await api.callAction(this._did, this._bindDomain, ACTION.REQUEST_MAP.siid, ACTION.REQUEST_MAP.aiid, [
@@ -1590,6 +1597,13 @@ class DreameVacuumDevice extends Homey.Device {
     this._chargerRoomId = charger ? MapCodec.segmentAtWorld(base, charger.x, charger.y, { radius: 10 }) : null;
     // A stored map (app start, floor switch) only has the last job's segments
     if (source === 'download') this._noteActiveSegments(decoded);
+    // Without live frames, a downloaded map's header is the newest robot position (GitHub #63)
+    if (source === 'download' && decoded.robot && Date.now() - (this._lastLiveFrameAt || 0) >= LIVE_FRAME_STALE_MS) {
+      this._robotWorld = { x: decoded.robot.x, y: decoded.robot.y };
+      const room = MapCodec.segmentAtWorld(base, decoded.robot.x, decoded.robot.y);
+      if (room != null) this._robotCurrentRoomId = room;
+      this._enqueue(() => this._commit());
+    }
     if (source === 'download') this.log(`[MAP] Map decoded: ${base.width}x${base.height}, ${rooms.length} rooms, saved map ${mapId ?? '-'} (frame ${frameMapId ?? '-'})`);
     return true;
   }
@@ -1622,7 +1636,15 @@ class DreameVacuumDevice extends Homey.Device {
     } catch (_) {
       frame = null;
     }
-    if (!frame) return;
+    if (!frame) {
+      this._warnOnce('live-frame-decode', '[MAP] A live map frame (6-1) could not be decoded');
+      return;
+    }
+    this._lastLiveFrameAt = Date.now();
+    if (!this._liveFramesSeen) {
+      this._liveFramesSeen = true;
+      this.log('[MAP] Live map frames (6-1) arrive: robot position and current room are live');
+    }
     if (frame.robot) {
       this._robotWorld = { x: frame.robot.x, y: frame.robot.y };
       const base = this._mapCache ? this._mapCache.base : null;
@@ -1633,6 +1655,24 @@ class DreameVacuumDevice extends Homey.Device {
     const progress = MapCodec.progress(frame);
     if (progress && progress.completed && progress.completed.length) this._completedRooms = progress.completed;
     this._enqueue(() => this._commit());
+  }
+
+  /**
+   * Robots that push no live map frames (6-1) over MQTT (seen on an L20 Ultra, GitHub #63) would
+   * never get a robot position or current room. While cleaning without live frames, request a
+   * fresh map once a minute, like Tasshack's map polling; _processMap takes the position from it.
+   */
+  _maybeLiveMapRefresh() {
+    if (!this._isCleaning()) return;
+    const now = Date.now();
+    if (now - (this._lastLiveFrameAt || 0) < LIVE_FRAME_STALE_MS) return;
+    if (now - (this._lastLiveMapRefresh || 0) < LIVE_MAP_REFRESH_MS) return;
+    this._lastLiveMapRefresh = now;
+    if (!this._liveRefreshLogged) {
+      this._liveRefreshLogged = true;
+      this.log('[MAP] No live map frames while cleaning: refreshing the map every minute for the robot position');
+    }
+    this.refreshMap({ live: true }).catch(e => this._warnOnce('live-map-refresh', `[MAP] Live map refresh failed: ${e.message}`));
   }
 
   /** Map colours of the active floor's rooms in the light and dark palettes (cached per map). */
@@ -2179,6 +2219,14 @@ class DreameVacuumDevice extends Homey.Device {
 
   /** The wash level shown: Ultra while SuperWash is on (Tasshack washing_mode), else 4-46. */
   async _syncMopWashLevel() {
+    // Every change of the values behind the wash level in the log (forum #147: Ultra vanished
+    // from the Dreame app after choosing it in Homey)
+    const sw = this._autoSwitch ? this._autoSwitch.SuperWash : undefined;
+    const wash = `4-46=${this._val('4-46')}, SuperWash=${sw}, smart 28-22=${this._val('28-22')}, refill 4-51=${this._val('4-51')}`;
+    if (wash !== this._lastWashLog) {
+      this._lastWashLog = wash;
+      this.log(`[WASH] ${wash}, Ultra ${this._ultraWashAvailable() ? 'available' : 'not available'}`);
+    }
     if (this._ultraWashAvailable() && this._autoSwitch && Number(this._autoSwitch.SuperWash) === 1) {
       await this._set('dreame_mop_wash_level', 'ultra');
       return;

@@ -1,14 +1,53 @@
 {
   "type": "enum",
-  "title": { "en": "Water Temperature", "nl": "Watertemperatuur", "de": "Wassertemperatur" },
+  "title": {
+    "en": "Water Temperature",
+    "nl": "Watertemperatuur",
+    "de": "Wassertemperatur"
+  },
   "getable": true,
   "setable": true,
   "uiComponent": "picker",
   "values": [
-    { "id": "normal", "title": { "en": "Normal", "nl": "Normaal", "de": "Normal" } },
-    { "id": "mild", "title": { "en": "Mild", "nl": "Lauw", "de": "Lauwarm" } },
-    { "id": "warm", "title": { "en": "Warm", "nl": "Warm", "de": "Warm" } },
-    { "id": "hot", "title": { "en": "Hot", "nl": "Heet", "de": "Heiß" } },
-    { "id": "max", "title": { "en": "Max", "nl": "Max", "de": "Max" } }
+    {
+      "id": "normal",
+      "title": {
+        "en": "Normal",
+        "nl": "Normaal",
+        "de": "Normal"
+      }
+    },
+    {
+      "id": "mild",
+      "title": {
+        "en": "Mild",
+        "nl": "Lauw",
+        "de": "Lauwarm"
+      }
+    },
+    {
+      "id": "warm",
+      "title": {
+        "en": "Warm",
+        "nl": "Warm",
+        "de": "Warm"
+      }
+    },
+    {
+      "id": "hot",
+      "title": {
+        "en": "High temperature",
+        "nl": "Hoge temperatuur",
+        "de": "Hohe Temperatur"
+      }
+    },
+    {
+      "id": "max",
+      "title": {
+        "en": "Max",
+        "nl": "Max",
+        "de": "Max"
+      }
+    }
   ]
 }

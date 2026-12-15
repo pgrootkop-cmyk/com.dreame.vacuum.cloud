@@ -108,5 +108,10 @@
     "en": "Diagnostic reports now include the vacuum model and how it reports the cleaning mode, to fix \"vacuum only\" also mopping on some models. New: Ultra mop washing on plumbed-in docks that support it.",
     "nl": "Diagnoserapporten bevatten nu het model van de stofzuiger en hoe die de schoonmaakmodus doorgeeft, om 'alleen stofzuigen' dat toch dweilt op sommige modellen op te lossen. Nieuw: Ultra-dweilwas op basisstations met vaste wateraansluiting die het ondersteunen.",
     "de": "Diagnoseberichte enthalten jetzt das Modell des Saugroboters und wie er den Reinigungsmodus meldet, um „nur saugen“, das bei manchen Modellen trotzdem wischt, zu beheben. Neu: Ultra-Moppwäsche an Basisstationen mit Festwasseranschluss, die sie unterstützen."
+  },
+  "1.1.4": {
+    "en": "- Current room also works on robots that send no live position (such as some L20 Ultras).\n- X60 Ultra (r9515a): \"vacuum only\" no longer mops.\n- Clearer names: mop wash level \"Standard\", water temperature \"High temperature\".\n- More details in diagnostic reports.",
+    "nl": "- Huidige kamer werkt ook bij robots die geen live positie sturen (zoals sommige L20 Ultra's).\n- X60 Ultra (r9515a): 'alleen stofzuigen' dweilt niet meer.\n- Duidelijkere namen: wasniveau dweil 'Standaard', watertemperatuur 'Hoge temperatuur'.\n- Meer details in diagnoserapporten.",
+    "de": "- Aktueller Raum funktioniert auch bei Robotern ohne Live-Position (etwa manche L20 Ultra).\n- X60 Ultra (r9515a): „nur saugen“ wischt nicht mehr.\n- Klarere Namen: Stufe der Mopp-Reinigung „Standard“, Wassertemperatur „Hohe Temperatur“.\n- Mehr Details in Diagnoseberichten."
   }
 }

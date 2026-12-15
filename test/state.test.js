@@ -189,3 +189,15 @@ test('washing paused (21) is a paused job at the dock, not washing (Tasshack vac
   assert.strictEqual(S.deriveOperationalState({ state: 21 }), 'paused');
   assert.strictEqual(S.deriveHomeyState({ state: 21 }), 'docked');
 });
+
+test('cleaning mode: noSwap models (r9515a) read and write Sweeping as 0 despite mop lifting', () => {
+  const S = require('../lib/state');
+  const Models = require('../lib/models');
+  assert.equal(Models.getModelInfo('dreame.vacuum.r9515a', '4.3.9_1853').noModeSwap, true);
+  const opts = { mopPadLifting: true, selfWashBase: true, swapOverride: 'auto', noSwap: true };
+  assert.equal(S.encodeCleaningMode('sweeping', opts), 0);
+  assert.equal(S.encodeCleaningMode('sweeping_and_mopping', opts), 2);
+  assert.equal(S.decodeCleaningMode(0, opts).mode, 'sweeping');
+  // Other lifting models keep the swap
+  assert.equal(S.encodeCleaningMode('sweeping', { ...opts, noSwap: false }), 2);
+});

@@ -48,9 +48,9 @@
         {
           "id": "daily",
           "title": {
-            "en": "Daily",
-            "nl": "Dagelijks",
-            "de": "Täglich"
+            "en": "Standard",
+            "nl": "Standaard",
+            "de": "Standard"
           }
         },
         {
