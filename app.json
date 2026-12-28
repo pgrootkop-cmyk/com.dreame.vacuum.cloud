@@ -2144,7 +2144,7 @@
                   "de": "Stark",
                   "fr": "Puissant",
                   "es": "Fuerte",
-                  "it": "Forte"
+                  "it": "Intensiva"
                 }
               },
               {
@@ -2154,7 +2154,7 @@
                   "de": "Turbo",
                   "fr": "Turbo",
                   "es": "Turbo",
-                  "it": "Turbo"
+                  "it": "Max"
                 }
               }
             ]
@@ -4137,7 +4137,7 @@
                   "de": "Stark",
                   "fr": "Puissant",
                   "es": "Fuerte",
-                  "it": "Forte"
+                  "it": "Intensiva"
                 }
               },
               {
@@ -4147,7 +4147,7 @@
                   "de": "Turbo",
                   "fr": "Turbo",
                   "es": "Turbo",
-                  "it": "Turbo"
+                  "it": "Max"
                 }
               }
             ]
@@ -5120,7 +5120,7 @@
                   "de": "Stark",
                   "fr": "Puissant",
                   "es": "Fuerte",
-                  "it": "Forte"
+                  "it": "Intensiva"
                 }
               },
               {
@@ -5130,7 +5130,7 @@
                   "de": "Turbo",
                   "fr": "Turbo",
                   "es": "Turbo",
-                  "it": "Turbo"
+                  "it": "Max"
                 }
               }
             ]
@@ -5342,7 +5342,7 @@
                   "de": "Stark",
                   "fr": "Puissant",
                   "es": "Fuerte",
-                  "it": "Forte"
+                  "it": "Intensiva"
                 }
               },
               {
@@ -5352,7 +5352,7 @@
                   "de": "Turbo",
                   "fr": "Turbo",
                   "es": "Turbo",
-                  "it": "Turbo"
+                  "it": "Max"
                 }
               }
             ]
@@ -5564,7 +5564,7 @@
                   "de": "Stark",
                   "fr": "Puissant",
                   "es": "Fuerte",
-                  "it": "Forte"
+                  "it": "Intensiva"
                 }
               },
               {
@@ -5574,7 +5574,7 @@
                   "de": "Turbo",
                   "fr": "Turbo",
                   "es": "Turbo",
-                  "it": "Turbo"
+                  "it": "Max"
                 }
               }
             ]
@@ -5835,7 +5835,7 @@
                   "de": "Stark",
                   "fr": "Puissant",
                   "es": "Fuerte",
-                  "it": "Forte"
+                  "it": "Intensiva"
                 }
               },
               {
@@ -5845,7 +5845,7 @@
                   "de": "Turbo",
                   "fr": "Turbo",
                   "es": "Turbo",
-                  "it": "Turbo"
+                  "it": "Max"
                 }
               }
             ]
@@ -6057,7 +6057,7 @@
                   "de": "Stark",
                   "fr": "Puissant",
                   "es": "Fuerte",
-                  "it": "Forte"
+                  "it": "Intensiva"
                 }
               },
               {
@@ -6067,7 +6067,7 @@
                   "de": "Turbo",
                   "fr": "Turbo",
                   "es": "Turbo",
-                  "it": "Turbo"
+                  "it": "Max"
                 }
               }
             ]
@@ -8539,7 +8539,7 @@
             "de": "Stark",
             "fr": "Puissant",
             "es": "Fuerte",
-            "it": "Forte"
+            "it": "Intensiva"
           }
         },
         {
@@ -8549,7 +8549,7 @@
             "de": "Turbo",
             "fr": "Turbo",
             "es": "Turbo",
-            "it": "Turbo"
+            "it": "Max"
           }
         }
       ]

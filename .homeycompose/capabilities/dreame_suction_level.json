@@ -8,7 +8,7 @@
   "values": [
     { "id": "quiet", "title": { "en": "Quiet", "de": "Leise", "fr": "Silencieux", "es": "Silencioso", "it": "Silenzioso" } },
     { "id": "standard", "title": { "en": "Standard", "de": "Standard", "fr": "Standard", "es": "Estándar", "it": "Standard" } },
-    { "id": "strong", "title": { "en": "Strong", "de": "Stark", "fr": "Puissant", "es": "Fuerte", "it": "Forte" } },
-    { "id": "turbo", "title": { "en": "Turbo", "de": "Turbo", "fr": "Turbo", "es": "Turbo", "it": "Turbo" } }
+    { "id": "strong", "title": { "en": "Strong", "de": "Stark", "fr": "Puissant", "es": "Fuerte", "it": "Intensiva" } },
+    { "id": "turbo", "title": { "en": "Turbo", "de": "Turbo", "fr": "Turbo", "es": "Turbo", "it": "Max" } }
   ]
 }

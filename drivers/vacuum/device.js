@@ -77,6 +77,9 @@ const PROP = {
   // Shortcuts
   QUICK_COMMAND: { siid: 4, piid: 48 },
 
+  // Per-room custom settings from the Dreame app; overrides card mode/suction/water (Tasshack)
+  CUSTOMIZED_CLEANING: { siid: 4, piid: 26 },
+
   // Lifetime stats
   FIRST_CLEANING_DATE: { siid: 12, piid: 1 },
   TOTAL_CLEANED_AREA:  { siid: 12, piid: 4 },
@@ -928,6 +931,8 @@ class DreameVacuumDevice extends Homey.Device {
     this._lastDreameState = null;     // raw dreame state value for transition detection
     this._lastDreameStatus = null;    // raw STATUS (4-1) value for zone completion detection
     this._lastTaskStatus = null;      // raw TASK_STATUS (4-7); non-zero while a task (incl. mop washes) is active
+    // 'pending' (disabled, task not seen yet) / 'active' (task running): re-enable customized cleaning when done
+    this._customCleaningRestore = this.getStoreValue('customCleaningRestore') || null;
     this._stopAfterZone = false;      // stop in place after zone cleaning (set by flow card)
     this._stopAfterWaypoint = false;  // stop in place after waypoint arrival (set by flow card)
 
@@ -1588,6 +1593,56 @@ class DreameVacuumDevice extends Homey.Device {
     if (this._wasCruisingPoint) {
       this._fireWaypointArrivedTrigger();
     }
+    if (this._customCleaningRestore === 'active') this._restoreCustomizedCleaning();
+  }
+
+  _setCustomCleaningRestore(state) {
+    this._customCleaningRestore = state;
+    this.setStoreValue('customCleaningRestore', state).catch(this.error);
+  }
+
+  /**
+   * Customized (per-room) cleaning makes the robot ignore the card's mode, suction and
+   * water. Turn it off for this task; it is re-enabled when the task ends.
+   */
+  async _suspendCustomizedCleaning() {
+    const api = this._getApi();
+    let enabled;
+    try {
+      const results = await api.getProperties(this._did, this._bindDomain, [PROP.CUSTOMIZED_CLEANING]);
+      const item = results.find(entry => entry && entry.siid === PROP.CUSTOMIZED_CLEANING.siid
+        && entry.piid === PROP.CUSTOMIZED_CLEANING.piid && entry.code === 0);
+      enabled = item ? item.value === 1 || item.value === true : undefined;
+    } catch (error) {
+      this.error('Could not read customized cleaning state:', error);
+      return;
+    }
+    if (enabled === undefined) return;
+    if (enabled) {
+      await api.setProperties(this._did, this._bindDomain, [
+        { siid: PROP.CUSTOMIZED_CLEANING.siid, piid: PROP.CUSTOMIZED_CLEANING.piid, value: 0 },
+      ]);
+      this._diag('[CUSTOM] Customized room cleaning disabled for this task', null, 'info');
+    }
+    // Keep an outstanding restore from a previous task (it was disabled by us)
+    if (enabled || this._customCleaningRestore) this._setCustomCleaningRestore('pending');
+  }
+
+  async _restoreCustomizedCleaning() {
+    const previous = this._customCleaningRestore;
+    if (!previous) return;
+    this._customCleaningRestore = null;
+    try {
+      await this._getApi().setProperties(this._did, this._bindDomain, [
+        { siid: PROP.CUSTOMIZED_CLEANING.siid, piid: PROP.CUSTOMIZED_CLEANING.piid, value: 1 },
+      ]);
+      this._setCustomCleaningRestore(null);
+      this._diag('[CUSTOM] Customized room cleaning re-enabled', null, 'info');
+    } catch (error) {
+      // Retried on the next completed task status
+      this._customCleaningRestore = previous;
+      this.error('Could not re-enable customized cleaning:', error);
+    }
   }
 
   /**
@@ -1608,6 +1663,10 @@ class DreameVacuumDevice extends Homey.Device {
           const prevHomeyState = this.getCapabilityValue('vacuumcleaner_state');
           await this.setCapabilityValue('vacuumcleaner_state', homeyState).catch(this.error);
           await this.setCapabilityValue('onoff', homeyState === 'cleaning').catch(this.error);
+          // Models without TASK_STATUS: a cleaning state marks the task as started
+          if (homeyState === 'cleaning' && this._lastTaskStatus === null && this._customCleaningRestore === 'pending') {
+            this._setCustomCleaningRestore('active');
+          }
 
           // Detect cleaning→non-cleaning transition: mark session for deferred trigger.
           // Do NOT fire room-finished triggers here: on combo docks a mid-clean mop wash
@@ -2152,12 +2211,15 @@ class DreameVacuumDevice extends Homey.Device {
         if (typeof value === 'string' && /^\d+$/.test(value.trim())) value = Number(value.trim());
         if (Number.isFinite(value)) {
           this._lastTaskStatus = value;
+          if (value !== 0 && this._customCleaningRestore === 'pending') this._setCustomCleaningRestore('active');
           // Deferred finish: the robot was already charging when the task completed
           if (value === 0 && this._wasCleaningSession
             && this.getCapabilityValue('vacuumcleaner_state') === 'charging') {
             this._diag('[TASK] Task completed while charging — firing cleaning finished', null, 'info');
             this._fireCleaningFinished();
           }
+          // Task ended (finished or stopped)
+          if (value === 0 && this._customCleaningRestore === 'active') this._restoreCustomizedCleaning();
         }
         if (TASK_STATUS_REVERSE[value] !== undefined) {
           await this.setCapabilityValue('dreame_task_status', TASK_STATUS_REVERSE[value]).catch(this.error);
@@ -3054,12 +3116,11 @@ class DreameVacuumDevice extends Homey.Device {
     const waterValue = WATER_VOLUME_MAP[water] !== undefined ? WATER_VOLUME_MAP[water] : 2;
     const repeatCount = Math.max(1, Math.min(3, repeats || 1));
 
-    // Explicit per-card suction/water: CleanGenius would override them (forum #79/#80)
-    if (!keepCleanGenius) await this._disableCleanGeniusIfActive();
-
-    // Set cleaning mode before starting if specified
-    if (mode && CLEANING_MODE_MAP[mode] !== undefined) {
-      await this.setCleaningMode(mode);
+    // Customized cleaning and CleanGenius would override the card's mode/suction/water
+    // (forum #79/#80)
+    if (!keepCleanGenius) {
+      await this._disableCleanGeniusIfActive();
+      await this._suspendCustomizedCleaning();
     }
 
     const cleanlist = [[roomId, repeatCount, suctionValue, waterValue, 1]];
@@ -3068,12 +3129,24 @@ class DreameVacuumDevice extends Homey.Device {
     // Track cleaning rooms for condition/trigger cards
     this._cleaningRoomIds = [roomId];
 
-    await api.callAction(this._did, this._bindDomain, ACTION.START_CUSTOM.siid, ACTION.START_CUSTOM.aiid, [
-      { piid: 1, value: 18 },
-      { piid: 10, value: params },
-    ]);
+    await this._startSegmentCleaning(api, params, mode);
 
     this._fireRoomStartedTriggers([roomId]);
+  }
+
+  async _startSegmentCleaning(api, params, mode) {
+    try {
+      if (mode && CLEANING_MODE_MAP[mode] !== undefined) {
+        await this.setCleaningMode(mode);
+      }
+      await api.callAction(this._did, this._bindDomain, ACTION.START_CUSTOM.siid, ACTION.START_CUSTOM.aiid, [
+        { piid: 1, value: 18 },
+        { piid: 10, value: params },
+      ]);
+    } catch (error) {
+      if (this._customCleaningRestore === 'pending') await this._restoreCustomizedCleaning();
+      throw error;
+    }
   }
 
   async _onCarpetBoost(value) {
@@ -3279,12 +3352,11 @@ class DreameVacuumDevice extends Homey.Device {
     const waterValue = WATER_VOLUME_MAP[water] !== undefined ? WATER_VOLUME_MAP[water] : 2;
     const repeatCount = Math.max(1, Math.min(3, repeats || 1));
 
-    // Explicit per-card suction/water: CleanGenius would override them (forum #79/#80)
-    if (!keepCleanGenius) await this._disableCleanGeniusIfActive();
-
-    // Set cleaning mode before starting if specified (e.g. vacuum-only room cleaning)
-    if (mode && CLEANING_MODE_MAP[mode] !== undefined) {
-      await this.setCleaningMode(mode);
+    // Customized cleaning and CleanGenius would override the card's mode/suction/water
+    // (forum #79/#80)
+    if (!keepCleanGenius) {
+      await this._disableCleanGeniusIfActive();
+      await this._suspendCustomizedCleaning();
     }
 
     const cleanlist = roomIds.map(id => [id, repeatCount, suctionValue, waterValue, 1]);
@@ -3293,10 +3365,8 @@ class DreameVacuumDevice extends Homey.Device {
     // Track cleaning rooms for condition/trigger cards
     this._cleaningRoomIds = [...roomIds];
 
-    await api.callAction(this._did, this._bindDomain, ACTION.START_CUSTOM.siid, ACTION.START_CUSTOM.aiid, [
-      { piid: 1, value: 18 },
-      { piid: 10, value: params },
-    ]);
+    // Sets the cleaning mode first if specified (e.g. vacuum-only room cleaning)
+    await this._startSegmentCleaning(api, params, mode);
 
     this._fireRoomStartedTriggers(roomIds);
   }

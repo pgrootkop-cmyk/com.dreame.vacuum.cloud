@@ -36,13 +36,13 @@
         {
           "id": "strong",
           "title": {
-            "en": "Strong", "de": "Stark", "fr": "Puissant", "es": "Fuerte", "it": "Forte"
+            "en": "Strong", "de": "Stark", "fr": "Puissant", "es": "Fuerte", "it": "Intensiva"
           }
         },
         {
           "id": "turbo",
           "title": {
-            "en": "Turbo", "de": "Turbo", "fr": "Turbo", "es": "Turbo", "it": "Turbo"
+            "en": "Turbo", "de": "Turbo", "fr": "Turbo", "es": "Turbo", "it": "Max"
           }
         }
       ]
